@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Alumni', 'kahn_plaza', ~{::main})}">
+<body>
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero__img" th:with="p=${@photos.get('kahn_plaza')}" th:src="${p.src}" th:srcset="${p.srcset}" sizes="100vw" th:alt="${p.alt}" width="2400" height="1350" fetchpriority="high">
+    <div class="hero__shade"></div>
+    <div class="wrap hero__body">
+      <div class="hero__text">
+        <span class="label label--backed hero-in">Alumni network of India</span>
+        <h1 class="hero__title" id="hero-title" data-lines>Find your batchmates. Stay connected.</h1>
+        <p class="hero__lede hero-in">One website for everyone who studied here. Search the directory, join reunions, find jobs and mentors, and support student startups across India.</p>
+      </div>
+      <div class="hero__cta hero-in">
+        <a class="btn" th:href="@{/directory}">Find a batchmate</a>
+        <a class="btn btn--ghost" th:href="@{/tools}">See all 35 tools</a>
+      </div>
+      <div class="hero__row hero-in">
+        <form class="searchbar" th:action="@{/directory}" method="get" role="search" aria-label="Search the directory">
+          <label><span>Name</span><input type="search" name="name" placeholder="A batchmate's name" autocomplete="off"></label>
+          <label><span>Batch year</span><input type="text" name="year" inputmode="numeric" pattern="[0-9]{4}" placeholder="2012" autocomplete="off"></label>
+          <label><span>City</span><input type="text" name="city" placeholder="Bengaluru" autocomplete="off"></label>
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <a class="feature" th:if="${heroReunion != null}" th:href="@{/reunions/{s}(s=${heroReunion.slug})}">
+          <span class="label">Next reunion on campus</span>
+          <strong th:text="${heroReunion.title}">Class of 2001, silver jubilee</strong>
+          <span th:text="${heroReunion.dateLabel + ', ' + @fmt.midSentence(heroReunion.place) + '.'}">23 and 24 January, old campus.</span>
+        </a>
+      </div>
+      <ul class="trust hero-in">
+        <li>Every member checked by the alumni office</li>
+        <li>You decide what others can see</li>
+        <li>Chapters in 14 Indian cities and 6 abroad</li>
+        <li>Works on any phone</li>
+      </ul>
+    </div>
+    <!-- A small live phone in the hero on wide screens. It is for looking at; the full one is further down. -->
+    <div class="hero__phone hero-in" th:if="${param.embed == null}">
+      <div class="phone" inert>
+        <span class="phone__keys" aria-hidden="true"></span>
+        <div class="phone__screen"><iframe class="is-loading" title="The tools page as it looks on a phone" tabindex="-1" width="390" height="844" th:attr="data-hero-frame=@{/tools(embed=1)}"></iframe></div>
+      </div>
+      <a class="hero__phone-link" href="#on-your-phone"><span>See it on your phone</span></a>
+    </div>
+  </section>
+
+  <div class="wrap onphone">
+    <nav class="quick" aria-label="Quick actions">
+      <a th:href="@{/directory}"><b>Find</b>Directory</a>
+      <a th:href="@{/reunions}"><b>RSVP</b>Reunions</a>
+      <a th:href="@{/jobs}"><b>Jobs</b>Openings</a>
+      <a th:href="@{/giving}"><b>Give</b>Funds</a>
+    </nav>
+    <a class="alert" th:if="${heroReunion != null}" th:href="@{/reunions/{s}(s=${heroReunion.slug})}"><b>Reunions</b><span th:text="${heroReunion.title + ': ' + heroReunion.dateLabel + '. Replies are open.'}">Class of 2001, silver jubilee: 23 and 24 January. Replies are open.</span></a>
+  </div>
+
+  <section class="wrap" aria-label="The alumni community in figures">
+    <div class="figures">
+      <p class="figure" th:each="f : ${figures}">
+        <span class="figure__n" th:attr="data-count=${f.amount}" th:text="${@fmt.group(f.amount)}">41,300</span>
+        <span class="figure__label" th:text="${f.label}">alumni in India and abroad</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- Stories keep coming. A photograph is black and white until its card reaches the middle. -->
+  <section class="spot section" th:if="${!spotlight.isEmpty()}" aria-labelledby="spot-h" aria-roledescription="carousel" data-spot>
+    <div class="wrap sechead" data-reveal>
+      <h2 class="h2" id="spot-h">Alumni news from across India</h2>
+      <a class="under-link" th:href="@{/tools/milestones}">All milestones</a>
+    </div>
+    <div class="spot__view">
+      <ul class="spot__track">
+        <li class="spot__card" th:each="e, s : ${spotlight}" th:with="p=${@photos.get(e.photo)}" th:classappend="${s.first} ? 'is-active'">
+          <a th:href="@{/tools/milestones} + '#e' + ${e.id}">
+            <span class="spot__img">
+              <img class="cover spot__grey" th:src="${p.small}" alt="" th:width="${p.width}" th:height="${p.height}" loading="lazy">
+              <img class="cover spot__colour" th:src="${p.small}" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" loading="lazy">
+            </span>
+            <span class="spot__text">
+              <span class="label" th:text="${e.place + ' · ' + e.tag}">Indore · Chapters</span>
+              <strong th:text="${e.title}">Indore gets its own alumni chapter</strong>
+              <span class="spot__body" th:text="${e.body}">Ninety alumni came to the first meet.</span>
+              <span class="spot__more">Read more <span class="arrow" aria-hidden="true">&rarr;</span></span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="wrap spot__ctl" role="group" aria-label="Stories">
+      <button type="button" data-spot-prev aria-label="Previous story"><span class="arrow arrow--back" aria-hidden="true">&larr;</span></button>
+      <span class="spot__count" data-spot-count aria-live="polite"></span>
+      <button type="button" data-spot-next aria-label="Next story"><span class="arrow" aria-hidden="true">&rarr;</span></button>
+      <button type="button" class="spot__pause" data-spot-toggle aria-pressed="false">Pause</button>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="tools-h">
+    <div class="sechead" data-reveal>
+      <h2 class="h2" id="tools-h">Everything in one place</h2>
+      <a class="under-link" th:href="@{/tools}" th:text="'All ' + ${@tools.count} + ' tools'">All 35 tools</a>
+    </div>
+    <ul class="shelf__grid shelf__grid--home">
+      <li th:each="t : ${@tools.featured}" data-reveal>
+        <a class="tool" th:href="${t.path}" th:classappend="'tool--' + ${t.tint}">
+          <span class="tool__icon" aria-hidden="true" th:utext="${t.svg}"></span>
+          <span class="tool__name" th:text="${t.name}">Polls</span>
+          <span class="tool__blurb" th:text="${t.blurb}">Quick questions.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <div class="wrap section cols">
+    <section class="stack" aria-labelledby="notes-h">
+      <h2 class="h2" id="notes-h" data-reveal>Batch news</h2>
+      <div class="row row--note" th:each="n : ${notes}" data-reveal>
+        <span class="row__year" th:text="${n.batch.year}">1986</span>
+        <p th:text="${n.text}">Forty of us met in Goa in November.</p>
+      </div>
+      <a class="arrow-link" th:href="@{/class-notes} + '#write'" data-reveal>Write news for your batch <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </section>
+    <section class="stack" aria-labelledby="people-h">
+      <h2 class="h2" id="people-h" data-reveal>Alumni in the news</h2>
+      <p class="row" th:each="p : ${people}" data-reveal>
+        <strong th:text="${p.name}">Meera Krishnan</strong>
+        <span class="label" th:text="${p.programmeCode + ' ' + p.batchYear}">B.Tech 2009</span><br>
+        <span th:text="${p.news}">is the new chief technology officer of a logistics company in Mumbai.</span>
+      </p>
+      <a class="arrow-link" th:href="@{/magazine} + '#news'" data-reveal>Send us your news <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </section>
+  </div>
+
+  <section class="wrap section" aria-labelledby="reunions-h">
+    <div class="sechead" data-reveal>
+      <h2 class="h2" id="reunions-h">Reunions this winter</h2>
+      <a class="under-link" th:href="@{/reunions}">All reunions</a>
+    </div>
+    <div class="tiles">
+      <a class="tile" th:each="r : ${reunions}" th:href="@{/reunions/{s}(s=${r.slug})}" th:with="p=${@photos.get(r.photo)}" data-reveal>
+        <img class="cover" th:src="${p.small}" th:srcset="${p.srcset}" sizes="(min-width: 1100px) 420px, (min-width: 760px) 50vw, 100vw" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" loading="lazy">
+        <span class="tile__shade"></span>
+        <span class="tile__years label glass" th:text="${r.yearsLabel}">25 years</span>
+        <span class="tile__cap">
+          <span class="tile__title" th:text="${r.title}">Class of 2001, silver jubilee</span>
+          <span class="tile__meta" th:text="${r.dateLabel + ' · ' + r.place}">23 and 24 January · Old campus</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="band band--chapters" aria-labelledby="chapters-h">
+    <div class="wrap">
+      <div class="sechead" data-reveal>
+        <h2 class="h2" id="chapters-h">Alumni groups in your city</h2>
+        <a class="under-link" th:href="@{/chapters} + '#start'">Start a chapter in your city</a>
+      </div>
+      <div class="cols">
+        <div>
+          <h3 class="h3" data-reveal>In India</h3>
+          <table th:replace="~{fragments/parts :: chapterTable(${india}, false)}"></table>
+        </div>
+        <div>
+          <h3 class="h3" data-reveal>Abroad</h3>
+          <table th:replace="~{fragments/parts :: chapterTable(${abroad}, false)}"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="giving" th:if="${fund != null}" aria-labelledby="giving-h" th:with="p=${@photos.get('iim_indore')}">
+    <img class="cover" th:src="${p.small}" th:srcset="${p.srcset}" sizes="100vw" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" loading="lazy">
+    <div class="giving__shade"></div>
+    <div class="wrap giving__body">
+      <h2 class="giving__statement" id="giving-h" th:text="${fund.statement}" data-reveal>Seed money for twenty student startups every year.</h2>
+      <div class="giving__panel glass" data-reveal>
+        <span class="label" th:text="${fund.label}">Startup fund · Alumni founders</span>
+        <span class="giving__name" th:text="${fund.name}">The alumni startup seed fund</span>
+        <div class="bar" data-reveal role="img" th:with="pct=${@fmt.pct(fund.raisedRupees, fund.goalRupees)}" th:style="'--v:' + ${pct / 100.0}" th:attr="aria-label=${pct} + ' per cent of the goal raised'"><span></span></div>
+        <span class="small" th:text="${@fmt.crore(fund.raisedRupees) + ' of ' + @fmt.crore(fund.goalRupees) + ' · ' + @fmt.group(fund.donors) + ' donors'}">₹4.2 crore of ₹6 crore · 264 donors</span>
+        <a class="btn btn--gold" th:href="@{/giving/{s}(s=${fund.slug})}">Give to the fund</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- The same site, live, in a drawn phone. Scrolling moves through its screens.
+       Left out when this page is itself inside the phone. -->
+  <section class="reel" id="on-your-phone" th:if="${param.embed == null}" aria-labelledby="reel-h" data-reel>
+    <div class="reel__stage">
+      <div class="reel__bg reel__bg--b" aria-hidden="true"></div>
+      <div class="reel__bg reel__bg--c" aria-hidden="true"></div>
+
+      <div class="wrap reel__intro">
+        <span class="label">On your phone</span>
+        <h2 id="reel-h">The whole alumni network, in your pocket.</h2>
+        <p>The phone here is not a picture. It is this website, running live: scroll it, tap its buttons, open its menu.</p>
+      </div>
+
+      <ul class="reel__cards" aria-hidden="true">
+        <li style="--x:9%;--y:16%;--d:1.5"><img th:src="@{/img/rajwada-sm.jpg}" alt="" loading="lazy"><b class="tool--amber" th:with="ic=${@tools.find('events').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+        <li style="--x:74%;--y:10%;--d:.8"><img th:src="@{/img/hawa_mahal-sm.jpg}" alt="" loading="lazy"><b class="tool--indigo" th:with="ic=${@tools.find('mentorship').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+        <li style="--x:4%;--y:60%;--d:.7"><img th:src="@{/img/india_gate-sm.jpg}" alt="" loading="lazy"><b class="tool--green" th:with="ic=${@tools.find('chats').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+        <li style="--x:80%;--y:55%;--d:1.3"><img th:src="@{/img/mysore-sm.jpg}" alt="" loading="lazy"><b class="tool--pink" th:with="ic=${@tools.find('elections').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+        <li style="--x:22%;--y:78%;--d:1.9"><img th:src="@{/img/backwaters-sm.jpg}" alt="" loading="lazy"><b class="tool--sky" th:with="ic=${@tools.find('jobs').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+        <li style="--x:64%;--y:80%;--d:1.6"><img th:src="@{/img/golden_temple-sm.jpg}" alt="" loading="lazy"><b class="tool--violet" th:with="ic=${@tools.find('fundraising').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      </ul>
+
+      <p class="reel__say" data-reel-say>From your first day as an alumnus to your silver jubilee, in three simple steps.</p>
+
+      <ol class="reel__steps">
+        <li data-kind="a" th:attr="data-src=@{/(embed=1)},data-open=@{/}" data-name="Home">
+          <h3>The home page</h3><p>News, reunions and chapters, the moment you open it.</p></li>
+        <li data-kind="a" th:attr="data-src=@{/directory(embed=1)},data-open=@{/directory}" data-name="Directory">
+          <h3>The directory</h3><p>Search by name, batch year or city.</p></li>
+        <li data-kind="c" th:attr="data-src=@{/register(embed=1)},data-open=@{/register}" data-name="Register" data-cta="Register as alumni">
+          <h3>Register with your roll number</h3><p>Fill in one short form. The alumni office checks it and opens your sign-in.</p></li>
+        <li data-kind="c" th:attr="data-src=@{/reunions(embed=1)},data-open=@{/reunions}" data-name="Reunions" data-cta="See the reunions">
+          <h3>Meet your batch again</h3><p>Reply to your reunion in a minute, and ask for a hostel room if you need one.</p></li>
+        <li data-kind="c" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}" data-name="Tools" data-cta="Open all tools">
+          <h3>Use every tool you need</h3><p>Jobs, mentors, polls, elections, blood donors, the startup fund and your alumni card.</p></li>
+        <li data-kind="d" data-external th:each="one : ${@site.portfolios}" th:attr="data-src=${one.url},data-open=${one.url},data-name=${one.name}" data-cta="Open the portfolio">
+          <h3 th:text="${one.name}">Name</h3><p><span th:text="${one.role}">Software Development Engineer</span>. This is their own portfolio website, running live inside the phone.</p></li>
+      </ol>
+
+      <div class="reel__phone">
+        <div class="phone">
+          <span class="phone__keys" aria-hidden="true"></span>
+          <div class="phone__screen">
+            <iframe class="is-loading" title="This site as it appears on a phone" width="390" height="844" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap reel__foot">
+        <div class="reel__tabs" role="group" aria-label="Choose what the phone shows"></div>
+        <a class="btn reel__open" data-reel-open th:href="@{/}">Open this page</a>
+        <span class="reel__line" aria-hidden="true"><span></span></span>
+      </div>
+      <p class="wrap reel__mobile">You are already holding it. This is the same site, at full strength.</p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

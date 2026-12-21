@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('People on the move', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Admin desk', ${item.id == null ? 'Add a person on the move' : 'Edit person on the move'}, null, 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <form th:action="@{/admin/people/save}" th:object="${item}" method="post" class="form">
+      <input type="hidden" name="id" th:if="${item.id != null}" th:value="${item.id}">
+      <div th:replace="~{fragments/parts :: field('Name', 'name', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Programme code, such as PGP', 'programmeCode', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Batch year', 'batchYear', 'number')}"></div>
+      <div th:replace="~{fragments/parts :: field('Date of the news', 'postedOn', 'date')}"></div>
+      <div th:replace="~{fragments/parts :: area('The news, written to follow the name: is the new...', 'news', 3)}"></div>
+      <div class="field field--wide"><label th:replace="~{fragments/parts :: tick('Published', 'published')}"></label></div>
+      <div class="form__actions"><button class="btn" type="submit">Save</button><a class="text-link" th:href="@{/admin/people}">Cancel</a></div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

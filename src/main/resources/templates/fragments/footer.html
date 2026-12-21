@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer class="site-footer" th:fragment="footer">
+  <div class="wrap">
+    <nav class="site-footer__nav" aria-label="Footer">
+      <a th:each="l : ${@site.nav}" th:href="${l.href}" th:text="${l.label}">Link</a>
+      <a th:each="l : ${@site.more}" th:href="${l.href}" th:text="${l.label}">Link</a>
+      <a th:if="${!@site.signedIn}" th:href="@{/register}">Register as alumni</a>
+    </nav>
+    <div class="site-footer__fine">
+      <span>Demo site. The institute, the people and the figures are invented for the demo.</span>
+      <span>Photos from Wikimedia Commons: Louis Kahn Plaza, IIM Ahmedabad, by Perspectives, the Photography Club of IIM Ahmedabad (CC BY-SA 4.0); the lawn, dormitories, reading room, corridor, arch, faculty block and the plaza at night, IIM Ahmedabad, by Students of IIMA (CC BY 3.0); IIT Guwahati convocation by Akashdoley13 (CC BY-SA 4.0); convocation caps by AKS.9955 (CC BY-SA 4.0). Around India: The hilltop campus of IIM Indore by trakesht (CC BY-SA 3.0); Main building, Indian Institute of Science, Bengaluru by Sreenivas7286 (CC BY-SA 4.0); University of Mumbai building by Gnoeee (CC BY-SA 4.0); Banaras Hindu University from the air, Varanasi by Rosehubwiki (CC BY 4.0); Bombay High Court and Rajabai Clock Tower at night, Mumbai by Ronakshah1990 (CC BY-SA 4.0); Amphitheatre, IIM Bangalore by Apb2693 (CC BY-SA 4.0); Hawa Mahal, Jaipur by Chainwit. (CC BY-SA 4.0); Howrah Bridge in fog, Kolkata by Dey.sandip (CC BY-SA 3.0); Harmandir Sahib (Golden Temple), Amritsar by Oleg Yunakov (CC BY-SA 3.0); Houseboats on the Kerala backwaters by Vyacheslav Argenberg (CC BY 4.0); Rajwada Palace, Indore by Bernard Gagnon (CC BY-SA 3.0); India Gate, New Delhi by Mike_fleming (CC BY-SA 2.0); Mysore Palace at dusk by Shivamallika (CC BY-SA 4.0). <a href="/tools/albums">Every photograph with its credit</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

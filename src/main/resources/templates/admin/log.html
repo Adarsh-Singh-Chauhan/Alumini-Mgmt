@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Activity log', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Activity log', 'Every decision taken at the admin desk: who did it, and when. The latest hundred are shown.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <nav class="subnav" aria-label="Office tools">
+      <a th:href="@{/admin}">Requests</a>
+      <a th:href="@{/admin/insights}">Reports</a>
+      <a th:href="@{/admin/tools}">Tool shelf</a>
+      <a th:href="@{/admin/log}">Activity log</a>
+      <a th:href="@{/admin/settings}">Settings</a>
+    </nav>
+
+    <p class="muted" th:if="${lines.isEmpty()}">Nothing has been done at the desk yet. Approve a registration or save a record and it will appear here.</p>
+    <table class="table" th:unless="${lines.isEmpty()}">
+      <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col" class="hide-sm">Who</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${lines}">
+          <td th:text="${l.when}">21 Dec 2026, 16:10</td>
+          <th scope="row"><span th:text="${l.action}">Approved a registration</span><br th:if="${!l.detail.isEmpty()}"><span class="small muted" th:text="${l.detail}">Name</span></th>
+          <td class="hide-sm small" th:text="${l.actor}">admin@alumni.example</td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div>
+</main>
+</body>
+</html>

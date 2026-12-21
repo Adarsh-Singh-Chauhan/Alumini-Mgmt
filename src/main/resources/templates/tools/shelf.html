@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Tools', 'iim_bangalore', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Tools', 'Everything alumni can do here', 'Thirty-five tools in one place. Tap any tile to open it.', 'iim_bangalore')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <p class="notice" th:if="${waiting > 0}"><a th:href="@{/admin/tools}" th:text="${waiting == 1} ? 'One post is waiting for the office to read.' : ${waiting} + ' posts are waiting for the office to read.'">Posts waiting</a></p>
+    <div class="shelf-search">
+      <label class="sr" for="tool-q">Search tools</label>
+      <input type="search" id="tool-q" placeholder="Search tools" autocomplete="off" data-tool-search>
+      <p class="small muted" data-tool-empty hidden>No tool has that name. Try a shorter word.</p>
+    </div>
+    <details class="shelf" th:each="g : ${@tools.groups}" th:if="${g.name != 'Admin' or @site.admin}" open data-reveal>
+      <summary><span class="shelf__name" th:text="${g.name}">Everyday</span><span class="shelf__n" th:text="${g.tools.size()}">3</span></summary>
+      <ul class="shelf__grid">
+        <li th:each="t : ${g.tools}" th:attr="data-tool=${#strings.toLowerCase(t.name)}">
+          <a class="tool" th:href="${t.path}" th:classappend="'tool--' + ${t.tint}">
+            <span class="tool__icon" aria-hidden="true" th:utext="${t.svg}"></span>
+            <span class="tool__name" th:text="${t.name}">Polls</span>
+            <span class="tool__blurb" th:text="${t.blurb}">Quick questions.</span>
+            <span class="tool__count" th:if="${counts.get(t.key) != null}" th:text="${counts.get(t.key)}">3</span>
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div></div>
+</main>
+</body>
+</html>

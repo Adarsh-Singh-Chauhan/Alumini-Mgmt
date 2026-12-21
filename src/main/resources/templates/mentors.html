@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Mentors', 'library', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Mentors', 'Talk to a senior', 'Alumni who give an hour to guide students and juniors on jobs, higher studies and startups.', 'library')}"></section>
+  <div class="page"><div class="wrap">
+    <form class="form form--filters" method="get" th:action="@{/mentors}" role="search" aria-label="Filter the mentors">
+      <div class="field"><label class="field__label" for="area">They can talk about</label>
+        <select id="area" name="area"><option value="">Anything</option><option th:each="x : ${areas}" th:value="${x}" th:text="${x}" th:selected="${x == area}">Finance</option></select></div>
+      <div class="field"><label class="field__label" for="country">Based in</label>
+        <select id="country" name="country"><option value="">Anywhere</option><option th:each="x : ${countries}" th:value="${x}" th:text="${x}" th:selected="${x == country}">India</option></select></div>
+      <div class="form__actions"><button class="btn" type="submit">Filter</button><a class="text-link" th:href="@{/mentors}">Show all mentors</a></div>
+    </form>
+
+    <section aria-labelledby="mentors-h" class="stack-s">
+      <h2 class="h2 h2--italic" id="mentors-h" th:text="${mentors.size() == 1} ? 'One mentor' : ${mentors.size()} + ' mentors'">18 mentors</h2>
+      <p th:if="${mentors.isEmpty()}">Nobody matches those filters yet.</p>
+      <table class="table" th:unless="${mentors.isEmpty()}">
+        <thead><tr><th scope="col">Mentor</th><th scope="col">Area</th><th scope="col" class="hide-sm">Ask about</th><th scope="col" class="hide-sm">Where</th><th scope="col" class="hide-sm">Time</th></tr></thead>
+        <tbody>
+          <tr th:each="m : ${mentors}" data-reveal>
+            <th scope="row"><a th:href="@{/alumni/{id}(id=${m.alumnus.id})}" th:text="${m.alumnus.fullName}">Name</a><br><span class="label label--muted" th:text="${m.alumnus.programme.code + ' ' + m.alumnus.batch.year}">PGP 2009</span></th>
+            <td th:text="${m.area}">Finance</td>
+            <td class="hide-sm" th:text="${m.topics}">Topics</td>
+            <td class="hide-sm" th:text="${m.alumnus.city}">Mumbai</td>
+            <td class="hide-sm" th:text="${m.availability}">Two calls a month</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small muted">Open a mentor&rsquo;s profile to write to them. Contact details show only where the mentor has chosen to share them with signed-in alumni.</p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

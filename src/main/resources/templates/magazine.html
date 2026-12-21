@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Magazine', 'library', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni magazine', 'Three issues a year', 'Long reads, photographs from the archives, and news of where alumni have gone next.', 'backwaters')}"></section>
+  <div class="page"><div class="wrap">
+    <section aria-label="Issues">
+      <article class="issue" th:each="i, s : ${issues}" th:with="p=${@photos.get(i.photo)}" data-reveal>
+        <figure class="cover-fig">
+          <img class="cover" th:src="${p.small}" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" th:attr="loading=${s.first} ? 'eager' : 'lazy'">
+          <span class="cover-fig__shade"></span>
+          <span class="label" th:text="${@site.shortName + ' alumni magazine'}">YIM alumni magazine</span>
+          <span><span class="cover-fig__title" th:text="${i.title}">The winter issue</span><br><span class="label" th:text="${i.season}">Winter 2026</span></span>
+        </figure>
+        <div class="stack-s">
+          <span class="label label--muted" th:text="${i.season + ' · ' + @fmt.day(i.publishedOn)}">Winter 2026</span>
+          <h2 class="h2 h2--italic" th:text="${i.title}">The winter issue</h2>
+          <p class="lede" th:if="${i.editorNote != null}" th:text="${i.editorNote}">Editor note</p>
+          <ul class="rows">
+            <li class="row" th:each="item : ${@fmt.items(i.contents)}"><strong th:text="${item[0]}">Title</strong><br><span class="muted" th:text="${item[1]}">Standfirst</span></li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <div class="split split--even">
+      <section aria-labelledby="pm-h" class="stack-s">
+        <h2 class="h2 h2--italic" id="pm-h" data-reveal>People on the move</h2>
+        <div class="rows">
+          <p class="row" th:each="p : ${people}" data-reveal>
+            <strong><a th:if="${p.alumnus != null}" th:href="@{/alumni/{id}(id=${p.alumnus.id})}" th:text="${p.name}">Name</a><span th:if="${p.alumnus == null}" th:text="${p.name}">Name</span></strong>
+            <span class="label" th:text="${p.programmeCode + ' ' + p.batchYear}">PGP 2009</span><br>
+            <span th:text="${p.news}">news</span>
+          </p>
+        </div>
+      </section>
+      <aside class="panel stack-s" id="news" aria-labelledby="news-h">
+        <h2 class="h3" id="news-h">Send us your news</h2>
+        <p>A new role, a move, a book, a company: the magazine prints it in the next issue. Keep your profile current and the editors will see it; for anything longer, write a note for your class.</p>
+        <p><a class="btn" th:href="@{/account}">Update your profile</a></p>
+        <p><a class="text-link" th:href="@{/class-notes} + '#write'">Write a class note instead</a></p>
+      </aside>
+    </div>
+  </div></div>
+</main>
+</body>
+</html>

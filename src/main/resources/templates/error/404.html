@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Page not found', 'corridor', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Page not found', 'This page is not here', 'The page you were looking for has moved, or was never here.', 'corridor')}"></section>
+  <div class="page"><div class="wrap">
+    <section class="stack-s" aria-label="Where to go next">
+      <p class="lede">The plaza is this way.</p>
+      <div class="rows" style="max-width: 36em">
+        <a class="arrow-link" th:href="@{/}">The home page <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="arrow-link" th:href="@{/directory}">Find a classmate <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="arrow-link" th:href="@{/reunions}">Reunions this winter <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

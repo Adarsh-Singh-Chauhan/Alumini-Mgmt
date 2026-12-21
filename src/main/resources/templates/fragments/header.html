@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header class="site-header" th:fragment="header" data-header>
+  <div class="wrap site-header__inner">
+    <a class="brand" th:href="@{/}" th:with="instituteName=${@site.name}" th:attr="aria-label=${instituteName} + ', alumni home'">
+      <span class="brand__crest" aria-hidden="true" th:text="${@site.crestText}">Crest</span>
+      <span class="brand__text">
+        <span class="label brand__office" th:text="${@site.office}">Alumni and External Relations</span>
+        <span class="brand__name" th:text="${@site.name}">Your Institute of Management</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a th:each="l : ${@site.nav}" th:href="${l.href}" th:text="${l.label}"
+         th:attr="aria-current=${path != null and #strings.startsWith(path, l.href)} ? 'page'">Link</a>
+    </nav>
+    <div class="site-actions">
+      <th:block th:if="${!@site.signedIn}">
+        <a th:href="@{/login}">Sign in</a>
+        <a class="glass" th:href="@{/register}">Register as alumni</a>
+      </th:block>
+      <th:block th:if="${@site.signedIn}">
+        <a th:if="${@site.admin}" th:href="@{/admin}">Admin</a>
+        <a th:href="@{/account}">Account</a>
+        <form th:action="@{/logout}" method="post"><button type="submit">Sign out</button></form>
+      </th:block>
+    </div>
+    <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false">Menu</button>
+  </div>
+</header>
+
+<dialog class="menu" id="site-menu" th:fragment="menu" aria-label="Menu">
+  <div class="menu__inner">
+    <div class="menu__top">
+      <span class="brand">
+        <span class="brand__crest" aria-hidden="true" th:text="${@site.crestText}">Crest</span>
+        <span class="brand__name" th:text="${@site.name}">Your Institute of Management</span>
+      </span>
+      <button class="menu-btn" type="button" data-menu-close>Close</button>
+    </div>
+    <ul class="menu__list">
+      <li th:each="l, s : ${@site.nav}" th:style="'--i:' + ${s.index}">
+        <a th:href="${l.href}"><span th:text="${l.label}">Link</span><span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </li>
+    </ul>
+    <div class="menu__more">
+      <a th:each="l : ${@site.more}" th:href="${l.href}" th:text="${l.label}">Link</a>
+      <th:block th:if="${!@site.signedIn}">
+        <a th:href="@{/login}">Sign in</a>
+        <a th:href="@{/register}">Register as alumni</a>
+      </th:block>
+      <th:block th:if="${@site.signedIn}">
+        <a th:if="${@site.admin}" th:href="@{/admin}">Admin</a>
+        <a th:href="@{/account}">Account</a>
+        <form th:action="@{/logout}" method="post"><button type="submit">Sign out</button></form>
+      </th:block>
+    </div>
+  </div>
+</dialog>
+
+<!-- Shown on phone-width screens only: the four places people go most, and the full menu. -->
+<nav class="tabbar" th:fragment="tabbar" aria-label="Quick links">
+  <a th:href="@{/}" th:attr="aria-current=${path == '/'} ? 'page'"><i aria-hidden="true"></i>Home</a>
+  <a th:href="@{/directory}" th:attr="aria-current=${path != null and (#strings.startsWith(path, '/directory') or #strings.startsWith(path, '/alumni'))} ? 'page'"><i aria-hidden="true"></i>Directory</a>
+  <a class="tabbar__main" th:href="@{/reunions}" aria-label="Reply to a reunion" th:attr="aria-current=${path != null and #strings.startsWith(path, '/reunions')} ? 'page'"><span>RSVP</span></a>
+  <a th:href="@{/tools}" th:attr="aria-current=${path != null and #strings.startsWith(path, '/tools')} ? 'page'"><i aria-hidden="true"></i>Tools</a>
+  <button type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><i aria-hidden="true"></i>More</button>
+</nav>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Settings', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Settings', 'The name, colour and figures this site shows, and where each one is changed.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <nav class="subnav" aria-label="Office tools">
+      <a th:href="@{/admin}">Requests</a>
+      <a th:href="@{/admin/insights}">Reports</a>
+      <a th:href="@{/admin/tools}">Tool shelf</a>
+      <a th:href="@{/admin/log}">Activity log</a>
+      <a th:href="@{/admin/settings}">Settings</a>
+    </nav>
+
+    <section class="stack-s" aria-labelledby="id-h">
+      <h2 class="h2" id="id-h">Institute identity</h2>
+      <table class="table">
+        <tbody>
+          <tr><th scope="row">Institute name</th><td th:text="${@site.name}">Name</td></tr>
+          <tr><th scope="row">Office name</th><td th:text="${@site.office}">Office</td></tr>
+          <tr><th scope="row">Short name</th><td th:text="${@site.shortName}">YIT</td></tr>
+          <tr><th scope="row">Accent colour</th><td><span class="swatch" th:style="'background:' + ${accent}"></span> <span th:text="${accent}">#C8102E</span></td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">These four are set in the file <code>application.yml</code> and take effect when the site is restarted. No page needs to be edited to rebrand the site.</p>
+    </section>
+    <section class="stack-s" aria-labelledby="fig-h">
+      <h2 class="h2" id="fig-h">Home page figures</h2>
+      <table class="table">
+        <tbody><tr th:each="f : ${figures}"><th scope="row" th:text="${@fmt.group(f.amount)}">41,300</th><td th:text="${f.label}">alumni</td></tr></tbody>
+      </table>
+      <p><a class="btn btn--line" th:href="@{/admin/figures}">Change the figures</a></p>
+    </section>
+    <section class="stack-s" aria-labelledby="rec-h">
+      <h2 class="h2" id="rec-h">Records the office edits</h2>
+      <nav class="subnav" aria-label="Records">
+        <a th:href="@{/admin/reunions}">Reunions</a><a th:href="@{/admin/chapters}">Chapters</a><a th:href="@{/admin/funds}">Funds</a>
+        <a th:href="@{/admin/issues}">Magazine issues</a><a th:href="@{/admin/people}">Alumni in the news</a><a th:href="@{/admin/figures}">Home page figures</a>
+      </nav>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

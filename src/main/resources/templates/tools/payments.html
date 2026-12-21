@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Payments', 'golden_temple', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Money', 'Your payments', 'Every pledge you have made, with its reference number.', 'golden_temple')}"></section>
+  <div class="page"><div class="wrap">
+    <nav class="crumbs" aria-label="You are here"><a th:href="@{/tools}">All tools</a><span aria-hidden="true">/</span><span>Payments</span></nav>
+
+    <p class="notice">This is a demo. A pledge is recorded, but no money is taken and no card or UPI details are asked for.</p>
+    <div class="panel lock" th:if="${!@site.signedIn}">
+      <p><strong>Sign in to see your pledges.</strong></p>
+      <p><a class="btn" th:href="@{/login}">Sign in</a></p>
+    </div>
+    <section class="stack-s" th:if="${@site.signedIn}" aria-labelledby="pay-h">
+      <h2 class="h2" id="pay-h" th:text="${pledges.size() == 1} ? 'One pledge' : ${pledges.size()} + ' pledges'">2 pledges</h2>
+      <p class="muted" th:if="${pledges.isEmpty()}">You have not pledged to a fund yet. <a th:href="@{/giving}">See the funds</a>.</p>
+      <table class="table" th:unless="${pledges.isEmpty()}">
+        <thead><tr><th scope="col">Fund</th><th scope="col" class="num">Amount</th><th scope="col" class="hide-sm">Date</th><th scope="col" class="hide-sm">Reference</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${pledges}">
+            <th scope="row"><a th:href="@{/giving/{s}(s=${p.fund.slug})}" th:text="${p.fund.name}">Fund</a></th>
+            <td class="num" th:text="${@fmt.inr(p.amountRupees)}">₹5,000</td>
+            <td class="hide-sm" th:text="${@fmt.shortDay(p.createdAt)}">1 Dec</td>
+            <td class="hide-sm small" th:text="${p.gatewayReference}">DEMO-123</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

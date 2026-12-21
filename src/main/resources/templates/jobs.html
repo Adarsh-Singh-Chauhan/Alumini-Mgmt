@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Jobs', 'faculty_block', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Jobs', 'Jobs posted by alumni', 'Software, data, product and startup jobs that alumni are hiring for, so you always have a senior to ask.', 'iisc')}"></section>
+  <div class="page"><div class="wrap">
+    <form class="form form--filters" method="get" th:action="@{/jobs}" role="search" aria-label="Filter the roles">
+      <div class="field"><label class="field__label" for="q">Title, company or city</label><input type="search" id="q" name="q" th:value="${q}"></div>
+      <div class="field"><label class="field__label" for="area">Area</label>
+        <select id="area" name="area"><option value="">Any</option><option th:each="x : ${areas}" th:value="${x}" th:text="${x}" th:selected="${x == area}">Finance</option></select></div>
+      <div class="field"><label class="field__label" for="country">Country</label>
+        <select id="country" name="country"><option value="">Any</option><option th:each="x : ${countries}" th:value="${x}" th:text="${x}" th:selected="${x == country}">India</option></select></div>
+      <div class="form__actions"><button class="btn" type="submit">Filter</button><a class="text-link" th:href="@{/jobs}">Show all roles</a></div>
+    </form>
+
+    <section aria-labelledby="jobs-h" class="stack-s">
+      <h2 class="h2 h2--italic" id="jobs-h" th:text="${jobs.size() == 1} ? 'One role' : ${jobs.size()} + ' roles'">14 roles</h2>
+      <p th:if="${jobs.isEmpty()}">No roles match those filters at the moment.</p>
+      <ul class="list">
+        <li th:each="j : ${jobs}" data-reveal>
+          <div class="list__head">
+            <h3 class="list__title" th:text="${j.title}">Head of finance</h3>
+            <span class="label label--muted" th:text="${j.area + ' · ' + j.jobType}">Finance · Full time</span>
+          </div>
+          <p th:text="${j.company + ', ' + j.city + ', ' + j.country}">Company, City, Country</p>
+          <p class="muted" th:text="${j.description}">Description</p>
+          <p class="small">Posted <span th:text="${@fmt.shortDay(j.postedOn)}">12 Dec</span> by
+            <a class="text-link" th:href="@{/alumni/{id}(id=${j.postedBy.id})}" th:text="${j.postedBy.fullName}">Name</a><span class="muted" th:text="', ' + ${j.postedBy.programme.code} + ' ' + ${j.postedBy.batch.year}">, PGP 2009</span></p>
+        </li>
+      </ul>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

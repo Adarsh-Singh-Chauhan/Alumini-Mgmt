@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Chapters', 'conv2', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Chapters', 'Alumni groups in your city', 'Twenty chapters in India and abroad. Find the one near you and come to its next meet.', 'india_gate')}"></section>
+  <div class="page"><div class="wrap">
+    <div class="split split--even">
+      <section aria-labelledby="in-h" class="stack-s">
+        <h2 class="h2" id="in-h" data-reveal>In India</h2>
+        <table th:replace="~{fragments/parts :: chapterTable(${india}, true)}"></table>
+      </section>
+      <section aria-labelledby="ab-h" class="stack-s">
+        <h2 class="h2" id="ab-h" data-reveal>Abroad</h2>
+        <table th:replace="~{fragments/parts :: chapterTable(${abroad}, true)}"></table>
+        <p class="small muted">Meet dates are in each chapter&rsquo;s own time zone. Open a chapter to see the time where you are.</p>
+      </section>
+    </div>
+    <section class="panel stack-s" id="start" aria-labelledby="start-h">
+      <h2 class="h3" id="start-h">Start a chapter in your city</h2>
+      <p class="prose">A chapter needs ten alumni in one city and one of them willing to be convenor for a year. The alumni office adds the chapter here, lists its meets and writes to every alumnus in the directory who lives nearby.</p>
+      <p><a class="text-link" th:href="@{/directory}">Look up who lives in your city</a>, then <a class="text-link" th:href="@{/guide} + '#office'">write to the alumni office</a>.</p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

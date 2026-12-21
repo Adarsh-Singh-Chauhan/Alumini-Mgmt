@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Tool shelf', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Tool shelf', 'Posts from members that are waiting for you, and how much each tool is used.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <nav class="subnav" aria-label="Office tools">
+      <a th:href="@{/admin}">Requests</a>
+      <a th:href="@{/admin/insights}">Reports</a>
+      <a th:href="@{/admin/tools}">Tool shelf</a>
+      <a th:href="@{/admin/log}">Activity log</a>
+      <a th:href="@{/admin/settings}">Settings</a>
+    </nav>
+
+    <section class="stack-s" aria-labelledby="w-h">
+      <h2 class="h2" id="w-h">Waiting to be read</h2>
+      <p class="muted" th:if="${waiting.isEmpty()}">Nothing is waiting.</p>
+      <ul class="list" th:unless="${waiting.isEmpty()}">
+        <li th:each="e : ${waiting}" class="stack-s">
+          <p><span class="label label--muted" th:text="${@tools.find(e.tool).isPresent() ? @tools.find(e.tool).get().name : e.tool}">Local issues</span><span class="small muted" th:text="' · ' + ${e.authorName} + ' · ' + ${e.postedOn}"> · Name</span></p>
+          <p><strong th:text="${e.title}">Title</strong><span th:if="${!e.meta.isEmpty()}" class="small muted" th:text="' (' + ${e.meta} + ')'"> (meta)</span></p>
+          <p th:if="${e.body != null}" th:text="${e.body}">Body</p>
+          <span class="inline-form">
+            <form th:action="@{/admin/tools/{id}/approve(id=${e.id})}" method="post"><button class="btn btn--small" type="submit">Publish</button></form>
+            <form th:action="@{/admin/tools/{id}/remove(id=${e.id})}" method="post"><button class="btn btn--line btn--small" type="submit">Remove</button></form>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="stack-s" aria-labelledby="u-h">
+      <h2 class="h2" id="u-h">Entries in each tool</h2>
+      <table class="table">
+        <thead><tr><th scope="col">Tool</th><th scope="col" class="hide-sm">Who adds to it</th><th scope="col" class="num">Entries</th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${@tools.boards}">
+            <th scope="row"><a th:href="${t.path}" th:text="${t.name}">Polls</a></th>
+            <td class="hide-sm" th:text="${t.office} ? 'The office only' : (${t.moderated} ? 'Members, after the office reads it' : 'Members')">Members</td>
+            <td class="num" th:text="${counts.get(t.key) != null} ? ${counts.get(t.key)} : 0">3</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

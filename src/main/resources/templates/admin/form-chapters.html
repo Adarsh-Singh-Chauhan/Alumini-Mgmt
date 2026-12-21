@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Chapter', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Admin desk', ${item.id == null ? 'Add a chapter' : 'Edit chapter'}, null, 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <form th:action="@{/admin/chapters/save}" th:object="${item}" method="post" class="form">
+      <input type="hidden" name="id" th:if="${item.id != null}" th:value="${item.id}">
+      <div th:replace="~{fragments/parts :: field('Chapter name', 'name', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Members', 'members', 'number')}"></div>
+      <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Country', 'country', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Time zone, such as Asia/Kolkata', 'timeZone', 'text')}"></div>
+      <div class="field"><span class="field__label">Where</span><label th:replace="~{fragments/parts :: tick('This chapter is outside India', 'abroad')}"></label></div>
+      <div th:replace="~{fragments/parts :: area('About the chapter', 'about', 3)}"></div>
+      <div class="field">
+        <label class="field__label" for="meetAt">Next meet, in the chapter&rsquo;s own time</label>
+        <input type="datetime-local" id="meetAt" name="meetAt" th:value="${meet != null ? #temporals.format(meet.startsAt, 'yyyy-MM-dd''T''HH:mm') : ''}">
+      </div>
+      <div class="field">
+        <label class="field__label" for="meetVenue">Neighbourhood or venue</label>
+        <input type="text" id="meetVenue" name="meetVenue" th:value="${meet != null ? meet.venue : ''}">
+      </div>
+      <div class="form__actions"><button class="btn" type="submit">Save</button><a class="text-link" th:href="@{/admin/chapters}">Cancel</a></div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

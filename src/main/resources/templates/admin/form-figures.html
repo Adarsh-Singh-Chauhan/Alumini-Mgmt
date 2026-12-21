@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Home page figure', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Admin desk', ${item.id == null ? 'Add a figure' : 'Edit figure'}, 'The home page shows these in a ruled row, in the order given.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <form th:action="@{/admin/figures/save}" th:object="${item}" method="post" class="form">
+      <input type="hidden" name="id" th:if="${item.id != null}" th:value="${item.id}">
+      <div th:replace="~{fragments/parts :: field('Number', 'amount', 'number')}"></div>
+      <div th:replace="~{fragments/parts :: field('Order in the row', 'sortOrder', 'number')}"></div>
+      <div class="field field--wide" th:insert="~{fragments/parts :: field('Words under the number', 'label', 'text')}" th:remove="tag"></div>
+      <div class="form__actions"><button class="btn" type="submit">Save</button><a class="text-link" th:href="@{/admin/figures}">Cancel</a></div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

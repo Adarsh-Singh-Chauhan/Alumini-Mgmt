@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Sign in', 'kahn_night', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni sign-in', 'Welcome back', null, 'kahn_night')}"></section>
+  <div class="page"><div class="wrap">
+    <div class="split split--even">
+      <section class="panel stack-s" aria-labelledby="login-h">
+        <h2 class="h3" id="login-h">Sign in</h2>
+        <p class="form-error" th:if="${param.error != null}" role="alert">That email and password do not match our records. Please try again.</p>
+        <p class="notice" th:if="${param.pending != null}" role="status">Your registration is still with the alumni office. You can sign in as soon as it has been approved.</p>
+        <form th:action="@{/login}" method="post" class="stack-s">
+          <div class="field"><label class="field__label" for="email">Email</label><input type="email" id="email" name="email" autocomplete="username" required></div>
+          <div class="field"><label class="field__label" for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+          <button class="btn" type="submit">Sign in</button>
+        </form>
+      </section>
+      <section class="stack-s" aria-labelledby="new-h">
+        <h2 class="h2 h2--italic" id="new-h">Not registered yet?</h2>
+        <p class="prose">Registration takes two minutes. The alumni office checks each one against the institute&rsquo;s records, so the directory holds only real classmates.</p>
+        <p><a class="btn btn--line" th:href="@{/register}">Register as alumni</a></p>
+      </section>
+    </div>
+  </div></div>
+</main>
+</body>
+</html>

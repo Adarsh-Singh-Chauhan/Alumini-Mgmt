@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Magazine issue', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Admin desk', ${item.id == null ? 'Add an issue' : 'Edit issue'}, null, 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <form th:action="@{/admin/issues/save}" th:object="${item}" method="post" class="form">
+      <input type="hidden" name="id" th:if="${item.id != null}" th:value="${item.id}">
+      <div th:replace="~{fragments/parts :: field('Title', 'title', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Season, such as Winter 2026', 'season', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Published on', 'publishedOn', 'date')}"></div>
+      <div th:replace="~{fragments/parts :: photoField('Cover photo', 'photo')}"></div>
+      <div th:replace="~{fragments/parts :: area('From the editor', 'editorNote', 3)}"></div>
+      <div th:replace="~{fragments/parts :: area('Contents, one a line, as Title | standfirst', 'contents', 6)}"></div>
+      <div class="form__actions"><button class="btn" type="submit">Save</button><a class="text-link" th:href="@{/admin/issues}">Cancel</a></div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

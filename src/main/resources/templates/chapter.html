@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${chapter.name + ' chapter'}, 'conv2', ~{::main})}">
+<body>
+<main id="main">
+  <th:block th:with="cityPhoto=${@photos.forCity(chapter.city)}">
+  <section th:replace="~{fragments/parts :: pagehead(${chapter.abroad ? 'Chapter abroad' : 'Chapter in India'}, ${chapter.name}, ${chapter.about}, ${cityPhoto})}"></section>
+  </th:block>
+  <div class="page"><div class="wrap">
+    <div class="split">
+      <section class="stack-m" aria-label="About this chapter">
+        <dl class="dl">
+          <dt>Convenor</dt>
+          <dd th:if="${chapter.convenor != null}"><a class="text-link" th:href="@{/alumni/{id}(id=${chapter.convenor.id})}" th:text="${chapter.convenor.fullName}">Name</a><span class="muted" th:text="', ' + ${chapter.convenor.programme.code} + ' ' + ${chapter.convenor.batch.year}">, PGP 2012</span></dd>
+          <dd class="muted" th:if="${chapter.convenor == null}">To be named</dd>
+          <dt>Members</dt><dd class="nums" th:text="${@fmt.group(chapter.members)}">1,240</dd>
+          <dt>Based in</dt><dd th:text="${chapter.city + ', ' + chapter.country}">Bengaluru, India</dd>
+        </dl>
+
+        <section aria-labelledby="m-h" class="stack-s">
+          <h2 class="h2 h2--italic" id="m-h">Members in the directory</h2>
+          <p class="small muted" th:text="'Showing the ' + ${members.size()} + ' members who have joined this chapter on the site.'">Showing</p>
+          <table class="table" th:unless="${members.isEmpty()}">
+            <thead><tr><th scope="col">Name</th><th scope="col">Programme</th><th scope="col">Year</th><th scope="col" class="hide-sm">City</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${members}">
+                <th scope="row"><a th:href="@{/alumni/{id}(id=${a.id})}" th:text="${a.fullName}">Name</a></th>
+                <td th:text="${a.programme.code}">PGP</td><td class="nums" th:text="${a.batch.year}">2012</td><td class="hide-sm" th:text="${a.city}">City</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+
+      <aside class="panel stack-s" aria-labelledby="next-h">
+        <span class="label label--muted">Next meet</span>
+        <th:block th:if="${meet != null}">
+          <h2 class="h3" id="next-h" th:text="${meet.venue}">Koramangala</h2>
+          <p th:if="${meet.details != null}" th:text="${meet.details}">Details</p>
+          <dl class="dl">
+            <dt th:text="${chapter.city + ' time'}">Bengaluru time</dt>
+            <dd><time th:datetime="${@fmt.meetIso(meet)}" th:text="${@fmt.meetLocal(meet)}">Sunday 10 January 2027, 11:00 am IST</time></dd>
+            <dt>Your time</dt>
+            <dd><time data-visitor-time th:datetime="${@fmt.meetIso(meet)}">Shown in your own time zone once the page has loaded</time></dd>
+          </dl>
+        </th:block>
+        <h2 class="h3" id="next-h" th:if="${meet == null}">To be announced</h2>
+        <p class="small muted">Visiting alumni are welcome at every meet. Write to the convenor a day ahead so there is a chair for you.</p>
+      </aside>
+    </div>
+    <p><a class="text-link" th:href="@{/chapters}">All chapters</a></p>
+  </div></div>
+</main>
+</body>
+</html>

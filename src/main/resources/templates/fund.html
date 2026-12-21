@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${fund.name}, 'faculty_block', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead(${fund.label}, ${fund.name}, ${fund.statement}, 'faculty_block')}"></section>
+  <div class="page"><div class="wrap" th:with="pct=${@fmt.pct(fund.raisedRupees, fund.goalRupees)}">
+    <div class="split">
+      <section class="stack-m" aria-label="About this fund">
+        <p class="lede" th:text="${fund.description}">Description</p>
+        <div class="stack-s">
+          <div class="bar bar--paper" data-reveal role="img" th:style="'--v:' + ${pct / 100.0}" th:attr="aria-label=${pct} + ' per cent of the goal raised'"><span></span></div>
+          <dl class="dl">
+            <dt>Raised</dt><dd class="nums"><span th:text="${@fmt.inr(fund.raisedRupees)}">₹3,30,00,000</span><span class="muted" th:if="${cur != null}" th:text="' · about ' + ${@currency.approx(fund.raisedRupees, cur)}"> about</span></dd>
+            <dt>Goal</dt><dd class="nums"><span th:text="${@fmt.inr(fund.goalRupees)}">₹5,00,00,000</span><span class="muted" th:if="${cur != null}" th:text="' · about ' + ${@currency.approx(fund.goalRupees, cur)}"> about</span></dd>
+            <dt>Donors</dt><dd class="nums" th:text="${@fmt.group(fund.donors)}">148</dd>
+          </dl>
+        </div>
+        <div class="stack-s">
+          <span class="label label--muted">Show an approximate figure in</span>
+          <nav class="choices" aria-label="Currency for approximate figures">
+            <a th:href="@{/giving/{s}(s=${fund.slug})}" th:attr="aria-current=${cur == null} ? 'true'">Rupees only</a>
+            <a th:each="c : ${@currency.codes}" th:href="@{/giving/{s}(s=${fund.slug}, currency=${c})}" th:text="${c}" th:attr="aria-current=${c == cur} ? 'true'">USD</a>
+          </nav>
+          <p class="small muted" th:if="${cur != null}" th:text="'Indicative only, at a fixed demonstration rate of ' + ${@currency.rateNote(cur)} + '. Pledges are always recorded in rupees.'">Indicative only.</p>
+        </div>
+      </section>
+
+      <aside class="panel stack-s" id="pledge" aria-labelledby="pledge-h">
+        <h2 class="h3" id="pledge-h">Make a pledge</h2>
+        <p th:replace="~{fragments/parts :: notice}"></p>
+        <p class="small muted">This is a demonstration. Your pledge is recorded and no payment is taken.</p>
+        <form th:action="@{/giving/{s}/pledge(s=${fund.slug})}" th:object="${pledgeForm}" method="post" class="stack-s">
+          <div th:replace="~{fragments/parts :: field('Your name', 'name', 'text')}"></div>
+          <div th:replace="~{fragments/parts :: field('Email', 'email', 'email')}"></div>
+          <div th:replace="~{fragments/parts :: field('Amount in rupees', 'amountRupees', 'number')}"></div>
+          <div th:replace="~{fragments/parts :: area('A note for the batch (optional)', 'note', 3)}"></div>
+          <button class="btn" type="submit">Record my pledge</button>
+        </form>
+      </aside>
+    </div>
+    <p><a class="text-link" th:href="@{/giving}">All funds</a></p>
+  </div></div>
+</main>
+</body>
+</html>
+

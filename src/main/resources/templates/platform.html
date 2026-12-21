@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('About the platform', 'india_gate', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('For institutes', 'One alumni platform for the whole institute', 'What it does, who it is for, and how a record moves through it.', 'india_gate')}"></section>
+  <div class="page"><div class="wrap">
+
+    <section class="counts" aria-label="This demo in figures">
+      <p class="figure"><span class="figure__n" th:attr="data-count=${records}" th:text="${@fmt.group(records)}">304</span><span class="figure__label">alumni records in this demo</span></p>
+      <p class="figure"><span class="figure__n" th:attr="data-count=${chapters}" th:text="${chapters}">20</span><span class="figure__label">chapters in India and abroad</span></p>
+      <p class="figure"><span class="figure__n" th:attr="data-count=${toolCount}" th:text="${toolCount}">35</span><span class="figure__label">tools for alumni and the office</span></p>
+      <p class="figure"><span class="figure__n">1</span><span class="figure__label">sign-in for everything</span></p>
+    </section>
+
+    <section class="stack-s" aria-labelledby="why-h">
+      <h2 class="h2" id="why-h" data-reveal>The problem it solves</h2>
+      <div class="cols">
+        <p data-reveal>Most institutes keep alumni details in old spreadsheets, batch chat groups and the memory of a few staff. Addresses go out of date, reunion replies come by phone, and nobody can say how many alumni work in which city.</p>
+        <p data-reveal>This platform keeps one checked record for each alumnus. Alumni update their own details, find each other, reply to reunions and give to funds. The office sees everything in reports and can download it at any time.</p>
+      </div>
+    </section>
+
+    <section class="stack-s" aria-labelledby="flow-h">
+      <h2 class="h2" id="flow-h" data-reveal>How a record moves</h2>
+      <ol class="flow flow--line">
+        <li data-reveal><b>1</b><strong>Register</strong><span>The alumnus fills in name, programme, batch and roll number.</span></li>
+        <li data-reveal><b>2</b><strong>Office checks</strong><span>The office approves or turns away each registration, one by one or all together.</span></li>
+        <li data-reveal><b>3</b><strong>Sign in</strong><span>The member signs in and chooses what batchmates may see.</span></li>
+        <li data-reveal><b>4</b><strong>Take part</strong><span>Directory, reunions, jobs, mentors, polls, elections and funds.</span></li>
+        <li data-reveal><b>5</b><strong>Office reports</strong><span>Counts by city, batch and employer, a CSV download and an activity log.</span></li>
+      </ol>
+    </section>
+
+    <section class="stack-s" aria-labelledby="who-h">
+      <h2 class="h2" id="who-h" data-reveal>Who uses it</h2>
+      <table class="table">
+        <thead><tr><th scope="col">Who</th><th scope="col">What they get</th></tr></thead>
+        <tbody>
+          <tr data-reveal><th scope="row">Alumni</th><td>A directory they can trust, reunion replies in a minute, jobs and mentors from seniors, and an alumni card.</td></tr>
+          <tr data-reveal><th scope="row">Students</th><td>Mentors, internships and seed money for startups, all from people who sat in the same classrooms.</td></tr>
+          <tr data-reveal><th scope="row">The alumni office</th><td>One desk to approve members, edit every page, read what members post, and see reports.</td></tr>
+          <tr data-reveal><th scope="row">The institute</th><td>An honest count of its alumni, and funds whose progress anyone can see.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="stack-s" aria-labelledby="tools-h">
+      <div class="sechead" data-reveal><h2 class="h2" id="tools-h">What is inside</h2><a class="under-link" th:href="@{/tools}">Open the tool shelf</a></div>
+      <ul class="shelf__grid shelf__grid--home">
+        <li th:each="t : ${@tools.featured}" data-reveal>
+          <a class="tool" th:href="${t.path}" th:classappend="'tool--' + ${t.tint}">
+            <span class="tool__icon" aria-hidden="true" th:utext="${t.svg}"></span>
+            <span class="tool__name" th:text="${t.name}">Polls</span>
+            <span class="tool__blurb" th:text="${t.blurb}">Quick questions.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="stack-s" aria-labelledby="safe-h">
+      <h2 class="h2" id="safe-h" data-reveal>How the data is looked after</h2>
+      <ul class="ticks">
+        <li data-reveal>Passwords are stored only as BCrypt hashes. Nobody, including the office, can read them.</li>
+        <li data-reveal>Every form carries a CSRF token, and everything a member types is escaped before it is shown.</li>
+        <li data-reveal>An email address or phone number is shown to signed-in alumni only, and only if its owner has said yes.</li>
+        <li data-reveal>A vote records that you voted, never what you voted for.</li>
+        <li data-reveal>Approvals, removals and every download of the directory are written to the activity log.</li>
+      </ul>
+    </section>
+
+    <section class="panel stack-s" aria-labelledby="real-h">
+      <h2 class="h2" id="real-h">Before this is used for real</h2>
+      <p>This is a working demo with invented people. To run it for an institute or a government department, these five things must be added first:</p>
+      <ul class="ticks ticks--plain">
+        <li>A real payment gateway. Today a pledge is recorded and no money is taken.</li>
+        <li>Email and SMS. Today the site sends no messages.</li>
+        <li>Sign-in with the institute's own accounts, and a second step for the office.</li>
+        <li>File uploads for photographs and documents, with virus scanning.</li>
+        <li>Hosting in India, backups, an audit by a security team, and a privacy notice that follows the law.</li>
+      </ul>
+    </section>
+
+    <section class="stack-s" th:if="${!@site.portfolios.isEmpty()}" aria-labelledby="built-h">
+      <h2 class="h2" id="built-h" data-reveal>Alumni portfolios</h2>
+      <p class="muted" data-reveal>Portfolio websites that open live in the phone on the home page.</p>
+      <ul class="years years--wide">
+        <li th:each="one : ${@site.portfolios}" data-reveal><a th:href="${one.url}" target="_blank" rel="noopener"><strong th:text="${one.name}">Name</strong><span th:text="${one.role}">Role</span></a></li>
+      </ul>
+      <p><a class="btn btn--line" th:href="@{/} + '#on-your-phone'">See them in the phone</a></p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Register', 'kahn_night', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Register', 'Join the alumni directory', 'Fill in your details. The alumni office checks each registration and then opens your sign-in.', 'kahn_night')}"></section>
+  <div class="page"><div class="wrap">
+    <section class="panel stack-s" th:if="${registered != null}" role="status">
+      <h2 class="h3">Thank you. Your registration is with the alumni office.</h2>
+      <p class="prose">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved you can sign in with the email and password you chose.</p>
+      <p><a class="text-link" th:href="@{/}">Back to the home page</a></p>
+    </section>
+
+    <div class="split" th:if="${registered == null}">
+      <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+        <div class="field field--wide" th:insert="~{fragments/parts :: field('Full name, as on your certificate', 'fullName', 'text')}" th:remove="tag"></div>
+        <div class="field">
+          <label class="field__label" for="programmeId">Programme</label>
+          <select th:field="*{programmeId}">
+            <option value="">Choose one</option>
+            <option th:each="p : ${programmes}" th:value="${p.id}" th:text="${p.code + ', ' + p.name}">PGP</option>
+          </select>
+          <span class="field__error" th:if="${#fields.hasErrors('programmeId')}" th:errors="*{programmeId}">Error</span>
+        </div>
+        <div th:replace="~{fragments/parts :: field('Batch year (year of graduation)', 'batchYear', 'number')}"></div>
+        <div th:replace="~{fragments/parts :: field('Roll number or membership number', 'rollNumber', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Email', 'email', 'email')}"></div>
+        <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Country', 'country', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Choose a password (10 characters or more)', 'password', 'password')}"></div>
+        <div class="form__actions">
+          <button class="btn" type="submit">Send my registration</button>
+          <a class="text-link" th:href="@{/login}">I am already registered</a>
+        </div>
+      </form>
+      <aside class="stack-s">
+        <h2 class="h3">What happens next</h2>
+        <ol class="steps">
+          <li><strong>You register</strong><span>Name, programme, batch and roll number.</span></li>
+          <li><strong>The office checks</strong><span>Against the institute&rsquo;s own records.</span></li>
+          <li><strong>You sign in</strong><span>And choose what classmates can see.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </div></div>
+</main>
+</body>
+</html>

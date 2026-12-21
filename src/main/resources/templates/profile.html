@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${a.fullName}, 'dorms', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead(${a.programme.code + ' ' + a.batch.year}, ${a.fullName}, ${a.city}, 'dorms')}"></section>
+  <div class="page"><div class="wrap">
+    <div class="split">
+      <section class="stack-m" aria-label="Profile">
+        <dl class="dl">
+          <dt>Programme</dt><dd th:text="${a.programme.name}">Post Graduate Programme in Management</dd>
+          <dt>Batch</dt><dd class="nums" th:text="${a.batch.year}">2009</dd>
+          <dt>City</dt><dd th:text="${a.city}">Mumbai</dd>
+          <th:block th:if="${@site.signedIn}">
+            <dt>Country</dt><dd th:text="${a.country}">India</dd>
+            <th:block th:if="${a.hostel != null}"><dt>Hostel or section</dt><dd th:text="${a.hostel}">Dorm 14</dd></th:block>
+            <th:block th:if="${a.roleTitle != null}"><dt>Now</dt><dd th:text="${a.roleTitle + (a.company != null ? ', ' + a.company : '')}">Chief financial officer</dd></th:block>
+            <dt>Email</dt>
+            <dd th:if="${a.showEmail and a.email != null}"><a class="text-link" th:href="'mailto:' + ${a.email}" th:text="${a.email}">name@alumni.example</a></dd>
+            <dd class="muted" th:unless="${a.showEmail and a.email != null}">Kept private</dd>
+            <dt>Phone</dt>
+            <dd th:if="${a.showPhone and a.phone != null}" th:text="${a.phone}">+91</dd>
+            <dd class="muted" th:unless="${a.showPhone and a.phone != null}">Kept private</dd>
+          </th:block>
+        </dl>
+        <p class="notice" th:if="${!@site.signedIn}">Signed-out visitors see name, programme, year and city. <a class="text-link" th:href="@{/login}">Sign in</a> for the rest of the profile.</p>
+        <p class="lede" th:if="${@site.signedIn and a.bio != null}" th:text="${a.bio}">Bio</p>
+      </section>
+      <aside class="stack-m">
+        <section aria-labelledby="ch-h" class="stack-s">
+          <h2 class="h3" id="ch-h">Chapters</h2>
+          <p class="muted" th:if="${a.chapters.isEmpty()}">Not in a chapter yet.</p>
+          <ul class="list" th:unless="${a.chapters.isEmpty()}">
+            <li th:each="c : ${a.chapters}"><a th:href="@{/chapters/{s}(s=${c.slug})}" th:text="${c.name}">Mumbai</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="cn-h" class="stack-s">
+          <h2 class="h3" id="cn-h">Class notes written</h2>
+          <p class="muted" th:if="${notes.isEmpty()}">None so far.</p>
+          <ul class="list" th:unless="${notes.isEmpty()}">
+            <li th:each="n : ${notes}" th:text="${n.text}">Note</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+    <p><a class="text-link" th:href="@{/directory}">Back to the directory</a></p>
+  </div></div>
+</main>
+</body>
+</html>

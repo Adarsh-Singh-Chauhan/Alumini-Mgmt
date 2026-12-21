@@ -1,0 +1,83 @@
+package org.institute.alumni.config;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+/** Everything under "app" in application.yml: institute identity, demo sign-ins, giving rates. */
+@Component
+@ConfigurationProperties(prefix = "app")
+public class AppProperties {
+
+    private final Institute institute = new Institute();
+    private final Demo demo = new Demo();
+    private final Giving giving = new Giving();
+    private List<Portfolio> portfolios = new ArrayList<>();
+
+    public Institute getInstitute() { return institute; }
+    public Demo getDemo() { return demo; }
+    public Giving getGiving() { return giving; }
+    public List<Portfolio> getPortfolios() { return portfolios; }
+    public void setPortfolios(List<Portfolio> portfolios) { this.portfolios = portfolios; }
+
+    /** A portfolio site the phone preview can open. Listed in application.yml; leave the list empty to show none. */
+    public static class Portfolio {
+        private String name;
+        private String role;
+        private String url;
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
+        public String getUrl() { return url; }
+        public void setUrl(String url) { this.url = url; }
+    }
+
+    public static class Institute {
+        private String name = "Your Institute of Technology";
+        private String office = "Alumni and External Relations";
+        private String shortName = "YIT";
+        private String accent = "#C8102E";
+        private String crestText = "Crest";
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getOffice() { return office; }
+        public void setOffice(String office) { this.office = office; }
+        public String getShortName() { return shortName; }
+        public void setShortName(String shortName) { this.shortName = shortName; }
+        public String getAccent() { return accent; }
+        public void setAccent(String accent) { this.accent = accent; }
+        public String getCrestText() { return crestText; }
+        public void setCrestText(String crestText) { this.crestText = crestText; }
+    }
+
+    public static class Demo {
+        private String adminEmail;
+        private String adminPassword;
+        private String alumnusEmail;
+        private String alumnusPassword;
+
+        public String getAdminEmail() { return adminEmail; }
+        public void setAdminEmail(String adminEmail) { this.adminEmail = adminEmail; }
+        public String getAdminPassword() { return adminPassword; }
+        public void setAdminPassword(String adminPassword) { this.adminPassword = adminPassword; }
+        public String getAlumnusEmail() { return alumnusEmail; }
+        public void setAlumnusEmail(String alumnusEmail) { this.alumnusEmail = alumnusEmail; }
+        public String getAlumnusPassword() { return alumnusPassword; }
+        public void setAlumnusPassword(String alumnusPassword) { this.alumnusPassword = alumnusPassword; }
+    }
+
+    public static class Giving {
+        /** Rupees per one unit of the foreign currency. */
+        private Map<String, BigDecimal> indicativeRates = new LinkedHashMap<>();
+
+        public Map<String, BigDecimal> getIndicativeRates() { return indicativeRates; }
+        public void setIndicativeRates(Map<String, BigDecimal> indicativeRates) { this.indicativeRates = indicativeRates; }
+    }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${reunion.title}, ${reunion.photo}, ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead(${reunion.yearsLabel}, ${reunion.title}, ${reunion.dateLabel + ' ' + reunion.startDate.year + ' · ' + reunion.place}, ${reunion.photo})}"></section>
+  <div class="page"><div class="wrap">
+    <div class="split">
+      <section class="stack-m" aria-label="About this reunion">
+        <p class="lede" th:text="${reunion.description}">Description</p>
+        <section th:if="${reunion.schedule != null}" aria-labelledby="prog-h" class="stack-s">
+          <h2 class="h2 h2--italic" id="prog-h">The programme</h2>
+          <ul class="rows">
+            <li class="row" th:each="line : ${@fmt.lines(reunion.schedule)}" th:text="${line}" data-reveal>Friday evening</li>
+          </ul>
+        </section>
+        <dl class="dl">
+          <dt>Dates</dt><dd th:text="${@fmt.day(reunion.startDate)} + (${reunion.endDate != null} ? ' to ' + ${@fmt.day(reunion.endDate)} : '')">23 January 2027</dd>
+          <dt>Place</dt><dd th:text="${reunion.place}">Old campus</dd>
+          <dt>Coming so far</dt><dd class="nums" th:text="${attending == 0} ? 'Be the first to reply' : ${attending}">12</dd>
+        </dl>
+      </section>
+
+      <aside class="panel stack-s" id="rsvp" aria-labelledby="rsvp-h">
+        <h2 class="h3" id="rsvp-h" th:text="${open} ? 'Reply for this reunion' : 'This reunion has been held'">Reply</h2>
+        <p th:replace="~{fragments/parts :: notice}"></p>
+        <p th:unless="${open}">Photographs and the batch note are in the alumni magazine. <a class="text-link" th:href="@{/magazine}">Read the magazine</a>.</p>
+        <form th:if="${open}" th:action="@{/reunions/{s}/rsvp(s=${reunion.slug})}" th:object="${rsvpForm}" method="post" class="stack-s">
+          <div th:replace="~{fragments/parts :: field('Your name', 'name', 'text')}"></div>
+          <div th:replace="~{fragments/parts :: field('Email', 'email', 'email')}"></div>
+          <div class="field">
+            <label class="field__label" for="attending">Will you come?</label>
+            <select th:field="*{attending}"><option value="true">Yes, I will be there</option><option value="false">No, I cannot make it</option></select>
+          </div>
+          <div th:replace="~{fragments/parts :: field('Guests coming with you (up to 4)', 'guests', 'number')}"></div>
+          <label th:replace="~{fragments/parts :: tick('I would like a hostel room on campus', 'needsHostelRoom')}"></label>
+          <button class="btn" type="submit">Send my reply</button>
+          <p class="field__hint">Replying again with the same email changes your earlier reply.</p>
+        </form>
+      </aside>
+    </div>
+    <p><a class="text-link" th:href="@{/reunions}">All reunions</a></p>
+  </div></div>
+</main>
+</body>
+</html>

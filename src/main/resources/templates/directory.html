@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Directory', 'dorms', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Directory', 'Find a batchmate', 'Search by name, programme, batch year, city or country.', 'hawa_mahal')}"></section>
+  <div class="page"><div class="wrap">
+
+    <form class="form form--filters" method="get" th:action="@{/directory}" th:object="${q}" role="search" aria-label="Search the directory">
+      <div class="field"><label class="field__label" for="name">Name</label><input type="search" th:field="*{name}" autocomplete="off"></div>
+      <div class="field"><label class="field__label" for="programme">Programme</label>
+        <select th:field="*{programme}"><option value="">Any</option><option th:each="p : ${programmes}" th:value="${p.code}" th:text="${p.code}">PGP</option></select></div>
+      <div class="field"><label class="field__label" for="year">Batch year</label><input type="number" min="1960" max="2100" inputmode="numeric" th:field="*{year}"></div>
+      <div class="field"><label class="field__label" for="city">City</label><input type="text" th:field="*{city}"></div>
+      <div class="field"><label class="field__label" for="country">Country</label>
+        <select th:field="*{country}"><option value="">Any</option><option th:each="c : ${countries}" th:value="${c}" th:text="${c}">India</option></select></div>
+      <div class="field" th:if="${@site.signedIn}"><label class="field__label" for="company">Company</label><input type="text" th:field="*{company}"></div>
+      <div class="form__actions">
+        <button class="btn" type="submit">Search</button>
+        <a class="text-link" th:if="${!q.empty}" th:href="@{/directory}">Clear the filters</a>
+      </div>
+    </form>
+
+    <section aria-labelledby="results-h" class="stack-s">
+      <h2 class="h2 h2--italic" id="results-h" th:text="${results.totalElements == 1} ? 'One alumnus' : ${@fmt.group(results.totalElements)} + ' alumni'">304 alumni</h2>
+      <p class="small muted" th:if="${!@site.signedIn}">You are seeing name, programme, year and city. <a class="text-link" th:href="@{/login}">Sign in</a> to see where classmates work and to search by company.</p>
+      <p th:if="${results.totalElements == 0}">Nobody matches those filters yet. Try a wider search, or one filter at a time.</p>
+
+      <table class="table" th:if="${results.totalElements > 0}">
+        <thead><tr>
+          <th scope="col">Name</th><th scope="col">Programme</th><th scope="col">Year</th><th scope="col">City</th>
+          <th scope="col" class="hide-sm" th:if="${@site.signedIn}">Country</th>
+          <th scope="col" class="hide-sm" th:if="${@site.signedIn}">Works at</th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="a : ${results.content}">
+            <th scope="row"><a th:href="@{/alumni/{id}(id=${a.id})}" th:text="${a.fullName}">Meera Krishnan</a></th>
+            <td th:text="${a.programme.code}">PGP</td>
+            <td class="nums" th:text="${a.batch.year}">2009</td>
+            <td th:text="${a.city}">Mumbai</td>
+            <td class="hide-sm" th:if="${@site.signedIn}" th:text="${a.country}">India</td>
+            <td class="hide-sm" th:if="${@site.signedIn}" th:text="${a.company}">Sahyadri Logistics</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="pager" aria-label="Pages" th:if="${results.totalPages > 1}">
+        <span class="small muted" th:text="'Page ' + ${pageNumber} + ' of ' + ${results.totalPages}">Page 1 of 13</span>
+        <span class="pager__links">
+          <a th:if="${results.hasPrevious()}" th:href="@{/directory} + '?' + ${qs} + 'page=' + ${pageNumber - 1}" rel="prev">Previous</a>
+          <span class="is-off" th:if="${!results.hasPrevious()}">Previous</span>
+          <a th:if="${results.hasNext()}" th:href="@{/directory} + '?' + ${qs} + 'page=' + ${pageNumber + 1}" rel="next">Next</a>
+          <span class="is-off" th:if="${!results.hasNext()}">Next</span>
+        </span>
+      </nav>
+    </section>
+
+  </div></div>
+</main>
+</body>
+</html>

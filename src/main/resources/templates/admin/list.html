@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${title}, 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Admin desk', ${title}, null, 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <section class="stack-s" aria-label="Records">
+      <div class="sechead">
+        <a class="text-link" th:href="@{/admin}">Back to the admin desk</a>
+        <a class="btn btn--small" th:href="@{/admin/{s}/edit(s=${slug})}">Add new</a>
+      </div>
+      <table class="table">
+        <thead><tr><th scope="col">Name</th><th scope="col" class="hide-sm">Detail</th><th scope="col"><span class="sr">Edit</span></th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${rows}">
+            <th scope="row" th:text="${r.label}">Label</th>
+            <td class="hide-sm" th:text="${r.detail}">Detail</td>
+            <td class="num"><a class="text-link" th:href="@{/admin/{s}/edit(s=${slug}, id=${r.id})}" th:attr="aria-label='Edit ' + ${r.label}">Edit</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

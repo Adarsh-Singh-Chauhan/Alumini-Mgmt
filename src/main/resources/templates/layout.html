@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" th:fragment="layout(title, photo, main)" th:style="'--accent:' + ${@site.accent}" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title th:text="${title} + ' · ' + ${@site.name}">Alumni</title>
+<meta name="description" th:content="'Reunions, class notes, chapters and the alumni directory of ' + ${@site.name} + '.'">
+<meta name="theme-color" content="#17110E">
+<script>document.documentElement.className += ' js';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" th:with="hp=${@photos.get(photo)}" th:href="${hp.src}" th:attr="imagesrcset=${hp.srcset}" imagesizes="100vw">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" th:href="@{/css/site.css}">
+<link rel="icon" href="data:,">
+</head>
+<body th:classappend="${param.embed != null} ? 'is-embed'">
+<a class="skip" href="#main">Skip to content</a>
+<header th:replace="~{fragments/header :: header}"></header>
+<dialog th:replace="~{fragments/header :: menu}"></dialog>
+<main th:replace="${main}"></main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<nav th:replace="~{fragments/header :: tabbar}"></nav>
+<script th:src="@{/js/site.js}" defer></script>
+</body>
+</html>

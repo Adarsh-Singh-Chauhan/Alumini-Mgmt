@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Class notes', 'corridor', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Batch news', 'News from every batch', 'Short updates written by alumni for their own batch. Newest batches first.', 'howrah')}"></section>
+  <div class="page"><div class="wrap">
+    <div class="split">
+      <div class="stack-m">
+        <section th:each="e : ${byYear}" th:attr="aria-labelledby='y' + ${e.key}">
+          <div class="yearhead" data-reveal><h2 class="display" th:id="'y' + ${e.key}" th:text="${e.key}">1986</h2><span class="label label--muted">Class of</span></div>
+          <div class="rows">
+            <div class="row" th:each="n : ${e.value}" data-reveal>
+              <p th:text="${n.text}">Note</p>
+              <p class="small muted" th:if="${n.author != null}">Sent by <a class="text-link" th:href="@{/alumni/{id}(id=${n.author.id})}" th:text="${n.author.fullName}">Name</a></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel stack-s" id="write" aria-labelledby="write-h">
+        <h2 class="h3" id="write-h">Write a note for your class</h2>
+        <p th:replace="~{fragments/parts :: notice}"></p>
+        <th:block th:if="${author == null}">
+          <p th:if="${!@site.signedIn}">Notes are written by signed-in alumni and read by the alumni office before they appear.</p>
+          <p th:if="${@site.signedIn}">This sign-in belongs to the alumni office, so it has no class to write for.</p>
+          <p th:if="${!@site.signedIn}"><a class="btn" th:href="@{/login}">Sign in to write</a></p>
+          <p class="small" th:if="${!@site.signedIn}">Not registered yet? <a class="text-link" th:href="@{/register}">Register as alumni</a>.</p>
+        </th:block>
+        <form th:if="${author != null}" th:action="@{/class-notes}" th:object="${noteForm}" method="post" class="stack-s">
+          <p class="small muted" th:text="'Writing as ' + ${author.fullName} + ', for the Class of ' + ${author.batch.year} + '.'">Writing as</p>
+          <div th:replace="~{fragments/parts :: area('Your note', 'text', 5)}"></div>
+          <p class="field__hint">Up to 600 characters. The office reads every note before it is published.</p>
+          <button class="btn" type="submit">Send to the alumni office</button>
+        </form>
+      </aside>
+    </div>
+  </div></div>
+</main>
+</body>
+</html>

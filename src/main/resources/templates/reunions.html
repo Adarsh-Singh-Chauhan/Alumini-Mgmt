@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Reunions', 'caps', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Reunions', 'Come back to campus', 'Batches return every winter. Find your batch, reply, and ask for a hostel room if you need one.', 'mysore')}"></section>
+  <div class="page"><div class="wrap">
+    <section aria-labelledby="up-h">
+      <div class="sechead" data-reveal><h2 class="h2" id="up-h">Coming up</h2></div>
+      <p th:if="${upcoming.isEmpty()}">The next season&rsquo;s reunions will be listed here in the autumn.</p>
+      <div class="tiles">
+        <a class="tile" th:each="r : ${upcoming}" th:href="@{/reunions/{s}(s=${r.slug})}" th:with="p=${@photos.get(r.photo)}" data-reveal>
+          <img class="cover" th:src="${p.small}" th:srcset="${p.srcset}" sizes="(min-width: 1100px) 420px, (min-width: 760px) 50vw, 100vw" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" loading="lazy">
+          <span class="tile__shade"></span>
+          <span class="tile__years label glass" th:text="${r.yearsLabel}">25 years</span>
+          <span class="tile__cap">
+            <span class="tile__title" th:text="${r.title}">Class of 2001, silver jubilee</span>
+            <span class="tile__meta" th:text="${r.dateLabel + ' · ' + r.place}">23 and 24 January · Old campus</span>
+          </span>
+        </a>
+      </div>
+    </section>
+    <section aria-labelledby="past-h" th:unless="${past.isEmpty()}">
+      <div class="sechead" data-reveal><h2 class="h2 h2--italic" id="past-h">Past reunions</h2></div>
+      <table class="table">
+        <thead><tr><th scope="col">Reunion</th><th scope="col">When</th><th scope="col" class="hide-sm">Where</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${past}" data-reveal>
+            <th scope="row"><a th:href="@{/reunions/{s}(s=${r.slug})}" th:text="${r.title}">Class of 2000</a></th>
+            <td th:text="${@fmt.day(r.startDate)}">24 January 2026</td>
+            <td class="hide-sm" th:text="${r.place}">Old campus</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

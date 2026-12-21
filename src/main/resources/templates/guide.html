@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Guide', 'kahn_plaza', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Guide', 'How this site works', 'What is here, who it is for, and how to do the six things most alumni come to do.', 'kahn_plaza')}"></section>
+  <div class="page"><div class="wrap">
+
+    <section class="split split--even" aria-labelledby="why-h">
+      <div class="stack-s">
+        <h2 class="h2 h2--italic" id="why-h" data-reveal>Why it exists</h2>
+        <p class="lede" data-reveal>A batch scatters within a year of convocation. Addresses go stale, the batch group fills with forwards, and the alumni office is left with a spreadsheet nobody trusts.</p>
+        <p class="prose" data-reveal>This site keeps one current record of every alumnus, in India and abroad, and builds the things alumni actually use on top of it: reunions, chapters, class notes, giving, jobs and mentors.</p>
+      </div>
+      <div class="rows" aria-label="Who it is for">
+        <p class="row" data-reveal><strong>For alumni</strong><br><span class="muted">Find classmates, reply to your reunion, meet the chapter in your city, and decide what others may see.</span></p>
+        <p class="row" data-reveal><strong>For the alumni office</strong><br><span class="muted">Approve registrations, publish notes and news, and run reunions, chapters and funds from one desk.</span></p>
+        <p class="row" data-reveal><strong>For students and visitors</strong><br><span class="muted">See what the community is doing, and find a mentor or a role posted by someone who sat in the same classroom.</span></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="path-h" class="stack-s">
+      <h2 class="h2" id="path-h" data-reveal>From registering to your first reunion</h2>
+      <ol class="steps">
+        <li data-reveal><strong>Register</strong><span>Name, programme, batch year and roll number.</span></li>
+        <li data-reveal><strong>Office approves</strong><span>Checked against the institute&rsquo;s records.</span></li>
+        <li data-reveal><strong>Sign in</strong><span>Complete your profile and privacy choices.</span></li>
+        <li data-reveal><strong>Find your people</strong><span>Directory, batch notes, your city&rsquo;s chapter.</span></li>
+        <li data-reveal><strong>Turn up</strong><span>Reply to the reunion and ask for a hostel room.</span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="features-h" class="stack-s">
+      <h2 class="h2" id="features-h" data-reveal>What is here</h2>
+      <ul class="features">
+        <li data-reveal><a class="label" th:href="@{/directory}">Directory</a><span>Search by name, programme, batch year, city, country and company.</span></li>
+        <li data-reveal><a class="label" th:href="@{/class-notes}">Class notes</a><span>Short notes by batch, read by the office before they appear.</span></li>
+        <li data-reveal><a class="label" th:href="@{/chapters}">Chapters</a><span>Twenty cities, with each next meet shown in your own time zone.</span></li>
+        <li data-reveal><a class="label" th:href="@{/reunions}">Reunions</a><span>Reply, bring guests, and ask for a hostel room.</span></li>
+        <li data-reveal><a class="label" th:href="@{/magazine}">Magazine</a><span>Three issues a year, and people on the move.</span></li>
+        <li data-reveal><a class="label" th:href="@{/giving}">Giving</a><span>Funds with live progress; rupees, with a rough figure in four currencies.</span></li>
+        <li data-reveal><a class="label" th:href="@{/jobs}">Jobs</a><span>Roles posted by alumni who are hiring.</span></li>
+        <li data-reveal><a class="label" th:href="@{/mentors}">Mentors</a><span>Alumni who have offered their time, by area and country.</span></li>
+        <li data-reveal><span class="label">Privacy</span><span>Signed-out visitors see four fields. Email and phone are yours to share or keep.</span></li>
+        <li data-reveal><a class="label" th:href="@{/} + '#on-your-phone'">On a phone</a><span>The same site, with quick links in a bar at the foot of the screen. The home page has a live preview.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="how-h" class="stack-s">
+      <h2 class="h2 h2--italic" id="how-h" data-reveal>How to</h2>
+      <div>
+        <details class="fold" open>
+          <summary>Find a classmate</summary>
+          <div class="fold__body">
+            <ol>
+              <li>Open the <a class="text-link" th:href="@{/directory}">Directory</a>.</li>
+              <li>Fill in any filters you know: part of a name, a batch year, a city.</li>
+              <li>Press Search. The address bar now holds your search, so you can bookmark or share it.</li>
+            </ol>
+            <p>Sign in to see where people work and to search by company.</p>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Register and sign in</summary>
+          <div class="fold__body">
+            <ol>
+              <li><a class="text-link" th:href="@{/register}">Register</a> with your programme, batch year and roll number.</li>
+              <li>Wait for the alumni office to approve it. Until then, signing in tells you it is still waiting.</li>
+              <li><a class="text-link" th:href="@{/login}">Sign in</a>, open Account, and choose whether classmates can see your email and phone.</li>
+            </ol>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Write a note for your class</summary>
+          <div class="fold__body">
+            <p>Sign in, open <a class="text-link" th:href="@{/class-notes} + '#write'">Class notes</a> and write up to 600 characters. The note goes to the alumni office and appears under your batch year once it has been read.</p>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Reply to a reunion</summary>
+          <div class="fold__body">
+            <ol>
+              <li>Open <a class="text-link" th:href="@{/reunions}">Reunions</a> and choose your batch.</li>
+              <li>Say whether you are coming, how many guests, and whether you need a hostel room.</li>
+              <li>Plans changed? Reply again with the same email and the earlier reply is replaced.</li>
+            </ol>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Join a chapter meet from another time zone</summary>
+          <div class="fold__body">
+            <p>Each <a class="text-link" th:href="@{/chapters}">chapter page</a> shows the next meet twice: in the chapter&rsquo;s local time, and in the time where you are reading. Nothing to convert.</p>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>Pledge to a fund</summary>
+          <div class="fold__body">
+            <p>Open <a class="text-link" th:href="@{/giving}">Giving</a>, choose a fund and enter an amount in rupees. Alumni abroad can switch on an approximate figure in dollars, pounds, Singapore dollars or dirhams. In this demonstration the pledge is recorded and no payment is taken.</p>
+          </div>
+        </details>
+        <details class="fold" id="office">
+          <summary>For the alumni office</summary>
+          <div class="fold__body">
+            <p>Sign in with the office account and open Admin. Waiting registrations and class notes sit at the top with Approve and Turn away beside each. Below them are reunions, chapters, funds, magazine issues, people on the move and the four home page figures, each with a list and one form.</p>
+            <p>To propose a new chapter or correct a record, alumni write to the office at the address printed in the magazine.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </div></div>
+</main>
+</body>
+</html>

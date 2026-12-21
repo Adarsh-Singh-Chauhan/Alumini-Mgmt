@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${tool.name}, ${tool.photo}, ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead(${tool.group}, ${tool.name}, ${tool.blurb}, ${tool.photo})}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <nav class="crumbs" aria-label="You are here"><a th:href="@{/tools}">All tools</a><span aria-hidden="true">/</span><span th:text="${tool.name}">Tool</span></nav>
+
+    <div class="panel lock" th:if="${locked}">
+      <p><strong>This list is for signed-in alumni.</strong> It has names and contact details, so only members checked by the alumni office can see it.</p>
+      <p><a class="btn" th:href="@{/login}">Sign in</a> <a class="text-link" th:href="@{/register}">Register as alumni</a></p>
+    </div>
+
+    <section class="counts" th:if="${tool.ledger}" aria-label="Totals">
+      <p class="figure"><span class="figure__n" th:text="${@fmt.inr(moneyIn)}">₹0</span><span class="figure__label">money in</span></p>
+      <p class="figure"><span class="figure__n" th:text="${@fmt.inr(moneyOut)}">₹0</span><span class="figure__label">money out</span></p>
+      <p class="figure"><span class="figure__n" th:text="${@fmt.inr(balance)}">₹0</span><span class="figure__label">balance in hand</span></p>
+    </section>
+
+    <section class="stack-s" th:unless="${locked}" aria-labelledby="list-h">
+      <h2 class="h2" id="list-h" th:text="${entries.size() == 1} ? 'One ' + ${tool.noun} : ${entries.size()} + ' ' + ${tool.noun} + 's'">4 notices</h2>
+      <p class="muted" th:if="${entries.isEmpty()}">Nothing here yet.</p>
+
+      <table class="table" th:if="${tool.ledger and !entries.isEmpty()}">
+        <thead><tr><th scope="col">Date</th><th scope="col">For</th><th scope="col" class="num">In</th><th scope="col" class="num">Out</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${entries}" data-reveal>
+            <td th:text="${e.onDate != null} ? ${@fmt.day(e.onDate)} : ${e.postedOn}">1 Dec 2026</td>
+            <th scope="row"><span th:text="${e.title}">Printing</span><br th:if="${e.body != null}"><span class="small muted" th:if="${e.body != null}" th:text="${e.body}">Note</span></th>
+            <td class="num" th:text="${e.amountRupees != null and e.amountRupees >= 0} ? ${@fmt.inr(e.amountRupees)} : ''">₹5,00,000</td>
+            <td class="num" th:text="${e.amountRupees != null and e.amountRupees < 0} ? ${@fmt.inr(-e.amountRupees)} : ''">₹96,000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ul class="entries" th:unless="${tool.ledger}">
+        <li class="entry" th:each="e : ${entries}" th:id="'e' + ${e.id}" data-reveal>
+          <p class="label label--muted" th:if="${!e.meta.isEmpty()}" th:text="${e.meta}">Notice · Indore</p>
+          <h3 class="h3" th:text="${e.title}">Title</h3>
+          <p th:each="line : ${@fmt.lines(e.body)}" th:text="${line}">Body</p>
+          <p th:if="${e.link != null}"><a class="text-link" th:href="${e.link}" rel="noopener nofollow">Open the link</a></p>
+
+          <div class="poll" th:if="${tool.poll}">
+            <form class="poll__form" th:if="${@site.signedIn and !voted.contains(e.id)}" th:action="@{/tools/{k}/{id}/vote(k=${tool.key},id=${e.id})}" method="post">
+              <fieldset>
+                <legend class="sr" th:text="'Your choice for: ' + ${e.title}">Your choice</legend>
+                <label class="check" th:each="o : ${e.options}"><input type="radio" name="option" th:value="${o.id}"><span th:text="${o.label}">Choice</span></label>
+              </fieldset>
+              <button class="btn btn--small" type="submit">Vote</button>
+            </form>
+            <ul class="poll__results" th:with="total=${e.totalVotes}">
+              <li th:each="o : ${e.options}">
+                <span class="poll__label" th:text="${o.label}">Choice</span>
+                <span class="poll__n" th:text="${@fmt.group(o.votes)}">120</span>
+                <span class="bar bar--paper" data-reveal role="img" th:style="'--v:' + ${total == 0 ? 0 : o.votes * 1.0 / total}" th:attr="aria-label=${total == 0 ? 0 : (o.votes * 100) / total} + ' per cent'"><span></span></span>
+              </li>
+            </ul>
+            <p class="small muted">
+              <span th:text="${@fmt.group(e.totalVotes)} + ' votes so far.'">557 votes so far.</span>
+              <span th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a> to vote.</span>
+              <span th:if="${voted.contains(e.id)}">You have voted.</span>
+            </p>
+          </div>
+
+          <div class="thread" th:if="${tool.thread}">
+            <ul class="thread__list" th:if="${showReplies and !e.replies.isEmpty()}">
+              <li th:each="r : ${e.replies}"><p th:text="${r.text}">Reply</p><p class="small muted" th:text="${r.authorName + ' · ' + r.postedOn}">Name · date</p></li>
+            </ul>
+            <p class="small muted" th:if="${!showReplies}">What members write here goes only to the alumni office.</p>
+            <form class="thread__form" th:if="${@site.signedIn}" th:action="@{/tools/{k}/{id}/reply(k=${tool.key},id=${e.id})}" method="post">
+              <label class="sr" th:for="'reply' + ${e.id}" th:text="${tool.privateReplies} ? 'What you know about ' + ${e.title} : 'Your reply to: ' + ${e.title}">Your reply</label>
+              <input type="text" name="text" th:id="'reply' + ${e.id}" maxlength="1000" required th:placeholder="${tool.privateReplies} ? 'Do you know where they are? Tell the office' : 'Write a reply'">
+              <button class="btn btn--small" type="submit" th:text="${tool.privateReplies} ? 'Send' : 'Reply'">Reply</button>
+            </form>
+            <p class="small muted" th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a> to reply.</p>
+          </div>
+
+          <p class="small muted entry__by" th:text="'Posted by ' + ${e.authorName} + ' on ' + ${e.postedOn}">Posted by</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="stack-s" th:unless="${locked}" id="add" aria-labelledby="add-h">
+      <h2 class="h2" id="add-h" th:text="'Add a ' + ${tool.noun}">Add a notice</h2>
+      <p class="muted" th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a> to add one. <span th:if="${tool.office}">Only the alumni office adds to this list.</span></p>
+      <p class="muted" th:if="${@site.signedIn and !canPost}">The alumni office keeps this list. Write to the office if something should be added.</p>
+      <form class="form panel" th:if="${canPost}" th:action="@{/tools/{k}(k=${tool.key})}" th:object="${form}" method="post" novalidate>
+        <p class="small muted" th:if="${tool.moderated and !@site.admin}">The alumni office reads each one before it appears, usually within a day.</p>
+        <div class="form__grid">
+          <div th:replace="~{fragments/parts :: field(${tool.titleLabel}, 'title', 'text')}"></div>
+          <th:block th:if="${tool.tagLabel != null}"><div th:replace="~{fragments/parts :: field(${tool.tagLabel}, 'tag', 'text')}"></div></th:block>
+          <th:block th:if="${tool.placeLabel != null}"><div th:replace="~{fragments/parts :: field(${tool.placeLabel}, 'place', 'text')}"></div></th:block>
+          <th:block th:if="${tool.dated}"><div th:replace="~{fragments/parts :: field('Date', 'onDate', 'date')}"></div></th:block>
+          <th:block th:if="${tool.ledger}">
+            <div th:replace="~{fragments/parts :: field('Amount in rupees', 'amount', 'number')}"></div>
+            <div class="field"><label class="field__label" for="direction">Money in or out</label>
+              <select id="direction" th:field="*{direction}"><option value="out">Money out (spent)</option><option value="in">Money in (received)</option></select></div>
+          </th:block>
+          <th:block th:if="${tool.linkLabel != null}"><div th:replace="~{fragments/parts :: field(${tool.linkLabel + ' (optional)'}, 'link', 'url')}"></div></th:block>
+          <div th:replace="~{fragments/parts :: area(${tool.bodyLabel}, 'body', 4)}"></div>
+          <th:block th:if="${tool.poll}"><div th:replace="~{fragments/parts :: area('Choices, one on each line', 'options', 4)}"></div></th:block>
+        </div>
+        <div class="form__actions"><button class="btn" type="submit" th:text="'Add ' + ${tool.noun}">Add</button></div>
+      </form>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

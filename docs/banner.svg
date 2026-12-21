@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-labelledby="t d">
+  <title id="t">Alumni web app: The plaza is waiting for you.</title>
+  <desc id="d">A dark band in the site's own style. The headline rises in line by line, a gold rule draws across, and four figures appear: 41,300 alumni, 61 countries, 20 chapters, 3 magazine issues a year.</desc>
+  <style>
+    .display { font-family: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif; font-weight: 400; letter-spacing: -1px; }
+    .label { font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; letter-spacing: 2.4px; font-size: 15px; }
+    .body { font-family: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif; font-size: 21px; }
+    .rise { opacity: 0; animation: rise .9s cubic-bezier(.2, .7, .2, 1) forwards; }
+    .d1 { animation-delay: .15s; } .d2 { animation-delay: .35s; } .d3 { animation-delay: .5s; } .d4 { animation-delay: .75s; }
+    .d5 { animation-delay: 1.25s; } .d6 { animation-delay: 1.35s; } .d7 { animation-delay: 1.45s; } .d8 { animation-delay: 1.55s; }
+    .rule { transform: scaleX(0); transform-origin: 72px 0; animation: grow 1.4s cubic-bezier(.2, .7, .2, 1) .95s forwards; }
+    .arc { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 3.2s cubic-bezier(.2, .7, .2, 1) .2s forwards; }
+    .arc2 { animation-delay: .7s; }
+    .bar { transform: scaleX(0); transform-origin: 880px 0; animation: grow 1.6s cubic-bezier(.2, .7, .2, 1) 1.7s forwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes grow { to { transform: scaleX(1); } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .rise, .rule, .arc, .bar { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+    }
+  </style>
+
+  <rect width="1280" height="440" fill="#17110E"/>
+
+  <!-- Brick wall with circular openings, drawn in hairlines -->
+  <g fill="none" stroke="#E9B872" stroke-width="1.2" opacity=".55">
+    <circle class="arc" cx="1060" cy="170" r="150"/>
+    <circle class="arc arc2" cx="1060" cy="170" r="104"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-width="1" opacity=".16">
+    <line x1="840" y1="60" x2="1280" y2="60"/><line x1="840" y1="115" x2="1280" y2="115"/>
+    <line x1="840" y1="170" x2="1280" y2="170"/><line x1="840" y1="225" x2="1280" y2="225"/>
+    <line x1="840" y1="280" x2="1280" y2="280"/>
+  </g>
+
+  <text class="label rise d1" x="72" y="78" fill="#E9B872">ALUMNI AND EXTERNAL RELATIONS</text>
+  <text class="display rise d2" x="70" y="168" fill="#FFFFFF" font-size="88" font-style="italic">The plaza is waiting</text>
+  <text class="display rise d3" x="70" y="254" fill="#FFFFFF" font-size="88" font-style="italic">for you.</text>
+  <text class="body rise d4" x="72" y="300" fill="#FFFFFF" opacity=".92">An alumni web app for an Indian institute. Java, Spring Boot, Thymeleaf, hand-written CSS.</text>
+
+  <rect class="rule" x="72" y="334" width="1136" height="1" fill="#CFCAC0" opacity=".7"/>
+
+  <g fill="#FFFFFF">
+    <g class="rise d5"><text class="display" x="72" y="392" font-size="40">41,300</text><text class="body" x="72" y="418" font-size="16" opacity=".78">alumni</text></g>
+    <g class="rise d6"><text class="display" x="322" y="392" font-size="40">61</text><text class="body" x="322" y="418" font-size="16" opacity=".78">countries</text></g>
+    <g class="rise d7"><text class="display" x="572" y="392" font-size="40">20</text><text class="body" x="572" y="418" font-size="16" opacity=".78">chapters, six abroad</text></g>
+    <g class="rise d8"><text class="label" x="880" y="372" fill="#FFFFFF" font-size="13">ENDOWMENT FUND</text>
+      <rect x="880" y="386" width="328" height="8" fill="#FFFFFF" opacity=".26"/>
+      <text class="body" x="880" y="418" font-size="16" opacity=".9">₹3.3 crore of ₹5 crore</text></g>
+  </g>
+  <rect class="bar" x="880" y="386" width="216" height="8" fill="#E9B872"/>
+</svg>

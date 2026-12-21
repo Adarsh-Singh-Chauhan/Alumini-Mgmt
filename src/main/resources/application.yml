@@ -1,0 +1,74 @@
+# Institute identity. Change these to rebrand the whole site; no template edits needed.
+app:
+  institute:
+    name: Your Institute of Technology
+    office: Alumni and External Relations
+    short-name: YIT
+    accent: "#C8102E"
+    crest-text: Crest
+  # Demo sign-ins, created on first start only. Override with environment
+  # variables (APP_DEMO_ADMIN_PASSWORD etc.) before showing this to anyone outside.
+  demo:
+    admin-email: admin@alumni.example
+    admin-password: ${APP_DEMO_ADMIN_PASSWORD:plaza-admin-2001}
+    alumnus-email: ananya.rao@alumni.example
+    alumnus-password: ${APP_DEMO_ALUMNUS_PASSWORD:plaza-alumna-2012}
+  # Portfolio sites the phone preview on the home page can open, each by its owner's own choice.
+  # Remove an entry to stop showing it.
+  portfolios:
+    - name: Adarsh Singh Chauhan
+      role: Software Development Engineer
+      url: https://adarsh-engineering-portfolio-rust.vercel.app/
+    - name: Ansh Dubey
+      role: Software Development Engineer
+      url: https://ansh-portfolio-one-liart.vercel.app/
+  giving:
+    # Rupees per one unit of the currency. Fixed demo rates, indicative only.
+    indicative-rates:
+      USD: 84
+      GBP: 106
+      SGD: 62.5
+      AED: 22.9
+
+spring:
+  application:
+    name: alumni
+  datasource:
+    url: jdbc:h2:file:./data/alumni;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: true
+  web:
+    resources:
+      cache:
+        period: 1h
+      # Stylesheet and script URLs carry a hash of their content, so a change shows at once.
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /css/**, /js/**
+
+server:
+  port: 8080
+  error:
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+
+---
+# Start with:  ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/alumni}
+    username: ${DATABASE_USER:alumni}
+    password: ${DATABASE_PASSWORD:}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Reunion', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Admin desk', ${item.id == null ? 'Add a reunion' : 'Edit reunion'}, null, 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <form th:action="@{/admin/reunions/save}" th:object="${item}" method="post" class="form">
+      <input type="hidden" name="id" th:if="${item.id != null}" th:value="${item.id}">
+      <div th:replace="~{fragments/parts :: field('Title', 'title', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Years label, such as 25 years', 'yearsLabel', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Batch year', 'batchYear', 'number')}"></div>
+      <div th:replace="~{fragments/parts :: field('Place', 'place', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('First day', 'startDate', 'date')}"></div>
+      <div th:replace="~{fragments/parts :: field('Last day (leave empty for one day)', 'endDate', 'date')}"></div>
+      <div th:replace="~{fragments/parts :: field('Date as printed, such as 23 and 24 January', 'dateLabel', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: photoField('Photo', 'photo')}"></div>
+      <div th:replace="~{fragments/parts :: area('Description', 'description', 4)}"></div>
+      <div th:replace="~{fragments/parts :: area('Programme, one line for each item', 'schedule', 5)}"></div>
+      <div class="form__actions"><button class="btn" type="submit">Save</button><a class="text-link" th:href="@{/admin/reunions}">Cancel</a></div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

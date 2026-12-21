@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Your account', 'dorms', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Your account', ${a != null ? a.fullName : 'Alumni office'}, 'Keep your details current, and choose what classmates can see.', 'dorms')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+
+    <section class="panel stack-s" th:if="${a == null}">
+      <h2 class="h3">This sign-in belongs to the alumni office</h2>
+      <p>It has no alumni profile of its own. Approvals, reunions, chapters and funds are looked after from the admin desk.</p>
+      <p><a class="btn" th:href="@{/admin}">Go to the admin desk</a></p>
+    </section>
+
+    <div class="split" th:if="${a != null}">
+      <form th:action="@{/account}" th:object="${form}" method="post" class="form">
+        <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Country', 'country', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Current role', 'roleTitle', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Company or organisation', 'company', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Hostel or section', 'hostel', 'text')}"></div>
+        <div th:replace="~{fragments/parts :: field('Phone', 'phone', 'tel')}"></div>
+        <div th:replace="~{fragments/parts :: area('A few lines about you', 'bio', 4)}"></div>
+        <fieldset class="field field--wide" style="border:0;padding:0;margin:0">
+          <legend class="field__label">Privacy</legend>
+          <label th:replace="~{fragments/parts :: tick('Show my email to signed-in alumni', 'showEmail')}"></label>
+          <label th:replace="~{fragments/parts :: tick('Show my phone number to signed-in alumni', 'showPhone')}"></label>
+          <p class="field__hint">Signed-out visitors only ever see your name, programme, year and city.</p>
+        </fieldset>
+        <div class="form__actions"><button class="btn" type="submit">Save my profile</button></div>
+      </form>
+      <aside class="stack-s">
+        <h2 class="h3">On record</h2>
+        <dl class="dl">
+          <dt>Name</dt><dd th:text="${a.fullName}">Name</dd>
+          <dt>Programme</dt><dd th:text="${a.programme.code}">PGP</dd>
+          <dt>Batch</dt><dd class="nums" th:text="${a.batch.year}">2012</dd>
+          <dt>Roll number</dt><dd th:text="${a.rollNumber}">PGP/2012/041</dd>
+          <dt>Email</dt><dd th:text="${a.email}">email</dd>
+        </dl>
+        <p class="small muted">These come from the institute&rsquo;s records. Write to the alumni office to correct them.</p>
+        <p><a class="text-link" th:href="@{/alumni/{id}(id=${a.id})}">See your profile as classmates see it</a></p>
+      </aside>
+    </div>
+  </div></div>
+</main>
+</body>
+</html>

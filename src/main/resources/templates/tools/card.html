@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Alumni card', 'rajwada', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Records and help', 'Your alumni card', 'Show it at the library, the guest house and at chapter meets.', 'rajwada')}"></section>
+  <div class="page"><div class="wrap">
+    <nav class="crumbs" aria-label="You are here"><a th:href="@{/tools}">All tools</a><span aria-hidden="true">/</span><span>Alumni card</span></nav>
+
+    <div class="panel lock" th:if="${me == null}">
+      <p><strong>Sign in as an alumnus to see your card.</strong> The card is made from your approved record, so the office account does not have one.</p>
+      <p th:if="${!@site.signedIn}"><a class="btn" th:href="@{/login}">Sign in</a> <a class="text-link" th:href="@{/register}">Register as alumni</a></p>
+    </div>
+    <section th:if="${me != null}" class="idcard-wrap" aria-label="Your alumni card">
+      <div class="idcard" data-reveal>
+        <div class="idcard__top"><span class="brand__crest" aria-hidden="true" th:text="${@site.crestText}">Crest</span><span><strong th:text="${@site.name}">Institute</strong><br><span class="label">Alumni card</span></span></div>
+        <p class="idcard__name" th:text="${me.fullName}">Ananya Rao</p>
+        <dl class="idcard__facts">
+          <div><dt>Programme</dt><dd th:text="${me.programme.code + ', ' + me.batch.year}">B.Tech, 2012</dd></div>
+          <div><dt>Roll number</dt><dd th:text="${me.rollNumber}">BT/2012/041</dd></div>
+          <div><dt>Member number</dt><dd th:text="${memberNo}">YIT-2012-00004</dd></div>
+          <div><dt>City</dt><dd th:text="${me.city}">Bengaluru</dd></div>
+        </dl>
+        <p class="idcard__ok">Checked by the alumni office</p>
+      </div>
+      <p class="form__actions"><button class="btn" type="button" data-print>Print the card</button><a class="text-link" th:href="@{/account}">Something wrong? Update your details</a></p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

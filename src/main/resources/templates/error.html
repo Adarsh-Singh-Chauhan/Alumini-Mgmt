@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Something went wrong', 'arch', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead(${status == 403 ? 'Not for this sign-in' : 'Something went wrong'}, ${status == 403 ? 'This page is only for the alumni office' : 'We could not finish that'}, ${status == 403 ? 'You are signed in, but this page belongs to the admin desk.' : 'Nothing has been lost. Please go back and try once more.'}, 'arch')}"></section>
+  <div class="page"><div class="wrap">
+    <section class="stack-s" aria-label="Where to go next">
+      <p class="lede">If it happens again, tell the alumni office what you were doing and we will put it right.</p>
+      <div class="rows" style="max-width: 36em">
+        <a class="arrow-link" th:href="@{/}">The home page <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="arrow-link" th:href="@{/guide}">How this site works <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>
+
