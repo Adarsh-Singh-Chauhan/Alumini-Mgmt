@@ -5,7 +5,7 @@
 <header class="site-header" th:fragment="header" data-header>
   <div class="wrap site-header__inner">
     <a class="brand" th:href="@{/}" th:with="instituteName=${@site.name}" th:attr="aria-label=${instituteName} + ', alumni home'">
-      <span class="brand__crest" aria-hidden="true" th:text="${@site.crestText}">Crest</span>
+      <span class="brand__crest" aria-hidden="true"><img th:src="@{/img/teambytes-mark.png}" alt="" width="54" height="54"></span>
       <span class="brand__text">
         <span class="label brand__office" th:text="${@site.office}">Alumni and External Relations</span>
         <span class="brand__name" th:text="${@site.name}">Your Institute of Management</span>
@@ -34,7 +34,7 @@
   <div class="menu__inner">
     <div class="menu__top">
       <span class="brand">
-        <span class="brand__crest" aria-hidden="true" th:text="${@site.crestText}">Crest</span>
+        <span class="brand__crest" aria-hidden="true"><img th:src="@{/img/teambytes-mark.png}" alt="" width="54" height="54"></span>
         <span class="brand__name" th:text="${@site.name}">Your Institute of Management</span>
       </span>
       <button class="menu-btn" type="button" data-menu-close>Close</button>

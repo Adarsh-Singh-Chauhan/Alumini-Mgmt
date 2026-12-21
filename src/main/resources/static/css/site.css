@@ -642,7 +642,7 @@ code { padding: 2px 6px; border-radius: 6px; background: var(--surface); font-si
 
 /* --------------------------------------------- Hero: a small phone to look at */
 .hero__phone { display: none; }
-@media (min-width: 1180px) and (min-height: 760px) {
+@media (min-width: 1180px) and (min-height: 620px) {
   .hero__phone { display: block; position: absolute; z-index: 2; top: 128px; right: max(var(--pad), calc((100vw - 1264px) / 2)); width: 200px; height: 440px; }
   .hero__phone .phone { transform-origin: 0 0; transform: scale(.62) rotate(4deg); animation: bob 5s ease-in-out infinite alternate; }
   .hero__phone iframe { pointer-events: none; }
@@ -887,3 +887,27 @@ body:has(.phonepage) .site-header::before { opacity: 1; }
 .join span { color: var(--muted); }
 .btn .arrow { margin-left: 8px; }
 .lock__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+
+/* The tab on the right edge of the home page that opens the phone demo. */
+.sidetry { display: none; }
+@media (min-width: 760px) {
+  .sidetry { position: fixed; z-index: 44; right: 0; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 10px 16px; border-radius: 18px 0 0 18px; background: var(--accent); color: #fff; box-shadow: 0 18px 36px -16px rgba(23, 17, 14, .6); transform: translate(0, -50%); transition: transform .4s var(--ease), opacity .4s var(--ease), padding .4s var(--ease); animation: peek 1s var(--ease) 1s both; }
+  .sidetry:hover, .sidetry:focus-visible { text-decoration: none; padding-right: 18px; }
+  .sidetry__phone { position: relative; flex: none; display: flex; flex-direction: column; gap: 3px; width: 30px; height: 50px; padding: 8px 5px 5px; border: 2.5px solid #fff; border-radius: 8px; animation: wiggle 3.2s ease-in-out 2.6s infinite; }
+  .sidetry__phone i { display: block; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, .85); }
+  .sidetry__phone i:nth-child(2) { width: 70%; }
+  .sidetry__phone b { position: absolute; left: 50%; bottom: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; }
+  .sidetry__text { writing-mode: vertical-rl; transform: rotate(180deg); display: flex; gap: 6px; line-height: 1.2; white-space: nowrap; }
+  .sidetry__text b { font-size: 14.5px; }
+  .sidetry__text small { font-size: 12px; opacity: .85; }
+  .reel-on .sidetry { opacity: 0; pointer-events: none; }
+}
+@keyframes peek { from { transform: translate(100%, -50%); } to { transform: translate(0, -50%); } }
+@keyframes wiggle { 0%, 84%, 100% { transform: rotate(0); } 88% { transform: rotate(-10deg); } 92% { transform: rotate(9deg); } 96% { transform: rotate(-5deg); } }
+@media print { .sidetry { display: none; } }
+
+/* The Team Bytes mark in the header crest, and the full logo in the footer. */
+.brand__crest { overflow: hidden; background: #fff; border-color: rgba(255, 255, 255, .9); }
+.brand__crest img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.madeby { display: flex; align-items: flex-start; gap: 16px; text-align: left; }
+.madeby img { flex: none; width: 96px; height: auto; padding: 6px; border-radius: 14px; background: #fff; }

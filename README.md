@@ -2,7 +2,11 @@
   <img src="docs/banner.svg" alt="Alumni web app: Find your batchmates. Stay connected. 41,300 alumni, 61 countries, 20 chapters, 35 tools." width="100%">
 </p>
 
+<p align="center"><img src="docs/teambytes.png" alt="Team Bytes: build, solve, grow together" width="180"></p>
+
 # Alumni web app
+
+Built by **Team Bytes**. The Team Bytes mark is the site's crest, browser icon and footer logo (`static/img/teambytes*.png`).
 
 **One website for everyone who studied at an Indian institute.** Find a batchmate, reply to a reunion, post or find a software job, talk to a senior, back the student startup seed fund, vote in the association's election, and carry an alumni card. The alumni office approves members, reads posts before they appear, and keeps a public ledger. It runs on a laptop with one command, and it works the same on a phone.
 

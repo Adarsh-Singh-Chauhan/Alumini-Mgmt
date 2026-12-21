@@ -65,6 +65,12 @@
     </div>
   </section>
 
+  <!-- A tab on the right edge of the home page, always within reach: it opens the phone demo. -->
+  <a class="sidetry" th:if="${param.embed == null}" th:href="@{/phone}">
+    <span class="sidetry__phone" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+    <span class="sidetry__text"><b>Try our phone app</b><small>Watch the full demo</small></span>
+  </a>
+
   <!-- An invitation to the phone demo. Not shown inside the phone itself, or on a phone. -->
   <div class="wrap" th:if="${param.embed == null}">
     <a class="tryapp" th:href="@{/phone}" data-reveal>

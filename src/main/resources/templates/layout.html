@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" th:href="@{/css/site.css}">
 <style th:if="${param.embed != null}">@view-transition { navigation: none; }</style>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
 </head>
 <body th:classappend="${param.embed != null} ? 'is-embed'">
 <a class="skip" href="#main">Skip to content</a>

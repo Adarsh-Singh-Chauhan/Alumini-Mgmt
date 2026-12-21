@@ -14,7 +14,7 @@
 
     <div class="panel join" th:if="${!locked and !@site.signedIn}">
       <p><strong th:text="${tool.poll} ? 'Sign in to vote.' : (${tool.office} ? 'Signed-in alumni can read everything here.' : (${tool.thread} ? 'Sign in to post and reply.' : 'Sign in to add one.'))">Sign in to take part.</strong>
-        <span th:text="${tool.poll} ? 'One vote for each member. The site records that you voted, not what you chose.' : ${tool.office} ? 'The alumni office keeps this list.' : 'Every member is checked by the alumni office, so what you read here is from real batchmates.'">Every member is checked by the alumni office.</span></p>
+        <span th:text="${tool.poll} ? 'One vote for each member. The site records that you voted, not what you chose.' : (${tool.office} ? 'The alumni office keeps this list.' : 'Every member is checked by the alumni office, so what you read here is from real batchmates.')">Every member is checked by the alumni office.</span></p>
       <p class="lock__go"><a class="btn" th:href="@{/tools/{k}/join(k=${tool.key})}">Sign in</a> <a class="under-link" th:href="@{/register}">Register as alumni</a></p>
     </div>
 
