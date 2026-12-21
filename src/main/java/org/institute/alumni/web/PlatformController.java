@@ -28,4 +28,11 @@ public class PlatformController {
         model.addAttribute("toolCount", shelf.getCount());
         return "platform";
     }
+
+    /** The phone demo: the site running in a drawn phone that plays through its screens by itself. */
+    @GetMapping("/phone")
+    public String phone(Model model) {
+        model.addAttribute("toolCount", shelf.getCount());
+        return "phone";
+    }
 }

@@ -1,83 +1,115 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Alumni web app: The plaza is waiting for you. 41,300 alumni, 61 countries, 20 chapters." width="100%">
+  <img src="docs/banner.svg" alt="Alumni web app: Find your batchmates. Stay connected. 41,300 alumni, 61 countries, 20 chapters, 35 tools." width="100%">
 </p>
 
 # Alumni web app
 
-A complete, working alumni site for an Indian institute: a directory, class notes, city chapters, reunions with replies, a magazine, giving with pledges, jobs, mentors, registration with office approval, and an admin desk. It is server-rendered with Java and Spring Boot, styled with hand-written CSS, and starts with one command.
+**One website for everyone who studied at an Indian institute.** Find a batchmate, reply to a reunion, post or find a software job, talk to a senior, back the student startup seed fund, vote in the association's election, and carry an alumni card. The alumni office approves members, reads posts before they appear, and keeps a public ledger. It runs on a laptop with one command, and it works the same on a phone.
 
-It is a **sample**: the institute, the people and the figures are invented. Change one settings file and it carries a real institute's name.
+It is a **demo**: the institute ("Your Institute of Technology", YIT), its alumni and the figures are invented. One settings file gives it a real institute's name.
 
 | | |
 |---|---|
 | **Run** | `./mvnw spring-boot:run`, then open `http://localhost:8080` |
 | **Stack** | Java 25, Spring Boot 4.2, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security, H2 (PostgreSQL profile included) |
-| **Front end** | Hand-written CSS and one small plain JavaScript file. No framework, no build step |
-| **Typeface** | Times New Roman for headings and text, IBM Plex Sans Condensed for small labels |
+| **Front end** | Hand-written CSS and one plain JavaScript file. No framework, no build step |
+| **Look** | Poppins, crimson `#C8102E`, rounded panels and pill buttons, photographs from all over India |
+| **Size** | 35 tools, 304 invented alumni, 20 chapters, 6 reunions, 5 funds, 28 automated tests |
 
 <p align="center">
-  <img src="docs/home.jpg" alt="The home page: a photograph of a brick campus plaza with the headline 'The plaza is waiting for you', three links on a glass strip, and four figures below" width="100%">
+  <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a brick campus, a search bar, and a small live phone with a 'Try our phone app' button" width="100%">
 </p>
 
 ## Contents
 
 1. [The problem](#the-problem)
-2. [Who it is for, and what each gets](#who-it-is-for-and-what-each-gets)
+2. [Who it is for, and why it helps](#who-it-is-for-and-why-it-helps)
 3. [What is in it](#what-is-in-it)
-4. [Run it](#run-it)
-5. [Demo sign-in](#demo-sign-in)
-6. [How it is built](#how-it-is-built)
-7. [How the main flows work](#how-the-main-flows-work)
-8. [Design and motion](#design-and-motion)
-9. [Make it yours](#make-it-yours)
-10. [Tests and checks](#tests-and-checks)
-11. [Security](#security)
-12. [Limits of the demo](#limits-of-the-demo)
-13. [Project map and credits](#project-map-and-credits)
+4. [The phone demo and the portfolios](#the-phone-demo-and-the-portfolios)
+5. [Run it](#run-it)
+6. [Demo sign-in](#demo-sign-in)
+7. [How it is built](#how-it-is-built)
+8. [How the main flows work](#how-the-main-flows-work)
+9. [Design and motion](#design-and-motion)
+10. [Make it yours](#make-it-yours)
+11. [Tests and checks](#tests-and-checks)
+12. [Security](#security)
+13. [Before it is used for real](#before-it-is-used-for-real)
+14. [Project map and credits](#project-map-and-credits)
 
 ## The problem
 
 An institute's alumni are its longest relationship, and usually its worst-kept record.
 
-- **Addresses go stale.** The office holds a spreadsheet; the real list lives in forty batch chat groups that the office cannot see.
-- **Reunions run on phone calls.** Who is coming, with how many guests, and who needs a hostel room is collected by hand, every year, by volunteers.
-- **Giving is opaque.** A batch raises money for a scholarship and nobody can see how far it has got.
-- **Alumni abroad are an afterthought.** Meet times are announced in Indian time, amounts only in rupees.
-- **Off-the-shelf portals look like software.** They are built from cards, icons and stock pictures, and they do not feel like the place people remember.
+- **Addresses go stale.** The office holds a spreadsheet; the real list lives in forty batch WhatsApp groups that the office cannot see.
+- **Reunions run on phone calls.** Who is coming, with how many guests, and who needs a hostel room is collected by hand every year.
+- **Jobs and advice are lost in chats.** A senior is hiring a backend engineer, a junior wants GATE or MS advice, and neither finds the other.
+- **Money is opaque.** A batch raises funds for a scholarship or a student startup and nobody can see how far it got or where it was spent.
+- **Too many apps.** Polls in one app, meetings in another, the blood donor list in a spreadsheet, the election on paper.
 
-This project answers those five things with one site that looks like the institute's own print, not like a dashboard.
+This project puts all of it on one site that the alumni office controls, in plain words, that works on any phone.
 
-## Who it is for, and what each gets
+## Who it is for, and why it helps
 
-| Who | What they get |
-|---|---|
-| **Alumni** | Find a classmate by name, programme, year, city or country. Write a note for the batch. Reply to a reunion in a minute. See the local chapter's next meet in their own time zone. Choose what the directory shows about them. |
-| **The alumni office** | One desk for everything that waits on them: registrations to approve, class notes to read, and counts of replies and pledges. Reunions, chapters, funds, magazine issues and the home page figures are edited in forms, not in code. |
-| **Batch and chapter volunteers** | A page for each reunion and each chapter, with the list of who has replied, so the phone calls stop. |
-| **The institute and its students** | Funds with visible progress, a jobs list posted by alumni, and mentors who have said how they will help. |
-| **A developer or an agency** | A small, readable Spring Boot codebase with no front-end build, seed data, tests, and a rebrand that takes one file. |
+| Who | What they get | Why it matters |
+|---|---|---|
+| **Alumni** | Directory search, reunion replies, jobs and referrals, mentors, Ask the alumni, batch and city chats, polls, elections, an alumni card | One place instead of forty groups; you choose what others see about you |
+| **Students** | Computer science jobs and internships posted by alumni, mentors, the startup seed fund | A direct line to seniors who are hiring or can guide |
+| **The alumni office** | One desk: approve members and posts, publish all at once, reports, a CSV export, an activity log, settings, the tool shelf | Every decision is recorded, nothing appears without the office |
+| **Chapter and batch volunteers** | A page for each reunion and city chapter, meetings with minutes, the expense ledger | The phone calls and spreadsheets stop |
+| **The institute** | Funds with visible progress, a public ledger, a demo of what a government-grade alumni platform can be | Trust: every rupee in and out is in the open |
+| **A developer** | A small Spring Boot codebase with no front-end build, seed data, tests, and a rebrand in one file | Easy to read, change and host |
 
 ## What is in it
 
+**35 tools in six groups**, all on `/tools`, all working:
+
+| Group | Tools |
+|---|---|
+| Start here | Invite, Page (about the platform) |
+| Everyday | Mentorship, Local issues, Blood donors |
+| Money | Payments, Expense ledger, Fundraising |
+| Together | Events, Polls, Meetups, Batch and city chats, Meetings, Elections, Jobs and referrals, Ask the alumni, Alumni businesses, Give back, In memoriam, Milestones, Photo albums |
+| Records and help | Members, Batch directory, Missing batchmates, Alumni card, Documents, Resources, User guide, Features, Guidelines |
+| Admin (office only) | Requests, Reports, Tool shelf, Activity log, Settings |
+
+**Main pages**
+
 | Page | Address | What it does |
 |---|---|---|
-| Home | `/` | Hero, four figures from the database, class notes, people on the move, reunions, chapters, the featured fund, and a live phone preview |
-| Directory | `/directory` | Filters kept in the address, 25 to a page. Signed-out visitors see name, programme, year and city only |
-| Profile | `/alumni/{id}` | A member's record. Email and phone appear only if the member allows it, and only to signed-in alumni |
-| Class notes | `/class-notes` | Notes by batch. Signed-in alumni write; the office approves before a note appears |
-| Chapters | `/chapters`, `/chapters/{slug}` | Twenty chapters. The next meet is shown in the chapter's time and the visitor's own |
-| Reunions | `/reunions`, `/reunions/{slug}` | Upcoming and past. Reply with attending, guests and a hostel room request |
-| Magazine | `/magazine` | Issues with contents, and people on the move |
-| Giving | `/giving`, `/giving/{slug}` | Funds with progress. A pledge is recorded and no payment is taken. Rupees in Indian grouping, with a rough figure in USD, GBP, SGD or AED |
-| Jobs, Mentors | `/jobs`, `/mentors` | Roles posted by alumni; alumni who offer their time |
-| Guide | `/guide` | A short user guide and feature list inside the site itself |
-| Register, Sign in, Account | `/register`, `/login`, `/account` | Registration waits for the office. Members edit their own record and privacy |
-| Admin | `/admin` | Approve registrations and notes; add and edit reunions, chapters, funds, issues, people on the move and the home figures |
+| Home | `/` | Hero with search, a small live phone, "Please try our phone app", alumni news carousel, tools, batch news, reunions, city chapters, the startup seed fund, and the phone that scrolls with you |
+| Phone demo | `/phone` | The whole site and two alumni portfolios playing inside a phone held in a hand, about 1 minute 45 seconds, with Pause and Start again |
+| Directory | `/directory` | Filters by name, programme, year, city, country. Signed-out visitors see name, programme, year and city only |
+| Chapters | `/chapters` | 14 Indian cities and 6 abroad; the next meet in the chapter's time and yours |
+| Reunions | `/reunions` | Reply with attending, guests and a hostel room |
+| Giving | `/giving` | The alumni startup seed fund and four more. A pledge is recorded; no money is taken |
+| Jobs, Mentors | `/jobs`, `/mentors` | Software, data, product and startup roles and internships; seniors who give an hour |
+| Guide | `/guide` | Short user guide and feature list inside the site |
+| Admin | `/admin` | Requests, Reports, Tool shelf, Activity log, Settings |
+
+**The helper.** A small robot in the corner of every page answers common questions (register, sign in, find a batchmate, reunions, jobs, mentors, startup fund, chapters, alumni card, voting, privacy, all tools) and links to the right page. It understands a few Hindi words too ("naukri", "dost", "paisa"). It is a fixed list in `config/HelpDesk.java`, not an AI, and nothing typed into it leaves the page.
 
 <p align="center">
-  <img src="docs/phone-preview.jpg" alt="The phone preview section: the heading 'Carry the plaza in your pocket', a ruled list of four screens, and a drawn phone showing the live site with Back, Pause and Next buttons" width="68%">
-  &nbsp;
-  <img src="docs/mobile.jpg" alt="The home page on a phone, with a bar of quick links at the foot of the screen" width="24%">
+  <img src="docs/news.jpg" alt="Alumni news from across India: a black and white photo waits on the left, the main photo in colour, its story beside it with arrows, a progress line and Pause" width="49%">
+  <img src="docs/helper.jpg" alt="The alumni helper open in the corner, answering a question about jobs with a link to the jobs page" width="49%">
+</p>
+
+## The phone demo and the portfolios
+
+The phone is not a picture or a video. It is this site, loaded live in a frame 390 by 844 and drawn inside a phone held in a hand, so every button inside it works.
+
+- **On the home page** (`#on-your-phone`) the stage stays still while you scroll: the phone rises, photographs from around India float past, a line lights up word by word, and the three steps (register, reunions, tools) play with the page scrolling inside the phone. A small robot says what you are looking at.
+- **On `/phone`** the same sequence plays by itself, about 1 minute 45 seconds, with Pause, Start again and a clock. Moving your mouse onto the phone pauses it so you can use it.
+- **Alumni portfolios.** The last two screens load the live portfolio websites of two alumni, Adarsh Singh Chauhan and Ansh Dubey (software development engineers). They are listed under `app.portfolios` in `application.yml`; add or remove lines there. Outside sites load in a sandboxed frame.
+- **Inside the phone** a link, a form, a sign-in or a redirect keeps the phone layout (`embed=1` is carried through by `config/EmbedFilter.java` and the script).
+- With reduced motion, or on a small screen, it is a plain phone with buttons (or, on a phone, a short list).
+
+<p align="center">
+  <img src="docs/phone-demo.jpg" alt="The phone demo page: the directory running inside a phone held by a drawn hand, India photographs around it, numbered screen buttons, Pause and Start again, and the clock at 0:24 of 1:46" width="49%">
+  <img src="docs/phone-portfolio.jpg" alt="On a dark background, the phone in the hand shows the live portfolio site of Adarsh Singh Chauhan, with his name on the left" width="49%">
+</p>
+<p align="center">
+  <img src="docs/mobile.jpg" alt="The home page on a phone: headline, buttons, the search bar, the tab bar with the round RSVP button, and the helper" width="26%">
 </p>
 
 ## Run it
@@ -94,7 +126,9 @@ You need **JDK 25 or newer**. Nothing else: the Maven wrapper is in the reposito
 .\mvnw.cmd spring-boot:run
 ```
 
-Open **http://localhost:8080**. The first start downloads the dependencies and fills the database with about 300 invented alumni, 20 chapters, six reunions, four funds and the rest.
+If `java -version` shows an older Java, point `JAVA_HOME` at JDK 25 first (for example `$env:JAVA_HOME="C:\Users\<you>\.jdks\jdk-25"` in PowerShell).
+
+Open **http://localhost:8080**. The first start fills the database with about 300 invented alumni, 20 chapters, reunions, funds, jobs and an entry or more in every tool.
 
 To start again from clean demo data, stop the app and delete the `data/` folder.
 
@@ -103,78 +137,87 @@ To start again from clean demo data, stop the app and delete the `data/` folder.
 | Role | Email | Password |
 |---|---|---|
 | Alumni office (admin) | `admin@alumni.example` | `plaza-admin-2001` |
-| Alumna | `ananya.rao@alumni.example` | `plaza-alumna-2012` |
+| Alumna (Ananya Rao, B.Tech 2012) | `ananya.rao@alumni.example` | `plaza-alumna-2012` |
 
 These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied).
 
-Things to try: register as a new member, try to sign in (you will be told the office has not approved you yet), approve yourself as the admin, then sign in.
+**Things to try**
+
+1. Signed out: open `/tools/polls` and press **Sign in**. After signing in you come straight back to the poll. Vote once; the button goes away.
+2. As the alumna: post in Local issues or Alumni businesses. It waits for the office.
+3. As the admin: open `/admin/tools`, publish it, then see the line in `/admin/log`.
+4. Open `/tools/card` for the alumni card, `/tools/expense-ledger` for the public ledger.
+5. Register a new member, try to sign in (you are told to wait), approve yourself as the admin.
+6. Open `/phone` and let it play.
 
 ## How it is built
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','primaryColor':'#FBFAF7','primaryTextColor':'#171614','primaryBorderColor':'#171614','lineColor':'#B08A4F','secondaryColor':'#F3EFE6','tertiaryColor':'#FBFAF7','edgeLabelBackground':'#FBFAF7'}}}%%
 flowchart LR
-  B["Browser<br/>HTML, site.css, site.js"] --> S["Spring Security<br/>form login, CSRF, roles"]
-  S --> W["web<br/>controllers and form objects"]
-  W --> V["service<br/>search, registration, replies, giving"]
+  B["Browser<br/>HTML, site.css, site.js"] --> F["EmbedFilter<br/>keeps the phone layout"]
+  F --> S["Spring Security<br/>form login, CSRF, roles"]
+  S --> W["web<br/>controllers and forms"]
+  W --> V["service<br/>search, registration, replies, giving, reports"]
   V --> R["repository<br/>Spring Data JPA"]
   R --> D[("H2 file<br/>or PostgreSQL")]
   W --> T["Thymeleaf<br/>layout, fragments, pages"]
-  C["config<br/>identity, photos, formats"] --> T
-  V --> P["PaymentGateway<br/>stub, takes no money"]
+  C["config<br/>identity, tools, photos, helper"] --> T
   E["seed<br/>demo data on first start"] --> R
 ```
 
 | Package | What lives there |
 |---|---|
-| `config` | Institute identity from `application.yml`, security rules, the photo library, number and date formats |
-| `web` | One controller per section, the form objects they validate, and the generic admin add/edit controller |
-| `service` | The rules: directory search, registration and approval, reunion replies, pledges, chapter meet times |
-| `domain` | JPA entities: `Alumnus`, `Programme`, `Batch`, `Chapter`, `ChapterMeet`, `Reunion`, `Rsvp`, `ClassNote`, `PersonOnTheMove`, `MagazineIssue`, `Fund`, `Pledge`, `Job`, `MentorProfile`, `UserAccount`, `SiteFigure` |
+| `config` | Institute identity from `application.yml`, security rules, `ToolShelf` (the 35 tools), `HelpDesk` (the helper's answers), `EmbedFilter`, the photo library, formats |
+| `web` | One controller per section, `ToolsController` for every board, `OfficeController` for the admin desk, form objects |
+| `service` | Directory search, registration and approval, reunion replies, pledges, reports, the activity log |
+| `domain` | JPA entities: `Alumnus`, `Chapter`, `Reunion`, `Rsvp`, `Fund`, `Pledge`, `Job`, `MentorProfile`, `ToolEntry`, `ToolVote`, `UserAccount` and more |
 | `repository` | Spring Data interfaces |
 | `seed` | The demo data, written once into an empty database |
 
-Three decisions worth knowing:
+Decisions worth knowing:
 
-- **Server-rendered on purpose.** Every page is plain HTML from Thymeleaf. It works with JavaScript off; the script only adds motion, the menu, and the phone preview.
-- **Identity is data.** Templates never spell the institute's name. They ask a `site` bean, which reads `application.yml`.
-- **Payments are behind an interface.** `PaymentGateway` has one stub that returns a `DEMO-` reference. A real gateway is one new class.
+- **Server-rendered on purpose.** Every page is plain HTML from Thymeleaf and works with JavaScript off; the script adds motion, the menu, the carousel, the helper and the phone.
+- **One engine for most tools.** A tool is one line in `ToolShelf`: its kind (board, thread, poll, ledger or link), whether the office alone posts, whether posts wait for approval, whether replies are private. One controller and one template serve all of them.
+- **Identity is data.** Templates never spell the institute's name; they read `application.yml`.
+- **Payments are behind an interface.** The stub returns a `DEMO-` reference; a real gateway (UPI, cards) is one new class.
 
 ## How the main flows work
 
-**Joining.** A registration creates a record that nobody can see and an account that cannot sign in. The office decides.
+**Joining.** A registration creates a hidden record and an account that cannot sign in. The office decides.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','primaryColor':'#FBFAF7','primaryTextColor':'#171614','primaryBorderColor':'#171614','lineColor':'#B08A4F','edgeLabelBackground':'#FBFAF7'}}}%%
 flowchart LR
-  A["Fills in /register"] --> B["Record saved,<br/>not yet approved"]
-  B --> C{"Office reviews<br/>at /admin"}
-  C -- Approve --> D["Appears in the directory,<br/>can sign in"]
+  A["Fills in /register"] --> B["Saved, not yet approved"]
+  B --> C{"Office reviews at /admin"}
+  C -- Approve --> D["In the directory, can sign in"]
   C -- Turn away --> E["Record removed"]
-  B -. "tries to sign in early" .-> F["Told to wait<br/>for the office"]
+  B -. "signs in early" .-> F["Told to wait"]
 ```
 
-**Replying to a reunion, and pledging.** Neither needs an account: a name and an email are enough. Replying again from the same email changes the first reply instead of adding another.
+**Posting in a tool.** Moderated tools wait for the office; every decision is logged.
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','primaryColor':'#FBFAF7','primaryTextColor':'#171614','primaryBorderColor':'#171614','lineColor':'#B08A4F','edgeLabelBackground':'#FBFAF7'}}}%%
 flowchart LR
-  R1["Reunion page"] --> R2["Attending, guests,<br/>hostel room"] --> R3["Reply saved,<br/>count shown to the office"]
-  G1["Fund page"] --> G2["Amount in rupees"] --> G3["PaymentGateway stub<br/>gives a DEMO- reference"] --> G4["Fund's progress<br/>and donor count rise"]
+  P["Member posts in a tool"] --> Q{"Moderated?"}
+  Q -- No --> L["Appears at once"]
+  Q -- Yes --> W["Waits at /admin/tools"]
+  W -- Publish --> L
+  W -- Remove --> X["Removed"]
+  W --> G["Line in /admin/log"]
 ```
 
-**Class notes** follow the joining pattern: a signed-in member writes, the note waits, the office publishes or removes it.
+**Voting.** One vote per account per poll or election; the site records that you voted, not what you chose.
+
+**Signing in from a tool.** "Sign in" on any board goes to `/tools/{key}/join`, which needs a sign-in, so you return to the same board afterwards. Inside the phone the same happens in the phone layout.
 
 ## Design and motion
 
-The look comes from an approved static design (`design-reference/home.html`). Structure is made from ruled lines, tables and photographs.
-
-- **Colour.** Paper `#FBFAF7`, ink `#171614`, dark band `#17110E`, muted `#5A554D`, hairline `#CFCAC0`, one accent, gold `#E9B872`.
-- **Type.** Times New Roman for headings and text; IBM Plex Sans Condensed, uppercase and spaced, for small labels.
-- **Never used.** Rounded cards with icons, pill tags, emoji, icon sets, gradient blobs, drop-shadow cards, stock illustration, placeholder text. Corners are square everywhere except the drawn phone.
-- **Motion.** The hero photo drifts in slowly and its text rises line by line; the header frosts after the first scroll; figures count up once; rows and tiles ease in as they enter; chapter rules draw left to right; the giving bar fills. Only `transform` and `opacity` are animated, and all of it stops for anyone who has asked their device for reduced motion.
-- **On a phone.** Below 760px a bar at the foot of the screen holds Home, Directory, Reunions, Giving and More; below 900px the header's Menu button opens a full-screen menu. Tap targets are at least 44px.
-- **The phone preview.** The phone on the home page is not a picture. It is the same site in a frame, 390 by 844, scaled down. It moves through four screens on a six-second timer that is also the gold line you can see; it stops while you hover, use the keyboard, or scroll away; and it has Back, Pause and Next. You can scroll and tap inside it.
+- **Colour.** White paper, ink `#171614`, dark band `#17110E`, crimson accent `#C8102E`, soft tinted tiles for tools.
+- **Type.** Poppins, bold for headings.
+- **Shapes.** Rounded panels, pill buttons, a rounded search bar, a tab bar with a round central RSVP button on phones.
+- **Photographs.** 23 photographs from all over India: Ahmedabad, Indore, Bengaluru, Mumbai, Varanasi, Jaipur, Kolkata, Amritsar, Kerala, New Delhi, Mysuru and Guwahati.
+- **Motion.** The hero photo drifts and the headline rises line by line; a thin line shows how far down the page you are; figures count up; tiles and rows rise as they enter; the news carousel keeps moving, with photographs in black and white until they reach the main place, where they turn to colour; the phone scrolls with you; the robot blinks and nods. Only `transform` and `opacity` are animated, with one easing curve, and everything stops for anyone who asks for reduced motion.
+- **On a phone.** Below 760px a tab bar holds Home, Directory, RSVP, Tools and More; the header's Menu opens a full-screen menu. Tap targets are at least 44px.
 
 ## Make it yours
 
@@ -183,32 +226,24 @@ The look comes from an approved static design (`design-reference/home.html`). St
 ```yaml
 app:
   institute:
-    name: Your Institute of Management
+    name: Your Institute of Technology
     office: Alumni and External Relations
-    short-name: YIM
-    accent: "#E9B872"
+    short-name: YIT
+    accent: "#C8102E"
     crest-text: Crest
+  portfolios:
+    - name: Adarsh Singh Chauhan
+      role: Software Development Engineer
+      url: https://adarsh-engineering-portfolio-rust.vercel.app/
 ```
 
-Restart, and the header, footer, page titles and magazine covers all change. No template needs editing.
+Restart, and the header, footer, titles and the phone demo change. No template needs editing.
 
-**Change the typeface.** The first lines of `src/main/resources/static/css/site.css` hold it:
+**Teach the helper.** Add a `Topic` line in `config/HelpDesk.java`: a button label, the question, keywords, the answer and a link.
 
-```css
---display: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif;
---body: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif;
---dw: 400;        /* heading weight */
---dls: -.012em;   /* heading letter-spacing */
-```
+**Add a tool.** Add a line in `config/ToolShelf.java` with its kind and rules; the shelf, the board, the forms and the office queue follow.
 
-For a web font, also add it to the font link in `templates/layout.html`. The original design used Bodoni Moda (`--dw: 600; --dls: -.02em`) for headings and Newsreader for text.
-
-**Change the photographs.**
-
-1. Put two files for each photo in `src/main/resources/static/img`: `name.jpg` (about 1920px wide) and `name-sm.jpg` (about 960px wide).
-2. Add a line for it in `config/PhotoLibrary.java`: key, label, alt text, width, height, small width.
-3. Use the key where you want it: in a page's `pagehead(...)` line, or pick it in the admin form for a reunion or a magazine issue.
-4. Update the credit line in `templates/fragments/footer.html` and the table in `CREDITS.md`.
+**Change the photographs.** Put `name.jpg` (about 1920px) and `name-sm.jpg` (about 960px) in `static/img`, add a line in `config/PhotoLibrary.java`, and update the credit line in `fragments/footer.html` and `CREDITS.md`.
 
 **Use PostgreSQL.**
 
@@ -223,45 +258,45 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-Twenty-one tests, against a throwaway in-memory database seeded like the demo:
+28 tests, against a throwaway in-memory database seeded like the demo:
 
 | Test | What it proves |
 |---|---|
-| `DirectorySearchTest` | Filters combine, results come 25 to a page in name order, company search is closed to signed-out visitors, and waiting registrations stay out |
-| `RegistrationApprovalTest` | A new member is hidden and cannot sign in until the office approves; turning one away removes the record |
-| `RsvpTest` | A reply is saved with guests and a room request, a second reply changes the first, and a reunion already held takes none |
-| `WebSmokeTest` | The home page shows the seeded content, the phone never shows a phone inside itself, the admin desk sends visitors to sign in, a form without a CSRF token is refused, and unknown addresses get the friendly 404 |
+| `DirectorySearchTest` | Filters combine, results come 25 to a page in name order, company search is closed to signed-out visitors, waiting registrations stay out |
+| `RegistrationApprovalTest` | A new member is hidden and cannot sign in until approved; turning one away removes the record |
+| `RsvpTest` | A reply is saved with guests and a room, a second reply changes the first, a past reunion takes none |
+| `ToolsTest` | Visitors see 30 tools (the 5 office tools stay hidden), office-only lists refuse alumni posts, "Sign in" brings you back, redirects inside the phone keep the phone layout, `/phone` plays by itself, the helper is on every page but not inside the phone |
+| `WebSmokeTest` | Home content, no phone inside the phone, the admin desk asks visitors to sign in, CSRF is enforced, friendly 404 |
 
-The site was also walked by a script (every internal link, signed out, as a member and as the admin) and opened in a browser at 1360px and 390px to check for sideways scroll, console errors, one `h1` per page and alt text on every image.
+The site was also driven in a headless browser at 1360px and 390px: every tool tile opens; signed in as the alumna a post, a reply and a vote went through; as the admin a waiting post was published and logged; inside the phone, sign-in, vote and post kept the phone layout; no sideways scroll and no console errors.
 
 ## Security
 
-- Passwords are stored as BCrypt hashes.
-- CSRF protection is on for every form.
-- Everything a visitor types is escaped by Thymeleaf when shown.
-- `/admin/**` needs the admin role; `/account/**` and writing a class note need a signed-in member.
-- The phone preview frames the site from the same origin only.
-- No real secrets are in the repository. The two demo passwords above are placeholders, and the PostgreSQL password comes from the environment.
+- Passwords are BCrypt hashes; CSRF protection is on for every form; everything typed is escaped by Thymeleaf.
+- `/admin/**` needs the admin role; posting, replying and voting need a signed-in member; office-only lists refuse anyone else (403).
+- Members-only lists (chats, blood donors and others with contact details) are hidden from visitors.
+- The CSV export guards against spreadsheet formula injection.
+- The site can only be framed by itself; outside portfolio sites load in a sandboxed frame with no referrer.
+- No real secrets are in the repository. The demo passwords above are placeholders with environment overrides.
 
-## Limits of the demo
+## Before it is used for real
 
-- No email is sent. Approval and replies show on screen only.
-- No payment is taken. A pledge is a record with a `DEMO-` reference.
-- Currency figures use fixed, indicative rates from `application.yml`, not live ones.
-- Jobs and mentors are lists to read and filter; posting them is not built.
-- Photographs are chosen from the photo library, not uploaded.
-- Times New Roman ships with Windows and macOS. Devices without it (most Android phones) fall back to their own serif.
+- Sending email (approval, replies) is not built; messages show on screen only.
+- No payment is taken: a pledge is a record with a `DEMO-` reference. Connect a real gateway behind `PaymentGateway`.
+- Documents and photo albums link to files; uploading is not built.
+- The helper answers from a fixed list; it is not an AI.
+- The page loads Poppins from Google Fonts, and the phone demo loads the two portfolio websites; both are outside requests.
+- Host it behind HTTPS, set your own demo passwords or remove the demo accounts, and use the PostgreSQL profile.
 
 ## Project map and credits
 
 ```
 src/main/java/org/institute/alumni/   config, web, service, domain, repository, seed
-src/main/resources/templates/         layout, fragments, one file per page, admin/, error/
+src/main/resources/templates/         layout, fragments (header, footer, reel, helper), pages, tools/, admin/, error/
 src/main/resources/static/            css/site.css, js/site.js, img/
-src/main/resources/application.yml    identity, demo sign-ins, database, postgres profile
-src/test/                             the four test classes
-design-reference/                     the approved design and the brief
+src/main/resources/application.yml    identity, portfolios, demo sign-ins, database, postgres profile
+src/test/                             five test classes
 docs/                                 the banner and screenshots used on this page
 ```
 
-All people, companies and figures on the site are invented. The photographs are from Wikimedia Commons, show Indian campuses (IIM Ahmedabad and IIT Guwahati), and are used under their Creative Commons licences; authors and licences are listed in [CREDITS.md](CREDITS.md) and in the site footer. For a real institute, replace them with its own.
+All people, companies and figures on the site are invented, except the two alumni portfolio websites shown at their owners' request. The photographs are from Wikimedia Commons and are used under their Creative Commons licences; authors and licences are in [CREDITS.md](CREDITS.md) and in the site footer.

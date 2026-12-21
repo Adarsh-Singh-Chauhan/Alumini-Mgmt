@@ -9,7 +9,7 @@
     <p class="notice">This is a demo. A pledge is recorded, but no money is taken and no card or UPI details are asked for.</p>
     <div class="panel lock" th:if="${!@site.signedIn}">
       <p><strong>Sign in to see your pledges.</strong></p>
-      <p><a class="btn" th:href="@{/login}">Sign in</a></p>
+      <p><a class="btn" th:href="@{/tools/payments/join}">Sign in</a></p>
     </div>
     <section class="stack-s" th:if="${@site.signedIn}" aria-labelledby="pay-h">
       <h2 class="h2" id="pay-h" th:text="${pledges.size() == 1} ? 'One pledge' : ${pledges.size()} + ' pledges'">2 pledges</h2>

@@ -1,52 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="1280" height="440" role="img" aria-labelledby="t d">
-  <title id="t">Alumni web app: The plaza is waiting for you.</title>
-  <desc id="d">A dark band in the site's own style. The headline rises in line by line, a gold rule draws across, and four figures appear: 41,300 alumni, 61 countries, 20 chapters, 3 magazine issues a year.</desc>
+  <title id="t">Alumni web app: Find your batchmates. Stay connected.</title>
+  <desc id="d">A dark band in the site's own crimson style. The headline rises in line by line, a drawn phone floats on the right with three tool tiles, and four figures appear: 41,300 alumni, 61 countries, 20 chapters, 35 tools.</desc>
   <style>
-    .display { font-family: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif; font-weight: 400; letter-spacing: -1px; }
-    .label { font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; letter-spacing: 2.4px; font-size: 15px; }
-    .body { font-family: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif; font-size: 21px; }
+    .display { font-family: Poppins, 'Segoe UI', Arial, sans-serif; font-weight: 700; letter-spacing: -1.6px; }
+    .label { font-family: Poppins, 'Segoe UI', Arial, sans-serif; font-weight: 600; letter-spacing: 1.6px; font-size: 13px; }
+    .body { font-family: Poppins, 'Segoe UI', Arial, sans-serif; font-size: 19px; }
     .rise { opacity: 0; animation: rise .9s cubic-bezier(.2, .7, .2, 1) forwards; }
     .d1 { animation-delay: .15s; } .d2 { animation-delay: .35s; } .d3 { animation-delay: .5s; } .d4 { animation-delay: .75s; }
     .d5 { animation-delay: 1.25s; } .d6 { animation-delay: 1.35s; } .d7 { animation-delay: 1.45s; } .d8 { animation-delay: 1.55s; }
     .rule { transform: scaleX(0); transform-origin: 72px 0; animation: grow 1.4s cubic-bezier(.2, .7, .2, 1) .95s forwards; }
-    .arc { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 3.2s cubic-bezier(.2, .7, .2, 1) .2s forwards; }
-    .arc2 { animation-delay: .7s; }
-    .bar { transform: scaleX(0); transform-origin: 880px 0; animation: grow 1.6s cubic-bezier(.2, .7, .2, 1) 1.7s forwards; }
+    .float { animation: float 4s ease-in-out infinite alternate; }
+    .t2 { animation-delay: -1.3s; } .t3 { animation-delay: -2.6s; }
     @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes grow { to { transform: scaleX(1); } }
-    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-12px); } }
     @media (prefers-reduced-motion: reduce) {
-      .rise, .rule, .arc, .bar { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+      .rise, .rule, .float { animation: none; opacity: 1; transform: none; }
     }
   </style>
 
   <rect width="1280" height="440" fill="#17110E"/>
+  <circle cx="1050" cy="210" r="230" fill="#C8102E" opacity=".16"/>
 
-  <!-- Brick wall with circular openings, drawn in hairlines -->
-  <g fill="none" stroke="#E9B872" stroke-width="1.2" opacity=".55">
-    <circle class="arc" cx="1060" cy="170" r="150"/>
-    <circle class="arc arc2" cx="1060" cy="170" r="104"/>
+  <!-- A drawn phone with three tool tiles floating beside it -->
+  <g class="float">
+    <rect x="960" y="52" width="176" height="344" rx="30" fill="#0B0807" stroke="#3A302B" stroke-width="2"/>
+    <rect x="970" y="62" width="156" height="324" rx="22" fill="#FFFFFF"/>
+    <rect x="970" y="62" width="156" height="110" rx="22" fill="#5B3A2C"/>
+    <rect x="982" y="120" width="96" height="10" rx="5" fill="#FFFFFF"/>
+    <rect x="982" y="138" width="70" height="10" rx="5" fill="#FFFFFF" opacity=".8"/>
+    <rect x="982" y="186" width="64" height="58" rx="10" fill="#ECEFFB"/><rect x="1052" y="186" width="64" height="58" rx="10" fill="#E8F4EE"/>
+    <rect x="982" y="252" width="64" height="58" rx="10" fill="#FBEAEA"/><rect x="1052" y="252" width="64" height="58" rx="10" fill="#F5EEFB"/>
+    <circle cx="1048" cy="360" r="16" fill="#C8102E"/>
   </g>
-  <g stroke="#FFFFFF" stroke-width="1" opacity=".16">
-    <line x1="840" y1="60" x2="1280" y2="60"/><line x1="840" y1="115" x2="1280" y2="115"/>
-    <line x1="840" y1="170" x2="1280" y2="170"/><line x1="840" y1="225" x2="1280" y2="225"/>
-    <line x1="840" y1="280" x2="1280" y2="280"/>
-  </g>
+  <g class="float t2"><rect x="868" y="92" width="64" height="64" rx="18" fill="#FFFFFF"/><circle cx="900" cy="124" r="13" fill="#C8102E"/></g>
+  <g class="float t3"><rect x="1168" y="250" width="64" height="64" rx="18" fill="#FFFFFF"/><rect x="1186" y="270" width="28" height="22" rx="5" fill="#1B7F5A"/></g>
 
-  <text class="label rise d1" x="72" y="78" fill="#E9B872">ALUMNI AND EXTERNAL RELATIONS</text>
-  <text class="display rise d2" x="70" y="168" fill="#FFFFFF" font-size="88" font-style="italic">The plaza is waiting</text>
-  <text class="display rise d3" x="70" y="254" fill="#FFFFFF" font-size="88" font-style="italic">for you.</text>
-  <text class="body rise d4" x="72" y="300" fill="#FFFFFF" opacity=".92">An alumni web app for an Indian institute. Java, Spring Boot, Thymeleaf, hand-written CSS.</text>
+  <text class="label rise d1" x="72" y="80" fill="#FFFFFF"><tspan fill="#FF5A6E">ALUMNI NETWORK OF INDIA</tspan></text>
+  <text class="display rise d2" x="70" y="166" fill="#FFFFFF" font-size="72">Find your batchmates.</text>
+  <text class="display rise d3" x="70" y="246" fill="#FFFFFF" font-size="72">Stay connected.</text>
+  <text class="body rise d4" x="72" y="292" fill="#FFFFFF" opacity=".9">An alumni web app for an Indian institute. Java 25, Spring Boot, Thymeleaf.</text>
 
-  <rect class="rule" x="72" y="334" width="1136" height="1" fill="#CFCAC0" opacity=".7"/>
+  <rect class="rule" x="72" y="326" width="760" height="1" fill="#FFFFFF" opacity=".3"/>
 
   <g fill="#FFFFFF">
-    <g class="rise d5"><text class="display" x="72" y="392" font-size="40">41,300</text><text class="body" x="72" y="418" font-size="16" opacity=".78">alumni</text></g>
-    <g class="rise d6"><text class="display" x="322" y="392" font-size="40">61</text><text class="body" x="322" y="418" font-size="16" opacity=".78">countries</text></g>
-    <g class="rise d7"><text class="display" x="572" y="392" font-size="40">20</text><text class="body" x="572" y="418" font-size="16" opacity=".78">chapters, six abroad</text></g>
-    <g class="rise d8"><text class="label" x="880" y="372" fill="#FFFFFF" font-size="13">ENDOWMENT FUND</text>
-      <rect x="880" y="386" width="328" height="8" fill="#FFFFFF" opacity=".26"/>
-      <text class="body" x="880" y="418" font-size="16" opacity=".9">₹3.3 crore of ₹5 crore</text></g>
+    <g class="rise d5"><text class="display" x="72" y="384" font-size="36">41,300</text><text class="body" x="72" y="412" font-size="15" opacity=".78">alumni</text></g>
+    <g class="rise d6"><text class="display" x="262" y="384" font-size="36">61</text><text class="body" x="262" y="412" font-size="15" opacity=".78">countries</text></g>
+    <g class="rise d7"><text class="display" x="432" y="384" font-size="36">20</text><text class="body" x="432" y="412" font-size="15" opacity=".78">chapters</text></g>
+    <g class="rise d8"><text class="display" x="602" y="384" font-size="36">35</text><text class="body" x="602" y="412" font-size="15" opacity=".78">tools in one place</text></g>
   </g>
-  <rect class="bar" x="880" y="386" width="216" height="8" fill="#E9B872"/>
 </svg>

@@ -9,7 +9,13 @@
 
     <div class="panel lock" th:if="${locked}">
       <p><strong>This list is for signed-in alumni.</strong> It has names and contact details, so only members checked by the alumni office can see it.</p>
-      <p><a class="btn" th:href="@{/login}">Sign in</a> <a class="text-link" th:href="@{/register}">Register as alumni</a></p>
+      <p class="lock__go"><a class="btn" th:href="@{/tools/{k}/join(k=${tool.key})}">Sign in to see it</a> <a class="under-link" th:href="@{/register}">Register as alumni</a></p>
+    </div>
+
+    <div class="panel join" th:if="${!locked and !@site.signedIn}">
+      <p><strong th:text="${tool.poll} ? 'Sign in to vote.' : (${tool.office} ? 'Signed-in alumni can read everything here.' : (${tool.thread} ? 'Sign in to post and reply.' : 'Sign in to add one.'))">Sign in to take part.</strong>
+        <span th:text="${tool.poll} ? 'One vote for each member. The site records that you voted, not what you chose.' : ${tool.office} ? 'The alumni office keeps this list.' : 'Every member is checked by the alumni office, so what you read here is from real batchmates.'">Every member is checked by the alumni office.</span></p>
+      <p class="lock__go"><a class="btn" th:href="@{/tools/{k}/join(k=${tool.key})}">Sign in</a> <a class="under-link" th:href="@{/register}">Register as alumni</a></p>
     </div>
 
     <section class="counts" th:if="${tool.ledger}" aria-label="Totals">
@@ -58,7 +64,7 @@
             </ul>
             <p class="small muted">
               <span th:text="${@fmt.group(e.totalVotes)} + ' votes so far.'">557 votes so far.</span>
-              <span th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a> to vote.</span>
+              <span th:if="${!@site.signedIn}"><a th:href="@{/tools/{k}/join(k=${tool.key})}">Sign in</a> to vote.</span>
               <span th:if="${voted.contains(e.id)}">You have voted.</span>
             </p>
           </div>
@@ -73,7 +79,7 @@
               <input type="text" name="text" th:id="'reply' + ${e.id}" maxlength="1000" required th:placeholder="${tool.privateReplies} ? 'Do you know where they are? Tell the office' : 'Write a reply'">
               <button class="btn btn--small" type="submit" th:text="${tool.privateReplies} ? 'Send' : 'Reply'">Reply</button>
             </form>
-            <p class="small muted" th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a> to reply.</p>
+            <p class="small muted" th:if="${!@site.signedIn}"><a th:href="@{/tools/{k}/join(k=${tool.key})}">Sign in</a> to reply.</p>
           </div>
 
           <p class="small muted entry__by" th:text="'Posted by ' + ${e.authorName} + ' on ' + ${e.postedOn}">Posted by</p>
@@ -83,7 +89,7 @@
 
     <section class="stack-s" th:unless="${locked}" id="add" aria-labelledby="add-h">
       <h2 class="h2" id="add-h" th:text="'Add a ' + ${tool.noun}">Add a notice</h2>
-      <p class="muted" th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a> to add one. <span th:if="${tool.office}">Only the alumni office adds to this list.</span></p>
+      <p class="muted" th:if="${!@site.signedIn}"><a th:href="@{/tools/{k}/join(k=${tool.key})}">Sign in</a> to add one. <span th:if="${tool.office}">Only the alumni office adds to this list.</span></p>
       <p class="muted" th:if="${@site.signedIn and !canPost}">The alumni office keeps this list. Write to the office if something should be added.</p>
       <form class="form panel" th:if="${canPost}" th:action="@{/tools/{k}(k=${tool.key})}" th:object="${form}" method="post" novalidate>
         <p class="small muted" th:if="${tool.moderated and !@site.admin}">The alumni office reads each one before it appears, usually within a day.</p>

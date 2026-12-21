@@ -42,7 +42,7 @@
         <span class="phone__keys" aria-hidden="true"></span>
         <div class="phone__screen"><iframe class="is-loading" title="The tools page as it looks on a phone" tabindex="-1" width="390" height="844" th:attr="data-hero-frame=@{/tools(embed=1)}"></iframe></div>
       </div>
-      <a class="hero__phone-link" href="#on-your-phone"><span>See it on your phone</span></a>
+      <a class="hero__phone-link" th:href="@{/phone}"><span class="hero__try"><i aria-hidden="true"></i><b>Try our phone app</b><small>Watch the full demo</small></span></a>
     </div>
   </section>
 
@@ -65,7 +65,16 @@
     </div>
   </section>
 
-  <!-- Stories keep coming. A photograph is black and white until its card reaches the middle. -->
+  <!-- An invitation to the phone demo. Not shown inside the phone itself, or on a phone. -->
+  <div class="wrap" th:if="${param.embed == null}">
+    <a class="tryapp" th:href="@{/phone}" data-reveal>
+      <span class="tryapp__bot"><svg th:replace="~{fragments/helper :: boticon}"></svg></span>
+      <span class="tryapp__text"><strong>Please try our phone app.</strong> Watch the whole site run inside a phone, every screen, in about a minute and a half.</span>
+      <span class="btn">Watch the demo <span class="arrow" aria-hidden="true">&rarr;</span></span>
+    </a>
+  </div>
+
+  <!-- Stories keep coming. Photographs wait in black and white on the left; the one that reaches the main place turns to colour and its story is told beside it. -->
   <section class="spot section" th:if="${!spotlight.isEmpty()}" aria-labelledby="spot-h" aria-roledescription="carousel" data-spot>
     <div class="wrap sechead" data-reveal>
       <h2 class="h2" id="spot-h">Alumni news from across India</h2>
@@ -88,12 +97,21 @@
           </a>
         </li>
       </ul>
-    </div>
-    <div class="wrap spot__ctl" role="group" aria-label="Stories">
-      <button type="button" data-spot-prev aria-label="Previous story"><span class="arrow arrow--back" aria-hidden="true">&larr;</span></button>
-      <span class="spot__count" data-spot-count aria-live="polite"></span>
-      <button type="button" data-spot-next aria-label="Next story"><span class="arrow" aria-hidden="true">&rarr;</span></button>
-      <button type="button" class="spot__pause" data-spot-toggle aria-pressed="false">Pause</button>
+      <div class="spot__panel">
+        <div class="spot__now" data-spot-now>
+          <span class="label" data-spot-label></span>
+          <h3 data-spot-title></h3>
+          <p data-spot-body></p>
+          <a class="btn btn--line" data-spot-link th:href="@{/tools/milestones}">Read more <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
+        <div class="spot__ctl" role="group" aria-label="Stories">
+          <button type="button" data-spot-prev aria-label="Previous story"><span class="arrow arrow--back" aria-hidden="true">&larr;</span></button>
+          <span class="spot__bar" aria-hidden="true"><span></span></span>
+          <button type="button" data-spot-next aria-label="Next story"><span class="arrow" aria-hidden="true">&rarr;</span></button>
+          <span class="spot__count" data-spot-count></span>
+          <button type="button" class="spot__pause" data-spot-toggle aria-pressed="false">Pause</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -187,60 +205,7 @@
 
   <!-- The same site, live, in a drawn phone. Scrolling moves through its screens.
        Left out when this page is itself inside the phone. -->
-  <section class="reel" id="on-your-phone" th:if="${param.embed == null}" aria-labelledby="reel-h" data-reel>
-    <div class="reel__stage">
-      <div class="reel__bg reel__bg--b" aria-hidden="true"></div>
-      <div class="reel__bg reel__bg--c" aria-hidden="true"></div>
-
-      <div class="wrap reel__intro">
-        <span class="label">On your phone</span>
-        <h2 id="reel-h">The whole alumni network, in your pocket.</h2>
-        <p>The phone here is not a picture. It is this website, running live: scroll it, tap its buttons, open its menu.</p>
-      </div>
-
-      <ul class="reel__cards" aria-hidden="true">
-        <li style="--x:9%;--y:16%;--d:1.5"><img th:src="@{/img/rajwada-sm.jpg}" alt="" loading="lazy"><b class="tool--amber" th:with="ic=${@tools.find('events').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-        <li style="--x:74%;--y:10%;--d:.8"><img th:src="@{/img/hawa_mahal-sm.jpg}" alt="" loading="lazy"><b class="tool--indigo" th:with="ic=${@tools.find('mentorship').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-        <li style="--x:4%;--y:60%;--d:.7"><img th:src="@{/img/india_gate-sm.jpg}" alt="" loading="lazy"><b class="tool--green" th:with="ic=${@tools.find('chats').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-        <li style="--x:80%;--y:55%;--d:1.3"><img th:src="@{/img/mysore-sm.jpg}" alt="" loading="lazy"><b class="tool--pink" th:with="ic=${@tools.find('elections').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-        <li style="--x:22%;--y:78%;--d:1.9"><img th:src="@{/img/backwaters-sm.jpg}" alt="" loading="lazy"><b class="tool--sky" th:with="ic=${@tools.find('jobs').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-        <li style="--x:64%;--y:80%;--d:1.6"><img th:src="@{/img/golden_temple-sm.jpg}" alt="" loading="lazy"><b class="tool--violet" th:with="ic=${@tools.find('fundraising').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-      </ul>
-
-      <p class="reel__say" data-reel-say>From your first day as an alumnus to your silver jubilee, in three simple steps.</p>
-
-      <ol class="reel__steps">
-        <li data-kind="a" th:attr="data-src=@{/(embed=1)},data-open=@{/}" data-name="Home">
-          <h3>The home page</h3><p>News, reunions and chapters, the moment you open it.</p></li>
-        <li data-kind="a" th:attr="data-src=@{/directory(embed=1)},data-open=@{/directory}" data-name="Directory">
-          <h3>The directory</h3><p>Search by name, batch year or city.</p></li>
-        <li data-kind="c" th:attr="data-src=@{/register(embed=1)},data-open=@{/register}" data-name="Register" data-cta="Register as alumni">
-          <h3>Register with your roll number</h3><p>Fill in one short form. The alumni office checks it and opens your sign-in.</p></li>
-        <li data-kind="c" th:attr="data-src=@{/reunions(embed=1)},data-open=@{/reunions}" data-name="Reunions" data-cta="See the reunions">
-          <h3>Meet your batch again</h3><p>Reply to your reunion in a minute, and ask for a hostel room if you need one.</p></li>
-        <li data-kind="c" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}" data-name="Tools" data-cta="Open all tools">
-          <h3>Use every tool you need</h3><p>Jobs, mentors, polls, elections, blood donors, the startup fund and your alumni card.</p></li>
-        <li data-kind="d" data-external th:each="one : ${@site.portfolios}" th:attr="data-src=${one.url},data-open=${one.url},data-name=${one.name}" data-cta="Open the portfolio">
-          <h3 th:text="${one.name}">Name</h3><p><span th:text="${one.role}">Software Development Engineer</span>. This is their own portfolio website, running live inside the phone.</p></li>
-      </ol>
-
-      <div class="reel__phone">
-        <div class="phone">
-          <span class="phone__keys" aria-hidden="true"></span>
-          <div class="phone__screen">
-            <iframe class="is-loading" title="This site as it appears on a phone" width="390" height="844" loading="lazy" referrerpolicy="no-referrer"></iframe>
-          </div>
-        </div>
-      </div>
-
-      <div class="wrap reel__foot">
-        <div class="reel__tabs" role="group" aria-label="Choose what the phone shows"></div>
-        <a class="btn reel__open" data-reel-open th:href="@{/}">Open this page</a>
-        <span class="reel__line" aria-hidden="true"><span></span></span>
-      </div>
-      <p class="wrap reel__mobile">You are already holding it. This is the same site, at full strength.</p>
-    </div>
-  </section>
+  <th:block th:if="${param.embed == null}"><section th:replace="~{fragments/reel :: reel(false)}"></section></th:block>
 
 </main>
 </body>

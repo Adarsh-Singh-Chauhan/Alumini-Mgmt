@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/account/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/class-notes").authenticated()
                 .requestMatchers(HttpMethod.POST, "/tools/**").authenticated()
+                .requestMatchers("/tools/*/join").authenticated()
                 .anyRequest().permitAll())
             .formLogin(form -> form
                 .loginPage("/login")

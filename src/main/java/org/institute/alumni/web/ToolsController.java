@@ -132,6 +132,13 @@ public class ToolsController {
         return "tools/board";
     }
 
+    /** "Sign in to take part": signing in is required here, so the visitor signs in and comes straight back. */
+    @GetMapping("/{key}/join")
+    public String join(@PathVariable("key") String key) {
+        Tool tool = shelf.find(key).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return "redirect:" + (tool.isBoard() ? "/tools/" + tool.key + "#add" : tool.getPath());
+    }
+
     @PostMapping("/{key}")
     public String add(@PathVariable("key") String key, @Valid @ModelAttribute("form") EntryForm form, BindingResult errors,
             Model model, RedirectAttributes redirect) {

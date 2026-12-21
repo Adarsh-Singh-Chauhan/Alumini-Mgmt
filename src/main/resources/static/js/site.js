@@ -42,7 +42,14 @@
       a.href = u.pathname + u.search + u.hash;
     }, true);
     each('form', function (form) {
-      if ((form.getAttribute('method') || 'get').toLowerCase() !== 'get') { return; }
+      if ((form.getAttribute('method') || 'get').toLowerCase() !== 'get') {
+        var to = new URL(form.getAttribute('action') || window.location.href, window.location.href);
+        if (to.origin === window.location.origin && !to.searchParams.has('embed')) {
+          to.searchParams.set('embed', '1');
+          form.setAttribute('action', to.pathname + to.search);
+        }
+        return;
+      }
       var keep = document.createElement('input');
       keep.type = 'hidden'; keep.name = 'embed'; keep.value = '1';
       form.appendChild(keep);
@@ -211,36 +218,47 @@
     else { window.addEventListener('load', function () { setTimeout(wakeHero, 400); }); }
   }
 
-  /* Spotlight: stories keep coming. The card in the middle is in colour; its neighbours wait in black and white. */
+  /* Spotlight: stories keep coming. Photographs wait in black and white on the left; the one in the main
+     place is in colour and its story is told beside it. */
   var spot = document.querySelector('[data-spot]');
   if (spot) {
     var stories = list('.spot__card', spot);
-    var track = spot.querySelector('.spot__track');
     var counter = spot.querySelector('[data-spot-count]');
     var pauseBtn = spot.querySelector('[data-spot-toggle]');
+    var now = spot.querySelector('[data-spot-now]');
     var total = stories.length;
-    if (total >= 6) {
+    if (total >= 6 && now) {
       var at = 0;
       var held = false;
       var over = false;
       var seen = false;
       var tick = null;
+      var told = -1;
+      var tell = function () {
+        if (told === at) { return; }
+        told = at;
+        var card = stories[at];
+        now.querySelector('[data-spot-label]').textContent = card.querySelector('.label').textContent;
+        now.querySelector('[data-spot-title]').textContent = card.querySelector('strong').textContent;
+        now.querySelector('[data-spot-body]').textContent = card.querySelector('.spot__body').textContent;
+        now.querySelector('[data-spot-link]').setAttribute('href', card.querySelector('a').getAttribute('href'));
+        now.classList.remove('is-in');
+        void now.offsetWidth;
+        now.classList.add('is-in');
+      };
       var place = function () {
-        var tallest = 0;
         stories.forEach(function (card, i) {
-          var o = i - at;
-          if (o > total / 2) { o -= total; }
-          if (o < -total / 2) { o += total; }
-          card.style.setProperty('--o', o);
-          card.style.opacity = Math.abs(o) > 2 ? '0' : '';
-          card.style.visibility = Math.abs(o) > 2 ? 'hidden' : '';
-          card.classList.toggle('is-active', o === 0);
-          card.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
-          card.querySelector('a').tabIndex = o === 0 ? 0 : -1;
-          tallest = Math.max(tallest, card.offsetHeight);
+          var k = (i - at + total) % total;
+          card.style.setProperty('--k', k);
+          card.classList.toggle('is-active', k === 0);
+          card.classList.toggle('is-gone', k === total - 1);
+          card.classList.toggle('is-far', k > 3 && k < total - 1);
+          card.setAttribute('aria-hidden', k === 0 ? 'false' : 'true');
+          card.querySelector('a').tabIndex = k === 0 ? 0 : -1;
         });
-        track.style.height = tallest + 'px';
+        spot.style.setProperty('--f', ((at + 1) / total).toFixed(4));
         if (counter) { counter.textContent = (at + 1) + ' of ' + total; }
+        tell();
       };
       var queue = function () {
         clearTimeout(tick);
@@ -274,31 +292,126 @@
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (entries) { seen = entries[0].isIntersecting; queue(); }, { threshold: 0.3 }).observe(spot);
       }
-      window.addEventListener('resize', place);
-      window.addEventListener('load', place);
       place();
     }
   }
 
-  /* The phone further down: this site, live, in a frame. On a wide screen it stays put while you scroll
-     and the scroll moves it through its screens; anywhere else it is a plain phone with buttons. */
+  /* The helper in the corner. It answers from a fixed list that came with the page; nothing typed is sent anywhere. */
+  var helper = document.querySelector('[data-helper]');
+  if (helper) {
+    var panel = helper.querySelector('dialog');
+    var log = helper.querySelector('[data-helper-log]');
+    var topics = list('[data-helper-topics] li', helper).map(function (li) {
+      var q = li.querySelector('[data-q]');
+      return {
+        fallback: li.hasAttribute('data-fallback'),
+        keys: (li.getAttribute('data-keys') || '').split(/\s+/),
+        question: q ? q.textContent : '',
+        answer: li.querySelector('[data-a]').textContent,
+        href: li.querySelector('a').getAttribute('href'),
+        link: li.getAttribute('data-link')
+      };
+    });
+    var known = topics.filter(function (t) { return !t.fallback; });
+    var unsure = topics.filter(function (t) { return t.fallback; })[0];
+    var cameFrom = null;
+    var line = function (cls, text, topic) {
+      var p = document.createElement('p');
+      p.className = cls;
+      p.textContent = text;
+      if (topic && topic.href) {
+        p.appendChild(document.createElement('br'));
+        var a = document.createElement('a');
+        a.href = topic.href;
+        a.textContent = topic.link;
+        p.appendChild(a);
+      }
+      log.appendChild(p);
+      log.scrollTop = log.scrollHeight;
+    };
+    var answer = function (topic, asked) {
+      line('helper__me', asked || topic.question);
+      line('helper__bot', topic.answer, topic);
+    };
+    var find = function (text) {
+      var words = text.toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; });
+      var best = null;
+      var top = 0;
+      known.forEach(function (t) {
+        var score = 0;
+        words.forEach(function (w) {
+          if (t.keys.some(function (k) { return k === w || (k.length > 3 && (k.indexOf(w) === 0 || w.indexOf(k) === 0)); })) { score++; }
+        });
+        if (score > top) { top = score; best = t; }
+      });
+      return best;
+    };
+    var openHelper = function (from) {
+      if (panel.open) { return; }
+      cameFrom = from;
+      if (panel.show) { panel.show(); } else { panel.setAttribute('open', ''); }
+      helper.classList.add('is-open');
+      each('[data-helper-open]', function (b) { b.setAttribute('aria-expanded', 'true'); });
+      var first = helper.querySelector('.helper__chips button');
+      if (first) { first.focus({ preventScroll: true }); }
+    };
+    var closeHelper = function () {
+      if (panel.close) { panel.close(); } else { panel.removeAttribute('open'); }
+      helper.classList.remove('is-open');
+      each('[data-helper-open]', function (b) { b.setAttribute('aria-expanded', 'false'); });
+      if (cameFrom) { cameFrom.focus({ preventScroll: true }); }
+    };
+    each('[data-helper-open]', function (b) { b.addEventListener('click', function () { openHelper(b); }); });
+    helper.querySelector('[data-helper-close]').addEventListener('click', closeHelper);
+    panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeHelper(); } });
+    each('.helper__chips button', function (b) {
+      b.addEventListener('click', function () { answer(known[parseInt(b.getAttribute('data-topic'), 10)]); });
+    }, helper);
+    helper.querySelector('[data-helper-form]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var box = helper.querySelector('#helper-q');
+      var text = box.value.trim();
+      if (!text) { return; }
+      answer(find(text) || unsure, text);
+      box.value = '';
+    });
+  }
+
+  /* The phone: this site, live, in a frame held in a drawn hand. On the home page the stage stays put while
+     you scroll and the scroll moves it through its screens. On the phone demo page the same sequence plays by
+     itself against a clock, with Pause. With reduced motion or little room it is a plain phone with buttons. */
   var reel = document.querySelector('[data-reel]');
   if (reel) {
+    var selfRun = reel.hasAttribute('data-reel-auto');
     var frame = reel.querySelector('.reel__phone iframe');
     var steps = list('.reel__steps li', reel);
     var tabsBox = reel.querySelector('.reel__tabs');
     var openLink = reel.querySelector('[data-reel-open]');
     var say = reel.querySelector('[data-reel-say]');
     var phone = reel.querySelector('.reel__phone');
+    var hold = reel.querySelector('.reel__hold');
+    var introBox = reel.querySelector('.reel__intro');
+    var tip = reel.querySelector('[data-reel-tip]');
+    var playBtn = reel.querySelector('[data-reel-play]');
+    var againBtn = reel.querySelector('[data-reel-again]');
+    var clockBox = reel.querySelector('[data-reel-clock]');
     var floats = list('.reel__cards li', reel);
+    var firstTip = tip ? tip.textContent : '';
     var shown = -1;
+    var ready = -1;
     var loading = null;
     var near = false;
-    var scrub = false;
+    var mode = 'static';
     var due = false;
+    var playing = false;
+    var stopped = false;
+    var inView = false;
+    var clock = 0;
+    var lastTick = 0;
+    var lastSeg = null;
     var roomy = window.matchMedia('(min-width: 900px) and (min-height: 600px)');
 
-    // Words light up one after another as you scroll through a line.
+    // Words light up one after another as a line is reached.
     var words = function (el) {
       var parts = el.textContent.trim().split(/\s+/);
       el.textContent = '';
@@ -318,31 +431,49 @@
     var sayWords = say ? words(say) : [];
     var stepWords = steps.map(function (li) { return words(li.querySelector('h3')); });
 
-    // One piece of the scroll for each thing the phone shows, and one for the line in between.
-    var segs = [{ kind: 'intro', screen: 0, w: 0.8 }];
+    // One piece for each thing the phone shows, and one for the line in between.
+    // w is its share of the scroll on the home page; secs is how long it stays in the demo that plays by itself.
+    var segs = [{ kind: 'intro', screen: 0, w: 0.8, secs: 7 }];
     var spoken = false;
     steps.forEach(function (li, i) {
       var kind = li.getAttribute('data-kind');
-      if (kind !== 'a' && !spoken) { segs.push({ kind: 'b', screen: null, w: 0.8 }); spoken = true; }
-      segs.push({ kind: kind, screen: i, w: 1 });
+      if (kind !== 'a' && !spoken) { segs.push({ kind: 'b', screen: null, w: 0.8, secs: 6 }); spoken = true; }
+      segs.push({ kind: kind, screen: i, w: 1, secs: kind === 'd' ? 14 : 13 });
     });
     var weight = segs.reduce(function (sum, s) { return sum + s.w; }, 0);
+    var length = segs.reduce(function (sum, s) { return sum + s.secs; }, 0);
     var from = 0;
-    segs.forEach(function (s) { s.from = from / weight; from += s.w; s.to = from / weight; });
+    var began = 0;
+    segs.forEach(function (s) { s.from = from / weight; from += s.w; s.to = from / weight; s.t0 = began; began += s.secs; });
     var aFrom = segs[1].from;
     var aTo = segs.filter(function (s) { return s.kind === 'a'; }).pop().to;
+    var mmss = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
 
+    var segOf = function (i) { return segs.filter(function (s) { return s.screen === i && s.kind !== 'intro'; })[0]; };
     var tabs = steps.map(function (li, i) {
       var b = document.createElement('button');
+      var n = document.createElement('b');
+      var name = document.createElement('i');
       b.type = 'button';
-      b.textContent = li.getAttribute('data-name');
+      n.textContent = String(i + 1);
+      name.textContent = li.getAttribute('data-name');
+      b.appendChild(n);
+      b.appendChild(name);
+      b.setAttribute('aria-label', (i + 1) + ': ' + li.getAttribute('data-name'));
+      b.setAttribute('title', li.getAttribute('data-name'));
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', function () {
-        if (!scrub) { show(i); return; }
-        var seg = segs.filter(function (s) { return s.screen === i && s.kind !== 'intro'; })[0];
-        var room = reel.offsetHeight - window.innerHeight;
-        var top = reel.getBoundingClientRect().top + window.scrollY + (seg.from + (seg.to - seg.from) * 0.55) * room;
-        window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+        var seg = segOf(i);
+        if (mode === 'scrub') {
+          var room = reel.offsetHeight - window.innerHeight;
+          var top = reel.getBoundingClientRect().top + window.scrollY + (seg.from + (seg.to - seg.from) * 0.3) * room;
+          window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+        } else if (mode === 'tour') {
+          clock = seg.t0 + 0.6;
+          paint();
+        } else {
+          show(i);
+        }
       });
       tabsBox.appendChild(b);
       return b;
@@ -351,6 +482,7 @@
     var show = function (i) {
       if (i === shown) { return; }
       shown = i;
+      ready = -1;
       var li = steps[i];
       var outside = li.hasAttribute('data-external');
       tabs.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
@@ -359,6 +491,11 @@
       if (outside) { openLink.setAttribute('target', '_blank'); openLink.setAttribute('rel', 'noopener'); }
       else { openLink.removeAttribute('target'); openLink.removeAttribute('rel'); }
       frame.classList.add('is-loading');
+      if (hold && !reduce) {
+        hold.classList.remove('is-tap');
+        void hold.offsetWidth;
+        hold.classList.add('is-tap');
+      }
       clearTimeout(loading);
       loading = setTimeout(function () {
         // Someone else's site gets a sandbox; this site's own pages do not need one.
@@ -368,16 +505,30 @@
         frame.src = li.getAttribute('data-src');
       }, 240);
     };
-    frame.addEventListener('load', function () { frame.classList.remove('is-loading'); });
+    frame.addEventListener('load', function () { frame.classList.remove('is-loading'); ready = shown; });
 
-    var draw = function () {
-      due = false;
-      if (!scrub) { return; }
+    var speak = function (text) {
+      if (!tip || tip.textContent === text) { return; }
+      tip.textContent = text;
+      tip.classList.remove('is-new');
+      void tip.offsetWidth;
+      tip.classList.add('is-new');
+    };
+
+    // Move the page inside the phone while its turn lasts. Only this site's own pages can be moved.
+    var glide = function (seg, t) {
+      if (seg.screen === null || seg.kind === 'intro' || ready !== seg.screen || steps[seg.screen].hasAttribute('data-external')) { return; }
+      try {
+        var win = frame.contentWindow;
+        var room = Math.min(win.document.documentElement.scrollHeight - win.innerHeight, 2400);
+        var e = clamp((t - 0.14) / 0.76, 0, 1);
+        e = e * e * (3 - 2 * e);
+        win.scrollTo({ top: Math.max(0, room) * e, behavior: 'instant' });
+      } catch (err) { /* a page from elsewhere: leave it alone */ }
+    };
+
+    var render = function (p) {
       var vh = window.innerHeight;
-      var box = reel.getBoundingClientRect();
-      if (box.bottom < -vh || box.top > 2 * vh) { return; }
-      var room = reel.offsetHeight - vh;
-      var p = clamp(-box.top / room, 0, 1);
       var seg = segs[segs.length - 1];
       for (var i = 0; i < segs.length; i++) { if (p < segs[i].to) { seg = segs[i]; break; } }
       var t = clamp((p - seg.from) / (seg.to - seg.from), 0, 1);
@@ -387,7 +538,7 @@
       steps.forEach(function (li, k) {
         var on = seg.screen === k && seg.kind !== 'intro';
         li.classList.toggle('is-on', on);
-        if (on) { light(stepWords[k], t * 1.9); }
+        if (on) { light(stepWords[k], t * 2.4); }
       });
       if (seg.kind === 'b') { light(sayWords, t * 1.35); }
 
@@ -395,10 +546,16 @@
       var y = 0;
       var size = fit;
       if (seg.kind === 'intro') {
-        var e = clamp((t - 0.3) / 0.7, 0, 1);
+        // The phone waits under the heading, then rises to the middle as the heading leaves.
+        var e = clamp((t - 0.25) / 0.75, 0, 1);
         e = 1 - Math.pow(1 - e, 3);
-        y = vh * 0.44 * (1 - e);
+        var small = fit * 0.88;
+        var under = introBox.offsetTop + introBox.offsetHeight + 40 - vh / 2 + 311 * small;
+        y = Math.max(under, vh * 0.16) * (1 - e);
         size = fit * (0.88 + 0.12 * e);
+        var leave = clamp((t - 0.25) / 0.3, 0, 1);
+        introBox.style.setProperty('--io', (1 - leave).toFixed(3));
+        introBox.style.setProperty('--iy', (-36 * leave).toFixed(1) + 'px');
       }
       phone.style.setProperty('--py', y.toFixed(1) + 'px');
       phone.style.setProperty('--ps', size.toFixed(4));
@@ -410,19 +567,95 @@
         card.style.transform = 'translate3d(0,' + ((0.5 - q) * depth * vh * 0.55).toFixed(1) + 'px,0)';
       });
 
+      if (seg !== lastSeg) {
+        lastSeg = seg;
+        if (seg.kind === 'intro') { speak(firstTip); }
+        else if (seg.kind === 'b') { speak(tip.getAttribute('data-tip-b')); }
+        else { speak(steps[seg.screen].getAttribute('data-tip') || firstTip); }
+      }
       if (near && seg.screen !== null) { show(seg.screen); }
+      glide(seg, t);
+    };
+
+    // Home page: where you are in the scroll decides what is shown.
+    var draw = function () {
+      due = false;
+      if (mode !== 'scrub') { return; }
+      var vh = window.innerHeight;
+      var box = reel.getBoundingClientRect();
+      document.body.classList.toggle('reel-on', box.top <= 0 && box.bottom >= vh);
+      if (box.bottom < -vh || box.top > 2 * vh) { return; }
+      render(clamp(-box.top / (reel.offsetHeight - vh), 0, 1));
     };
     var ask = function () { if (!due) { due = true; requestAnimationFrame(draw); } };
 
+    // Phone demo page: a clock decides what is shown.
+    var paint = function () {
+      var seg = segs[segs.length - 1];
+      for (var i = 0; i < segs.length; i++) { if (clock < segs[i].t0 + segs[i].secs) { seg = segs[i]; break; } }
+      var t = clamp((clock - seg.t0) / seg.secs, 0, 1);
+      render(Math.min(0.99999, seg.from + (seg.to - seg.from) * t));
+      if (clockBox) { clockBox.textContent = mmss(clock) + ' / ' + mmss(length); }
+    };
+    var setPlaying = function (on) {
+      playing = on;
+      if (playBtn) {
+        playBtn.textContent = on ? 'Pause' : 'Play';
+        playBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+      }
+      if (on) { lastTick = 0; requestAnimationFrame(step); }
+    };
+    var step = function (stamp) {
+      if (!playing || mode !== 'tour') { return; }
+      if (lastTick) { clock += Math.min(0.1, (stamp - lastTick) / 1000); }
+      lastTick = stamp;
+      if (clock >= length) {
+        clock = length;
+        paint();
+        stopped = true;
+        setPlaying(false);
+        if (playBtn) { playBtn.textContent = 'Play again'; }
+        speak(tip.getAttribute('data-tip-end'));
+        return;
+      }
+      paint();
+      requestAnimationFrame(step);
+    };
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        if (playing) { stopped = true; setPlaying(false); return; }
+        if (clock >= length) { clock = 0; lastSeg = null; }
+        stopped = false;
+        setPlaying(true);
+      });
+    }
+    if (againBtn) {
+      againBtn.addEventListener('click', function () { clock = 0; lastSeg = null; stopped = false; paint(); if (!playing) { setPlaying(true); } });
+    }
+    if (selfRun && hold) {
+      // Reach for the phone and the demo waits for you.
+      hold.addEventListener('mouseenter', function () {
+        if (mode === 'tour' && playing) { stopped = true; setPlaying(false); speak(tip.getAttribute('data-tip-held')); }
+      });
+    }
+
     var arrange = function () {
-      scrub = roomy.matches && !reduce;
-      reel.classList.toggle('is-scrub', scrub);
-      if (scrub) {
+      var want = (roomy.matches && !reduce) ? (selfRun ? 'tour' : 'scrub') : 'static';
+      mode = want;
+      reel.classList.toggle('is-scrub', want !== 'static');
+      reel.classList.toggle('is-tour', want === 'tour');
+      if (want === 'scrub') {
         reel.style.height = Math.round((weight * 0.85 + 1) * window.innerHeight) + 'px';
         ask();
+      } else if (want === 'tour') {
+        reel.style.height = '';
+        paint();
+        if (inView && !playing && !stopped) { setPlaying(true); }
       } else {
         reel.style.height = '';
         reel.removeAttribute('data-scene');
+        document.body.classList.remove('reel-on');
+        if (playing) { setPlaying(false); }
         steps.forEach(function (li, k) { li.classList.remove('is-on'); light(stepWords[k], 2); });
         if (near && shown < 0 && window.matchMedia('(min-width: 760px)').matches) { show(0); }
       }
@@ -433,6 +666,15 @@
       new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting) { near = true; arrange(); }
       }, { rootMargin: '600px 0px' }).observe(reel);
+      if (selfRun) {
+        new IntersectionObserver(function (entries) {
+          inView = entries[0].intersectionRatio >= 0.5;
+          document.body.classList.toggle('reel-on', inView && mode === 'tour');
+          if (mode !== 'tour') { return; }
+          if (inView && !playing && !stopped) { setPlaying(true); }
+          if (!inView && playing) { setPlaying(false); }
+        }, { threshold: [0, 0.5, 1] }).observe(reel);
+      }
     } else { near = true; }
     arrange();
   }

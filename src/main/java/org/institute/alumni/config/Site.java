@@ -22,7 +22,7 @@ public class Site {
 
     private static final List<Link> MORE = List.of(
             new Link("/tools", "All tools"), new Link("/jobs", "Jobs"), new Link("/mentors", "Mentors"),
-            new Link("/platform", "About the platform"), new Link("/guide", "Guide"));
+            new Link("/phone", "Phone demo"), new Link("/platform", "About the platform"), new Link("/guide", "Guide"));
 
     private final AppProperties props;
 

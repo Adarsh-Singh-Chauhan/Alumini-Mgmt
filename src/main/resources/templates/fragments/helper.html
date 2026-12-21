@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- The helper's face, drawn once and used wherever it appears. -->
+<svg class="bot" th:fragment="boticon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="bot__mast" d="M24 5v6"/><circle cx="24" cy="4.500" r="3"/><rect x="7" y="11" width="34" height="27" rx="10"/><circle class="bot__eye" cx="17.500" cy="23.500" r="4"/><circle class="bot__eye" cx="30.500" cy="23.500" r="4"/><path class="bot__mouth" d="M18.500 31.500q5.500 4 11 0"/><rect x="2" y="19" width="4" height="11" rx="2"/><rect x="42" y="19" width="4" height="11" rx="2"/></svg>
+
+<!-- A small guide in the corner of every page. It answers from a fixed list held in config.HelpDesk:
+     it is not an AI, it calls no outside service, and nothing typed into it leaves the page. -->
+<div class="helper" th:fragment="helper" data-helper>
+  <button class="helper__open" type="button" aria-haspopup="dialog" aria-controls="helper-panel" aria-expanded="false" data-helper-open>
+    <svg th:replace="~{fragments/helper :: boticon}"></svg>
+    <span>Help</span>
+  </button>
+  <dialog class="helper__panel" id="helper-panel" aria-labelledby="helper-h">
+    <div class="helper__top">
+      <svg th:replace="~{fragments/helper :: boticon}"></svg>
+      <p><strong id="helper-h">Alumni helper</strong><span>A simple guide to this site. It is not an AI.</span></p>
+      <button class="helper__close" type="button" data-helper-close>Close</button>
+    </div>
+    <div class="helper__log" data-helper-log aria-live="polite">
+      <p class="helper__bot">Namaste. What would you like to do? Tap a button below, or type a word such as reunion or jobs.</p>
+    </div>
+    <div class="helper__chips" role="group" aria-label="Common questions">
+      <button type="button" th:each="t, s : ${@helper.topics}" th:attr="data-topic=${s.index}" th:text="${t.chip}">Register</button>
+    </div>
+    <form class="helper__form" data-helper-form>
+      <label class="sr" for="helper-q">Type a question</label>
+      <input type="text" id="helper-q" maxlength="120" autocomplete="off" placeholder="Type a question">
+      <button class="btn btn--small" type="submit">Ask</button>
+    </form>
+    <ul hidden data-helper-topics>
+      <li th:each="t : ${@helper.topics}" th:attr="data-keys=${t.keys},data-link=${t.linkText}">
+        <a th:href="@{${t.href}}"></a><span data-q th:text="${t.question}">How do I register?</span><span data-a th:text="${t.answer}">Fill in the form.</span>
+      </li>
+      <li data-fallback data-link="Open the user guide">
+        <a th:href="@{/guide}"></a><span data-a>I do not know that one yet. Try one of the buttons above, or look in the user guide.</span>
+      </li>
+    </ul>
+  </dialog>
+</div>
+
+</body>
+</html>

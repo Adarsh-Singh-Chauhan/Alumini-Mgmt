@@ -8,7 +8,7 @@
 
     <div class="panel lock" th:if="${me == null}">
       <p><strong>Sign in as an alumnus to see your card.</strong> The card is made from your approved record, so the office account does not have one.</p>
-      <p th:if="${!@site.signedIn}"><a class="btn" th:href="@{/login}">Sign in</a> <a class="text-link" th:href="@{/register}">Register as alumni</a></p>
+      <p th:if="${!@site.signedIn}"><a class="btn" th:href="@{/tools/card/join}">Sign in</a> <a class="text-link" th:href="@{/register}">Register as alumni</a></p>
     </div>
     <section th:if="${me != null}" class="idcard-wrap" aria-label="Your alumni card">
       <div class="idcard" data-reveal>

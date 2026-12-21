@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Phone demo', null, ~{::main})}">
+<body>
+<main id="main" class="phonepage">
+  <th:block th:if="${param.embed == null}"><section th:replace="~{fragments/reel :: reel(true)}"></section></th:block>
+
+  <div class="page"><div class="wrap">
+    <section class="stack-s" aria-labelledby="saw-h">
+      <h2 class="h2" id="saw-h" data-reveal>What the demo shows</h2>
+      <ul class="ticks">
+        <li data-reveal>The phone is not a video. It is this website, loaded live, so every button inside it works.</li>
+        <li data-reveal>Five screens of the alumni site: home, directory, registration, reunions and all <span th:text="${toolCount}">35</span> tools.</li>
+        <li data-reveal th:if="${!@site.portfolios.isEmpty()}">Then the portfolio websites of our alumni, loaded from their own addresses.</li>
+        <li data-reveal>There is nothing to install. Open the same address on any phone and it fits the screen.</li>
+      </ul>
+      <p class="form__actions">
+        <a class="btn" th:href="@{/register}">Register as alumni</a>
+        <a class="btn btn--line" th:href="@{/tools}">See all tools</a>
+        <a class="under-link" th:href="@{/guide}">Read the user guide</a>
+      </p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>
