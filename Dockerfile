@@ -9,7 +9,7 @@ RUN chmod +x ./mvnw && ./mvnw -B -DskipTests package
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 
-COPY --from=build /workspace/target/*.jar /app/app.jar
+COPY --from=build /workspace/target/alumni-0.0.1-SNAPSHOT.jar /app/app.jar
 
 # Render supplies PORT automatically. Fall back to 8080 for local Docker runs.
 ENV JAVA_OPTS=""
