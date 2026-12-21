@@ -6,6 +6,9 @@
 
 # Alumni web app
 
+**Live demo:** [https://alumni-mgmt-demo.onrender.com](https://alumni-mgmt-demo.onrender.com)
+
+
 Built by **Team Bytes**. The Team Bytes mark is the site's crest, browser icon and footer logo (`static/img/teambytes*.png`).
 
 **One website for everyone who studied at an Indian institute.** Find a batchmate, reply to a reunion, post or find a software job, talk to a senior, back the student startup seed fund, vote in the association's election, and carry an alumni card. The alumni office approves members, reads posts before they appear, and keeps a public ledger. It runs on a laptop with one command, and it works the same on a phone.
