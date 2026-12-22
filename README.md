@@ -49,12 +49,13 @@ It is a **demo**: the institutions (the main one is "Your Institute of Technolog
 |---|---|
 | **Run** | `./mvnw spring-boot:run`, then open `http://localhost:8080` |
 | **Stack** | Java 25, Spring Boot 4.2, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security, H2 (PostgreSQL profile included) |
-| **Front end** | Hand-written CSS and one plain JavaScript file. No framework, no build step |
+| **Front end** | Hand-written CSS and plain JavaScript (two small files and a service worker). No framework, no build step |
 | **Look** | Poppins, crimson `#C8102E`, rounded panels and pill buttons, photographs from all over India |
 | **Roles** | Super admin (platform team), institution desks with seven separate privileges, alumni. The super admin makes and manages every login |
 | **Sign-in** | Email with a password, any mobile number with a 6-digit code (`123456` in the demo), or Google. Register with the form, a mobile number or Google |
+| **On a phone** | Installs from the browser and opens full screen like an app, with a back button and a tab bar. An offline page. No app store |
 | **AI** | The helper answers through Google Gemini, called from the server only; the key stays in a local file that is not in the repository |
-| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 75 automated tests |
+| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 80 automated tests |
 
 <p align="center">
   <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a campus photograph, a search bar, a small live phone with a 'Try our phone app' button, and a clear header" width="100%">
@@ -69,17 +70,18 @@ First: [Start with the super admin](#start-with-the-super-admin)
 3. [What is in it](#what-is-in-it)
 4. [The three tiers](#the-three-tiers)
 5. [The app preview and the portfolios](#the-app-preview-and-the-portfolios)
-6. [Run it](#run-it)
-7. [Demo sign-in](#demo-sign-in)
-8. [Put it online](#put-it-online)
-9. [How it is built](#how-it-is-built)
-10. [How the main flows work](#how-the-main-flows-work)
-11. [Design and motion](#design-and-motion)
-12. [Make it yours](#make-it-yours)
-13. [Tests and checks](#tests-and-checks)
-14. [Security](#security)
-15. [Before it is used for real](#before-it-is-used-for-real)
-16. [Project map and credits](#project-map-and-credits)
+6. [Install it as an app](#install-it-as-an-app)
+7. [Run it](#run-it)
+8. [Demo sign-in](#demo-sign-in)
+9. [Put it online](#put-it-online)
+10. [How it is built](#how-it-is-built)
+11. [How the main flows work](#how-the-main-flows-work)
+12. [Design and motion](#design-and-motion)
+13. [Make it yours](#make-it-yours)
+14. [Tests and checks](#tests-and-checks)
+15. [Security](#security)
+16. [Before it is used for real](#before-it-is-used-for-real)
+17. [Project map and credits](#project-map-and-credits)
 
 ## The problem
 
@@ -122,8 +124,8 @@ This project puts all of it on one site that the alumni office controls, in plai
 
 | Page | Address | What it does |
 |---|---|---|
-| Home | `/` | A campus film plays once in the hero, then campus photographs take turns; search, a small live phone, "Please try our phone app", alumni news carousel, tools, batch news, reunions, city chapters, the startup seed fund, and the phone that scrolls with you |
-| App preview | `/phone` | The live site in a phone frame with a status bar; a code to scan, three phone sizes, and a list of screens (and two alumni portfolios) that switches the phone and can tour by itself |
+| Home | `/` | A campus film plays once in the hero, then campus photographs take turns; search, a small live phone, "Please try our phone app" with an **Install the app** button, alumni news that keeps itself up to date (a story of the day, the latest headlines, live figures), alumni portfolios, tools, batch news, reunions, city chapters, the startup seed fund, and the phone that scrolls with you |
+| App preview | `/phone` | The live site in a phone frame with a status bar; a code to scan, an **Install the app** button, three phone sizes, and 25 screens in six groups (two alumni portfolios among them) that switch the phone and can tour by itself |
 | Super admin | `/super` | The platform team's console: institutions, admin logins and privileges |
 | Directory | `/directory` | Filters by name, programme, year, city, country. Signed-out visitors see name, programme, year and city only |
 | Chapters | `/chapters` | 14 Indian cities and 6 abroad; the next meet in the chapter's time and yours |
@@ -169,7 +171,7 @@ flowchart TB
 The phone is not a picture or a video. It is this site, loaded live in a frame and drawn inside a phone with a status bar (the real time, signal, Wi-Fi, battery), so every button inside it works.
 
 - **On `/phone`**, three columns. Left: what it is, a **code to scan** that opens the site on your own phone, Android / iPhone / Laptop, and a **phone size** switch (iPhone 15/16 at 393 by 852, Galaxy S24 at 360 by 780, Pixel 8 at 412 by 915) that resizes the frame. Centre: the live phone, with Previous, Next and Pause. Right: **In the app**, a list of screens; choosing one shows it in the phone. Left alone, it tours the list by itself.
-- **The code to scan.** When the page is opened on `localhost`, the code carries the computer's address on the local network instead (for example `http://192.168.1.13:8080/`), so a phone on the same Wi-Fi can open it. The site has a web manifest, so "Add to Home Screen" gives it an icon like an app. (Your firewall must allow port 8080 for this.)
+- **The code to scan.** When the page is opened on `localhost`, the code carries the computer's address on the local network instead (for example `http://192.168.1.13:8080/`), so a phone on the same Wi-Fi can open it. Once it is open there, install it (see [Install it as an app](#install-it-as-an-app)). (Your firewall must allow port 8080 for this.)
 - **On the home page** (`#on-your-phone`) the stage stays still while you scroll: the phone rises, campus photographs float past, a line lights up word by word, and the three steps (register, jobs, tools) play with the page scrolling inside the phone. A small robot says what you are looking at.
 - **Alumni portfolios.** The last two screens load the live portfolio websites of two alumni, Adarsh Singh Chauhan and Ansh Dubey (software development engineers). They are listed under `app.portfolios` in `application.yml`; add or remove lines there. Outside sites load in a sandboxed frame.
 - **Inside the phone** a link, a form, a sign-in or a redirect keeps the phone layout (`embed=1` is carried through by `config/EmbedFilter.java` and the script).
@@ -179,6 +181,41 @@ The phone is not a picture or a video. It is this site, loaded live in a frame a
   <img src="docs/app-preview.jpg" alt="The app preview page: on the left a title, a QR code to scan, Android, iPhone and Laptop chips and three phone sizes; in the centre the directory running live in a phone with a status bar; on the right the list of screens with coloured edges" width="72%">
   <img src="docs/mobile.jpg" alt="The home page on a phone: headline, buttons, the search bar, and a tab bar with icons for Home, Directory, Jobs, Tools and More" width="20%">
 </p>
+
+## Install it as an app
+
+On a phone the site is meant to be used as an app, not as a web page in a browser tab. It installs straight from the browser.
+
+<p align="center">
+  <img src="docs/install-app.svg" alt="Three phones. One: the site in the browser with an offer that says Use it as an app and an Install button. Two: the Alumni icon on the home screen. Three: the site open full screen with a back button and a tab bar, and no address bar" width="92%">
+</p>
+
+| Phone | How |
+|---|---|
+| **Android** (Chrome, Edge, Samsung Internet) | Open the site and press **Install** on the offer above the tab bar, or **Install the app** in the menu, on the home page or on `/phone`. One press, then **Install** |
+| **iPhone or iPad** (Safari) | Press the same button: it shows the steps. **Share**, then **Add to Home Screen**, then **Add** |
+| **Computer** (Chrome or Edge) | Press **Install the app**, or the install icon in the address bar. It opens in a window of its own |
+
+What changes once it is opened from its icon:
+
+- **Full screen.** No address bar and no browser buttons. On Android the status bar takes the site's colour.
+- **A back button** at the top left of every screen except Home, and an **account button** at the top right (Sign in, or your account).
+- **The tab bar** at the foot: Home, Directory, Jobs, Tools and More.
+- **A short footer.** The long list of links goes, because the tab bar and the menu have them. The demo note and the photo credits stay.
+- **Shortcuts.** On Android, press and hold the icon for Directory, Jobs, Tools and Sign in.
+- **Offline.** When the connection goes, the open page says so in a small note. Opening another page shows a "You are offline" page with a **Try again** button, and it opens the page by itself when the connection is back.
+
+<p align="center">
+  <img src="docs/app-install.jpg" alt="The home page in a phone browser with the offer above the tab bar: Use it as an app, full screen, from your home screen, an Install button and a close button" width="24%">
+  &nbsp;&nbsp;
+  <img src="docs/app-open.jpg" alt="The directory opened as an app: a round back button at the top left, an account button at the top right, the search form, and the tab bar with Directory lit" width="24%">
+</p>
+
+How it works: `static/manifest.json` describes the app (name, icons, full-screen display, shortcuts), `static/sw.js` is the service worker a browser asks for before it offers to install, and `static/js/app.js` runs the Install buttons, the back button and the offline note. `static/offline.html` is the offline page.
+
+**What is kept on the phone.** Only public files: the offline page, stylesheets, scripts and pictures. **No page is ever kept.** Every page is asked from the server each time, so nobody's account, directory or office page is stored on the phone, and signing out leaves nothing behind.
+
+**What it is not.** It is an installed web app, not a Play Store or App Store download, so there is no APK or store listing. It needs the internet to show its pages. Installing needs `https` (the live site has it) or `localhost`. A phone that opens the computer's Wi-Fi address over plain `http` can add a shortcut, but the browser does not offer the install there: use the live address to try it properly.
 
 ## Run it
 
@@ -399,6 +436,8 @@ flowchart LR
   W --> G["Line in /admin/log"]
 ```
 
+**The news on the home page.** The stories are the approved posts of the **Alumni news** tool (`/tools/milestones`), newest first, so the section changes when the office publishes one. One story a day is put first as the "Story of the day" (the pick changes at midnight, India time), a story under two days old is marked "New", and a line of figures above is read from the database as it stands (the next reunion and the days to it, open jobs, members who joined this month, mentors, stories this week). The page asks `/news/latest.json` every minute and when you come back to the tab, and a new story slides in without a reload. The people and places are invented, like the rest of the demo: no outside news is pulled in.
+
 **Voting.** One vote per account per poll or election; the site records that you voted, not what you chose.
 
 **Signing in from a tool.** "Sign in" on any board goes to `/tools/{key}/join`, which needs a sign-in, so you return to the same board afterwards. Inside the phone the same happens in the phone layout.
@@ -452,7 +491,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-75 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
+80 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
 
 | Test | What it proves |
 |---|---|
@@ -464,6 +503,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 | `LoginsTest` | Only the super admin sees and makes logins; a login of each kind is made and its shown password works; a desk gets the privileges of its kind and no more; a refused request changes nothing and never echoes the password; a password is replaced; a login is suspended and switched on; the platform cannot lock itself out |
 | `OpenDemoTest` | A new number uses the demo code, registers and is signed in at once, and the form cannot swap in another number; a wrong code is still refused; a plain form still waits for the office; a new Google email registers and is signed in; a number on an office login never signs in by code; only the platform team opens Sign-in set-up and its choices take effect at once; a saved key or secret is never shown again; Google is off until a client is saved and then the button leads to Google |
 | `NewsTest` | The home page carries the news and says where to ask for more; anyone can read the feed and it is never cached by the browser; one story a day is put first; a story the office passes leads the feed and one still waiting is left out; many readers at once are served from one reading |
+| `PhoneAppTest` | The manifest says the app opens full screen and its icons exist; the service worker is served from the top of the site, asks the server for every page and keeps only stylesheets, scripts and pictures; the offline page stands alone and shows nothing of the signed-in person; every page offers to install; a page inside the phone preview does not |
 | `SetupTest` | Only the super admin sets an institution up; details change and a taken short name is refused; a section switched off is gone for that institution's people and nobody else; an institution's own question is asked, checked, shown to the office and exported; a member's answers show only to those meant to see them; a tool made in the console works like the built-in ones and one made for a single institution is for its people only |
 | `InsightsTest` | A report counts only the institution it is for; an admin gets their own institution whatever the address says; chart scales end on a round number above the data |
 | `ToolsTest` | Visitors see 30 tools (the 5 office tools stay hidden), office-only lists refuse alumni posts, "Sign in" brings you back, redirects inside the phone keep the phone layout, `/phone` has the live phone, the code to scan and three sizes (and no hand or RSVP button), the helper is on every page but not inside the phone |
@@ -477,6 +517,7 @@ The running site was also checked by script and in a headless browser at 1440px,
 - `/super/**` needs the super admin role and `/admin/**` an admin role; each admin page also needs its privilege, and each record must belong to the admin's institution, or the answer is 403. Posting in office-only lists needs the Posts privilege; posting, replying and voting need a signed-in member.
 - A mobile number is another way into the same account: numbers are kept in one form and no two accounts share one. With real SMS the code is six random digits, lasts five minutes, allows five tries, is kept only as a salted hash, works only in the browser that asked for it, and sending is rationed by number, by network address and across the site. The demo code `123456` has none of that safety and is for a demo only.
 - The Fast2SMS key and the Google client secret are saved from the console into the database, never into the repository; they are not shown again and not written to the log.
+- The installed app keeps only public files on the phone (the offline page, stylesheets, scripts, pictures). Pages are never kept, so a shared or lost phone holds no member data once the person has signed out.
 - The super admin makes and manages every login. A password is shown once and stored only as a hash; the acting login and the last platform login cannot be suspended; every such action is in the activity log.
 - A section switched off for an institution is refused by the server for its people, not only hidden from the menus.
 - Google only confirms who a visitor is. The site signs them in as their own account, and only when Google has verified the email and the account is active; the super admin login is closed to it. A member who registers with Google gets a random password that nobody knows.
@@ -492,7 +533,9 @@ The running site was also checked by script and in a headless browser at 1440px,
 ## Before it is used for real
 
 - Sending email (approval, replies) is not built; messages show on screen only.
-- Signing in with a code sent by SMS (OTP) is not built; it needs an SMS provider. A mobile number signs in with the account's password, and a new number is checked for its shape only, not by sending a code to it.
+- The mobile code is the demo code `123456`, and new people are let in at once. Before real members use it, open **Sign-in set-up** (`/super/signin`), save an SMS key, choose **Real SMS** (or **Off**) and untick **Let new people in at once**; or start the site with `APP_DEMO_OTP_ON_SCREEN=false` and `APP_DEMO_OPEN_JOIN=false`. Sending through Fast2SMS and Twilio follows their documentation and was not tried with a real account, and Google sign-in was checked up to the hand-over to Google only.
+- A key or secret saved on Sign-in set-up lives in the database. On a host that rebuilds its disk on each deploy, the default file database loses it: use the PostgreSQL profile, or set `FAST2SMS_API_KEY`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as environment variables as well.
+- On a phone it is an installed web app. A Play Store or App Store listing needs a wrapper around the live site (for Android, a Trusted Web Activity), which is not built.
 - No payment is taken: a pledge is a record with a `DEMO-` reference. Connect a real gateway behind `PaymentGateway`.
 - Documents and photo albums link to files; uploading is not built.
 - A question typed into the helper is sent to Google Gemini when a key is set; say so in your privacy notice, or leave the key out.
@@ -507,10 +550,10 @@ The running site was also checked by script and in a headless browser at 1440px,
 ```
 src/main/java/org/institute/alumni/   config, web, service, domain, repository, seed
 src/main/resources/templates/         layout, fragments (header, footer, reel, helper), pages, tools/, admin/, super/, error/
-src/main/resources/static/            css/site.css, js/site.js, img/, video/, manifest.json
+src/main/resources/static/            css/site.css, js/site.js, js/app.js, sw.js, offline.html, manifest.json, img/, video/
 src/main/resources/application.yml    identity, portfolios, demo sign-ins, AI model, hero film, database, postgres profile
 secrets.yml                           yours, not in the repository: the AI key, the Google client
-src/test/                             seven test classes
+src/test/                             thirteen test classes
 Dockerfile, .dockerignore             the image the live demo runs
 docs/                                 the banner and screenshots used on this page
 ```

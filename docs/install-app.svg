@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Poppins, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+  <title id="t">Installing the site as an app in three steps</title>
+  <desc id="d">Step one: in the phone's browser, an offer above the tab bar says "Use it as an app" with an Install button. Step two: the Alumni icon appears on the home screen among the other apps. Step three: the site opens full screen with a back button and a tab bar, and no address bar.</desc>
+  <style>
+    .ring { fill: none; stroke: #C8102E; stroke-width: 3; opacity: 0; animation: turn 9s infinite; }
+    .r2 { animation-delay: 3s; } .r3 { animation-delay: 6s; }
+    .num { opacity: .45; animation: num 9s infinite; }
+    .n2 { animation-delay: 3s; } .n3 { animation-delay: 6s; }
+    .pill { transform-box: fill-box; transform-origin: center; animation: press 9s infinite; }
+    .tap { fill: none; stroke: #C8102E; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: tap 9s infinite; }
+    .icon { transform-box: fill-box; transform-origin: center; animation: pop 9s infinite; }
+    .row { animation: row 9s infinite; }
+    .w2 { animation-delay: .25s; } .w3 { animation-delay: .5s; } .w4 { animation-delay: .75s; }
+    .flow { stroke-dasharray: 6 8; animation: flow 1.2s linear infinite; }
+    @keyframes turn { 0%, 31% { opacity: 1; } 34%, 100% { opacity: 0; } }
+    @keyframes num { 0%, 31% { opacity: 1; } 34%, 100% { opacity: .45; } }
+    @keyframes press { 0%, 12%, 24%, 100% { transform: scale(1); } 18% { transform: scale(.9); } }
+    @keyframes tap { 0%, 14% { opacity: 0; transform: scale(.4); } 18% { opacity: .9; } 30%, 100% { opacity: 0; transform: scale(1.5); } }
+    @keyframes pop { 0%, 34% { transform: scale(0); } 40% { transform: scale(1.18); } 45%, 100% { transform: scale(1); } }
+    @keyframes row { 0%, 66% { opacity: 0; transform: translateY(8px); } 74%, 100% { opacity: 1; transform: none; } }
+    @keyframes flow { to { stroke-dashoffset: -14; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .ring { opacity: 0; } .num { opacity: 1; } }
+  </style>
+
+  <rect width="960" height="400" rx="24" fill="#FBF8F3"/>
+
+  <!-- arrows from one phone to the next -->
+  <g fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round">
+    <path class="flow" d="M304 170h52"/><path d="M350 163l8 7-8 7"/>
+    <path class="flow" d="M604 170h52"/><path d="M650 163l8 7-8 7"/>
+  </g>
+
+  <!-- 1: the site in the browser, with the offer to install -->
+  <g transform="translate(80 24)">
+    <rect class="ring" x="-7" y="-7" width="234" height="314" rx="36"/>
+    <rect width="220" height="300" rx="30" fill="#17110E"/>
+    <rect x="8" y="8" width="204" height="284" rx="23" fill="#fff"/>
+    <rect x="18" y="18" width="184" height="24" rx="12" fill="#EFEAE2"/>
+    <circle cx="32" cy="30" r="4" fill="#1f6f5c"/>
+    <text x="42" y="34" font-size="9.5" fill="#5d5753">alumni-mgmt-demo.onrender.com</text>
+    <rect x="8" y="50" width="204" height="118" fill="#3a2a22"/>
+    <rect x="22" y="84" width="76" height="12" rx="6" fill="#C8102E"/>
+    <rect x="22" y="104" width="150" height="11" rx="5.5" fill="#fff"/>
+    <rect x="22" y="121" width="118" height="11" rx="5.5" fill="#fff"/>
+    <rect x="22" y="142" width="170" height="16" rx="8" fill="#fff" opacity=".9"/>
+    <rect x="16" y="184" width="188" height="52" rx="14" fill="#fff" stroke="#E4DDD2"/>
+    <rect x="24" y="194" width="32" height="32" rx="9" fill="#fff" stroke="#E4DDD2"/>
+    <text x="40" y="215" font-size="12" font-weight="700" fill="#1565d8" text-anchor="middle">TB</text>
+    <text x="63" y="207" font-size="9" font-weight="700" fill="#17110E">Use it as an app</text>
+    <text x="64" y="220" font-size="8" fill="#5d5753">Full screen</text>
+    <g class="pill"><rect x="140" y="197" width="56" height="26" rx="13" fill="#C8102E"/><text x="168" y="214" font-size="10" font-weight="600" fill="#fff" text-anchor="middle">Install</text></g>
+    <circle class="tap" cx="168" cy="210" r="20"/>
+    <rect x="8" y="246" width="204" height="46" fill="#fff"/><path d="M8 246h204" stroke="#E4DDD2"/>
+    <g fill="#B9B1A8"><rect x="27" y="259" width="18" height="18" rx="5" fill="#C8102E"/><rect x="64" y="259" width="18" height="18" rx="5"/><rect x="101" y="259" width="18" height="18" rx="5"/><rect x="138" y="259" width="18" height="18" rx="5"/><rect x="175" y="259" width="18" height="18" rx="5"/></g>
+  </g>
+
+  <!-- 2: the icon on the home screen -->
+  <g transform="translate(380 24)">
+    <rect class="ring r2" x="-7" y="-7" width="234" height="314" rx="36"/>
+    <rect width="220" height="300" rx="30" fill="#17110E"/>
+    <defs><linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4c8c"/><stop offset="1" stop-color="#7a1f3a"/></linearGradient></defs>
+    <rect x="8" y="8" width="204" height="284" rx="23" fill="url(#wall)"/>
+    <text x="110" y="58" font-size="30" font-weight="600" fill="#fff" text-anchor="middle">9:41</text>
+    <g fill="#fff" opacity=".28">
+      <rect x="28" y="92" width="38" height="38" rx="11"/><rect x="91" y="92" width="38" height="38" rx="11"/><rect x="154" y="92" width="38" height="38" rx="11"/>
+      <rect x="28" y="152" width="38" height="38" rx="11"/><rect x="154" y="152" width="38" height="38" rx="11"/>
+      <rect x="28" y="212" width="38" height="38" rx="11"/><rect x="91" y="212" width="38" height="38" rx="11"/><rect x="154" y="212" width="38" height="38" rx="11"/>
+    </g>
+    <g class="icon">
+      <rect x="89" y="150" width="42" height="42" rx="12" fill="#fff"/>
+      <text x="110" y="177" font-size="16" font-weight="700" fill="#1565d8" text-anchor="middle">TB</text>
+      <text x="110" y="204" font-size="9" font-weight="600" fill="#fff" text-anchor="middle">Alumni</text>
+    </g>
+  </g>
+
+  <!-- 3: opened from the icon: no address bar, a back button, the tab bar -->
+  <g transform="translate(680 24)">
+    <rect class="ring r3" x="-7" y="-7" width="234" height="314" rx="36"/>
+    <rect width="220" height="300" rx="30" fill="#17110E"/>
+    <rect x="8" y="8" width="204" height="284" rx="23" fill="#fff"/>
+    <path d="M8 31a23 23 0 0 1 23-23h158a23 23 0 0 1 23 23v59H8z" fill="#3a2a22"/>
+    <text x="24" y="27" font-size="9" font-weight="600" fill="#fff">9:41</text>
+    <circle cx="34" cy="56" r="13" fill="none" stroke="#fff" stroke-opacity=".5"/><path d="M37 50l-6 6 6 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="56" y="60" font-size="12" font-weight="700" fill="#fff">Directory</text>
+    <circle cx="186" cy="56" r="13" fill="none" stroke="#fff" stroke-opacity=".5"/><circle cx="186" cy="53" r="3.4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M179.5 63c1-3.2 3.6-4.6 6.5-4.6s5.500 1.4 6.5 4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+    <g>
+      <g class="row"><rect x="20" y="104" width="180" height="28" rx="9" fill="#F5F1EA"/><circle cx="36" cy="118" r="8" fill="#C8102E" opacity=".85"/><rect x="52" y="112" width="92" height="6" rx="3" fill="#17110E"/><rect x="52" y="122" width="60" height="4" rx="2" fill="#B9B1A8"/></g>
+      <g class="row w2"><rect x="20" y="138" width="180" height="28" rx="9" fill="#F5F1EA"/><circle cx="36" cy="152" r="8" fill="#1f6f5c" opacity=".85"/><rect x="52" y="146" width="76" height="6" rx="3" fill="#17110E"/><rect x="52" y="156" width="70" height="4" rx="2" fill="#B9B1A8"/></g>
+      <g class="row w3"><rect x="20" y="172" width="180" height="28" rx="9" fill="#F5F1EA"/><circle cx="36" cy="186" r="8" fill="#2b4c8c" opacity=".85"/><rect x="52" y="180" width="100" height="6" rx="3" fill="#17110E"/><rect x="52" y="190" width="52" height="4" rx="2" fill="#B9B1A8"/></g>
+      <g class="row w4"><rect x="20" y="206" width="180" height="28" rx="9" fill="#F5F1EA"/><circle cx="36" cy="220" r="8" fill="#c26a00" opacity=".85"/><rect x="52" y="214" width="84" height="6" rx="3" fill="#17110E"/><rect x="52" y="224" width="64" height="4" rx="2" fill="#B9B1A8"/></g>
+    </g>
+    <path d="M8 246h204" stroke="#E4DDD2"/>
+    <g fill="#B9B1A8"><rect x="27" y="259" width="18" height="18" rx="5"/><rect x="58" y="256" width="30" height="24" rx="12" fill="#F7D9DE"/><rect x="64" y="259" width="18" height="18" rx="5" fill="#C8102E"/><rect x="101" y="259" width="18" height="18" rx="5"/><rect x="138" y="259" width="18" height="18" rx="5"/><rect x="175" y="259" width="18" height="18" rx="5"/></g>
+  </g>
+
+  <!-- captions -->
+  <g font-size="14" fill="#17110E" text-anchor="middle">
+    <text class="num" x="190" y="356"><tspan font-weight="700" fill="#C8102E">1 </tspan><tspan font-weight="600">Press Install in the browser</tspan></text>
+    <text class="num n2" x="490" y="356"><tspan font-weight="700" fill="#C8102E">2 </tspan><tspan font-weight="600">The icon joins your apps</tspan></text>
+    <text class="num n3" x="790" y="356"><tspan font-weight="700" fill="#C8102E">3 </tspan><tspan font-weight="600">It opens full screen</tspan></text>
+  </g>
+  <g font-size="11.5" fill="#5d5753" text-anchor="middle">
+    <text x="190" y="377">On an iPhone: Share, then Add to Home Screen</text>
+    <text x="490" y="377">No app store, nothing to download</text>
+    <text x="790" y="377">A back button, a tab bar, no address bar</text>
+  </g>
+</svg>

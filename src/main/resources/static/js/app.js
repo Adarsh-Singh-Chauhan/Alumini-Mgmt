@@ -58,13 +58,14 @@
 
   function install() {
     if (!offer) { showSteps(); return; }
-    var asked = offer;
-    offer = null;
-    asked.prompt();
-    if (asked.userChoice && asked.userChoice.then) {
-      asked.userChoice.then(function (choice) {
+    var asked = offer, answer;
+    offer = null;                         // an offer can be used once; the browser makes a new one if it is turned down
+    try { answer = asked.prompt(); } catch (e) { showSteps(); return; }
+    var outcome = (answer && answer.then) ? answer : asked.userChoice;
+    if (outcome && outcome.then) {
+      outcome.then(function (choice) {
         if (choice && choice.outcome === 'accepted') { hideOffers(); }
-      });
+      }, function () { showSteps(); });
     }
   }
 
@@ -88,7 +89,7 @@
 
   if (standalone) {
     hideOffers();
-  } else if (bar && !document.querySelector('[data-preview]')) {
+  } else if (bar && !document.querySelector('main.preview')) {
     var put = 0;
     try { put = parseInt(window.localStorage.getItem(LATER) || '0', 10) || 0; } catch (e) { put = 0; }
     var fortnight = 14 * 24 * 60 * 60 * 1000;
