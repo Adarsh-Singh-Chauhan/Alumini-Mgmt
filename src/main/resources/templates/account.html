@@ -23,7 +23,7 @@
           <label class="field__label" for="phone">Mobile number</label>
           <input type="tel" id="phone" name="phone" th:value="*{phone}" autocomplete="tel" inputmode="tel"
                  th:attr="aria-describedby=${#fields.hasErrors('phone')} ? 'phone-error' : 'phone-hint', aria-invalid=${#fields.hasErrors('phone')} ? 'true'">
-          <span class="field__hint" id="phone-hint">You can sign in with this number in place of your email.</span>
+          <span class="field__hint" id="phone-hint">You can sign in with a code sent to this number, with no password.</span>
           <span class="field__error" id="phone-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</span>
         </div>
         <div th:replace="~{fragments/parts :: area('A few lines about you', 'bio', 4)}"></div>

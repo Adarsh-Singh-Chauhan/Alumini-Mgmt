@@ -28,7 +28,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.institute.alumni.config.AppProperties;
+import org.institute.alumni.service.CodeSender;
+import org.institute.alumni.service.OtpService;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -46,7 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * The three ways in: email and password, mobile number and password, and Google. Google is not called here;
+ * The three ways in: email and password, mobile number and a code, and Google. Google is not called here;
  * the tests hand the site what Google would have confirmed and check what the site does with it.
  */
 @SpringBootTest
@@ -67,6 +71,7 @@ class SignInOptionsTest {
     @Autowired ProgrammeRepository programmes;
     @Autowired PasswordEncoder encoder;
     @Autowired GoogleSignIn google;
+    @Autowired AppProperties props;
     MockMvc mvc;
 
     @BeforeEach
@@ -93,19 +98,133 @@ class SignInOptionsTest {
         }
     }
 
+    /** Asks for a code for the number and returns the code the demo shows on the screen. */
+    private String codeFor(MockHttpSession session, String typed) throws Exception {
+        mvc.perform(post("/login/otp").with(csrf()).session(session).param("mobile", typed))
+                .andExpect(redirectedUrl("/login/otp"));
+        String code = (String) session.getAttribute("otpShown");
+        assertThat(code).matches("[0-9]{6}");
+        return code;
+    }
+
+    private static String not(String code) {
+        return code.equals("000000") ? "000001" : "000000";
+    }
+
+    private UserAccount withMobile(String email, String mobile) {
+        UserAccount account = accounts.findByEmailIgnoreCase(email).orElseThrow();
+        account.setMobile(mobile);
+        return accounts.saveAndFlush(account);
+    }
+
     @Test
-    void aMemberSignsInWithTheMobileNumberAndTheSamePassword() throws Exception {
-        for (String typed : List.of(ALUMNA_MOBILE, "+91 55501 02012", "05550102012")) {
-            mvc.perform(formLogin("/login").userParameter("email").user(typed).password(ALUMNA_PASSWORD))
-                    .andExpect(authenticated().withUsername(ALUMNA))
-                    .andExpect(redirectedUrl("/account"));
-        }
-        mvc.perform(formLogin("/login").userParameter("email").user(ALUMNA_MOBILE).password("not-her-password"))
-                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?error"));
-        mvc.perform(formLogin("/login").userParameter("email").user("55501 02013").password(ALUMNA_PASSWORD))
+    void aMemberSignsInWithACodeSentToTheMobileNumberAndNoPassword() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String code = codeFor(session, ALUMNA_MOBILE);
+
+        // The page shows the demo code, and only the last four digits of the number.
+        mvc.perform(get("/login/otp").session(session)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Demo mode")))
+                .andExpect(content().string(containsString(code.substring(0, 3) + " " + code.substring(3))))
+                .andExpect(content().string(containsString("2012")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("55501"))));
+
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", not(code)))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login/otp?wrong=4"));
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", code))
+                .andExpect(authenticated().withUsername(ALUMNA)).andExpect(redirectedUrl("/account"));
+
+        // A code works once, and the password sign-in does not take a mobile number.
+        MockHttpSession second = new MockHttpSession();
+        second.setAttribute("otpMobile", "+915550102012");
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(second).param("code", code))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login/otp?spent"));
+        mvc.perform(formLogin("/login").userParameter("email").user(ALUMNA_MOBILE).password(ALUMNA_PASSWORD))
                 .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?error"));
         mvc.perform(formLogin("/login").userParameter("email").user(ALUMNA).password(ALUMNA_PASSWORD))
                 .andExpect(authenticated().withUsername(ALUMNA));
+    }
+
+    @Test
+    void aCodeIsVoidAfterFiveWrongTriesAndCannotBeAskedForAgainAtOnce() throws Exception {
+        withMobile(ALUMNA, "+915123400021");
+        MockHttpSession session = new MockHttpSession();
+        String code = codeFor(session, "51234 00021");
+
+        for (int left = 4; left >= 1; left--) {
+            mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", not(code)))
+                    .andExpect(redirectedUrl("/login/otp?wrong=" + left));
+        }
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", not(code)))
+                .andExpect(redirectedUrl("/login/otp?spent"));
+        // Even the right code is no use now.
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", code))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login/otp?spent"));
+        // And a new one is not handed out within half a minute.
+        mvc.perform(post("/login/otp/again").with(csrf()).session(session))
+                .andExpect(redirectedUrl("/login/otp?wait"));
+    }
+
+    @Test
+    void aCodeGoesOnlyToAMembersOwnNumber() throws Exception {
+        // Not a number at all, and a number nobody has.
+        mvc.perform(post("/login/otp").with(csrf()).param("mobile", "12ab"))
+                .andExpect(redirectedUrl("/login?otp=number"));
+        mvc.perform(post("/login/otp").with(csrf()).param("mobile", "51234 00098"))
+                .andExpect(redirectedUrl("/login?otp=unknown"));
+        // An admin login is not open to a code, even if a number were ever put on it.
+        withMobile("admin@alumni.example", "+915123400031");
+        MockHttpSession session = new MockHttpSession();
+        mvc.perform(post("/login/otp").with(csrf()).session(session).param("mobile", "51234 00031"))
+                .andExpect(redirectedUrl("/login?otp=unknown"));
+        assertThat(session.getAttribute("otpShown")).isNull();
+        // Without the session that asked, there is nothing to verify.
+        mvc.perform(post("/login/otp/verify").with(csrf()).param("code", "123456"))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login"));
+        // The forms are protected like every other form.
+        mvc.perform(post("/login/otp").param("mobile", ALUMNA_MOBILE)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void aRightCodeDoesNotOpenARegistrationThatIsStillWaiting() throws Exception {
+        withMobile(WAITING, "+915123400041");
+        MockHttpSession session = new MockHttpSession();
+        String code = codeFor(session, "51234 00041");
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", code))
+                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?pending"));
+    }
+
+    @Test
+    void withAnSmsServiceTheCodeGoesToThePhoneAndIsNeverShown() {
+        withMobile(ALUMNA, "+915123400051");
+        List<String> sent = new java.util.ArrayList<>();
+        CodeSender phone = new CodeSender() {
+            @Override public boolean isOn() { return true; }
+            @Override public boolean sendCode(String mobile, String code) { sent.add(mobile + " " + code); return true; }
+        };
+        OtpService service = new OtpService(accounts, phone, props);
+
+        OtpService.Asked asked = service.ask("+915123400051");
+        assertThat(asked.how()).isEqualTo(OtpService.Sent.SMS);
+        assertThat(asked.code()).isNull();
+        assertThat(service.isOnScreen()).isFalse();
+        assertThat(sent).hasSize(1);
+        assertThat(sent.get(0)).matches("\\+915123400051 [0-9]{6}");
+        String code = sent.get(0).substring(sent.get(0).length() - 6);
+        assertThat(service.check("+915123400051", code).result()).isEqualTo(OtpService.Check.RIGHT);
+
+        // A number that is on no account is sent nothing.
+        assertThat(service.ask("+915123400052").how()).isEqualTo(OtpService.Sent.UNKNOWN);
+        assertThat(sent).hasSize(1);
+
+        // When the service refuses, the member is told, and nothing is shown.
+        CodeSender down = new CodeSender() {
+            @Override public boolean isOn() { return true; }
+            @Override public boolean sendCode(String mobile, String code) { return false; }
+        };
+        OtpService.Asked failed = new OtpService(accounts, down, props).ask("+915123400051");
+        assertThat(failed.how()).isEqualTo(OtpService.Sent.FAILED);
+        assertThat(failed.code()).isNull();
     }
 
     private MockHttpServletRequestBuilder registration(String email, String mobile, String password) {
@@ -125,35 +244,34 @@ class SignInOptionsTest {
                 .andExpect(status().isOk()).andExpect(content().string(containsString("10-digit mobile number")));
         mvc.perform(registration("ritika.bhosale@alumni.example", ALUMNA_MOBILE, "a-long-password-1"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("already a registration with this mobile number")));
-        mvc.perform(registration("ritika.bhosale@alumni.example", "51234 00077", ""))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("Choose a password")));
+        mvc.perform(registration("ritika.bhosale@alumni.example", "", ""))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Choose a password, or give a mobile number")));
         mvc.perform(registration("ritika.bhosale@alumni.example", "51234 00077", "short"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("at least 10 characters")));
 
-        mvc.perform(registration("ritika.bhosale@alumni.example", "51234 00077", "a-long-password-1"))
+        // A mobile number and no password: she will sign in with a code.
+        mvc.perform(registration("ritika.bhosale@alumni.example", "51234 00077", ""))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/register"));
         UserAccount account = accounts.findByMobile("+915123400077").orElseThrow();
         assertThat(account.getEmail()).isEqualTo("ritika.bhosale@alumni.example");
         assertThat(account.getAlumnus().getPhone()).isEqualTo("+91 51234 00077");
+        assertThat(encoder.matches("", account.getPasswordHash())).isFalse();
 
-        // Still waiting for the office, whichever way she tries to sign in.
-        mvc.perform(formLogin("/login").userParameter("email").user("51234 00077").password("a-long-password-1"))
-                .andExpect(unauthenticated()).andExpect(redirectedUrl("/login?pending"));
+        // Once the office approves, the code signs her in.
         account.setEnabled(true);
         accounts.saveAndFlush(account);
-        mvc.perform(formLogin("/login").userParameter("email").user("51234 00077").password("a-long-password-1"))
+        MockHttpSession session = new MockHttpSession();
+        String code = codeFor(session, "51234 00077");
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", code))
                 .andExpect(authenticated().withUsername("ritika.bhosale@alumni.example"));
     }
 
     @Test
     void theProfilePhoneIsTheSignInNumberAndCannotBeSomeoneElses() throws Exception {
-        UserAccount other = accounts.findByEmailIgnoreCase(WAITING).orElseThrow();
-        other.setMobile("+915123400099");
-        accounts.saveAndFlush(other);
+        withMobile(WAITING, "+915123400099");
 
-        MockHttpServletRequestBuilder save = post("/account").with(csrf()).with(user(users.loadUserByUsername(ALUMNA)))
-                .param("city", "Bengaluru").param("country", "India");
-        mvc.perform(save.param("phone", "51234 00099"))
+        mvc.perform(post("/account").with(csrf()).with(user(users.loadUserByUsername(ALUMNA)))
+                .param("city", "Bengaluru").param("country", "India").param("phone", "51234 00099"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Another member already signs in with this number")));
         assertThat(accounts.findByEmailIgnoreCase(ALUMNA).orElseThrow().getMobile()).isEqualTo("+915550102012");
 
@@ -161,10 +279,14 @@ class SignInOptionsTest {
                 .param("city", "Bengaluru").param("country", "India").param("phone", "51234 00055"))
                 .andExpect(status().is3xxRedirection());
         assertThat(accounts.findByEmailIgnoreCase(ALUMNA).orElseThrow().getMobile()).isEqualTo("+915123400055");
-        mvc.perform(formLogin("/login").userParameter("email").user("51234 00055").password(ALUMNA_PASSWORD))
+
+        // The new number gets a code; the old one is no longer anybody's.
+        MockHttpSession session = new MockHttpSession();
+        String code = codeFor(session, "51234 00055");
+        mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", code))
                 .andExpect(authenticated().withUsername(ALUMNA));
-        mvc.perform(formLogin("/login").userParameter("email").user(ALUMNA_MOBILE).password(ALUMNA_PASSWORD))
-                .andExpect(unauthenticated());
+        mvc.perform(post("/login/otp").with(csrf()).param("mobile", "55501 02013"))
+                .andExpect(redirectedUrl("/login?otp=unknown"));
     }
 
     // ------------------------------------------------------------ Google
@@ -261,6 +383,8 @@ class SignInOptionsTest {
         mvc.perform(get("/login")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Continue with Google")))
                 .andExpect(content().string(containsString("data-kind=\"mobile\"")))
+                .andExpect(content().string(containsString("action=\"/login/otp\"")))
+                .andExpect(content().string(containsString("Send the code")))
                 .andExpect(content().string(containsString("Register as alumni")));
         // No Google client has been given to the app in tests: the button says so, and there is nothing to call.
         mvc.perform(get("/login").param("google", "off")).andExpect(status().isOk())

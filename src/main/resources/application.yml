@@ -22,6 +22,10 @@ app:
     # A second college's admin, with members and reports only.
     college-admin-email: dce.admin@alumni.example
     college-admin-password: ${APP_DEMO_COLLEGE_ADMIN_PASSWORD:deccan-admin-2026}
+    # Sign-in by a code sent to the mobile number. With no SMS service connected (see "sms" below) the code is
+    # shown on the screen so the demo can be tried. That is NOT safe for real members: anyone who knew a number
+    # could sign in as its owner. Set APP_DEMO_OTP_ON_SCREEN=false, or connect an SMS service, before real use.
+    otp-on-screen: ${APP_DEMO_OTP_ON_SCREEN:true}
   # Portfolio sites the phone preview on the home page can open, each by its owner's own choice.
   # Remove an entry to stop showing it.
   portfolios:
@@ -37,6 +41,14 @@ app:
     key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
     questions-per-hour: 30
+  # The SMS service for sign-in codes. Give ONE service its keys, through ./secrets.yml or these variables:
+  # Fast2SMS (Indian numbers; needs the API key and the id of an OTP template made in its dashboard) or Twilio.
+  sms:
+    fast2sms-key: ${FAST2SMS_API_KEY:}
+    fast2sms-otp-id: ${FAST2SMS_OTP_ID:}
+    twilio-sid: ${TWILIO_ACCOUNT_SID:}
+    twilio-token: ${TWILIO_AUTH_TOKEN:}
+    twilio-from: ${TWILIO_FROM:}
   # "Continue with Google". Make an OAuth client in Google Cloud (see README, "Put it online") and give its id and
   # secret here through ./secrets.yml or these environment variables. Empty means the button says it is not set up.
   google:

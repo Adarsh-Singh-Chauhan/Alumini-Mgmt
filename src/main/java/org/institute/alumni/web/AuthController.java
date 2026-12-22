@@ -30,15 +30,25 @@ public class AuthController {
             "password", "This login signs in with its password only.",
             "failed", "The Google sign-in did not finish. Please try again.");
 
+    /** What to say on the sign-in page when a code could not be sent to a mobile number. */
+    private static final Map<String, String> OTP_NOTES = Map.of(
+            "number", "Give a 10-digit mobile number, or start with + and your country code.",
+            "unknown", "That number is not on any member's account. Register first, or sign in with your email and add the number on your Account page.",
+            "off", "Signing in with a code is not switched on for this site yet. Please sign in with your email and password.",
+            "failed", "The code could not be sent just now. Please try again, or sign in with your email and password.");
+
     private final RegistrationService registration;
     private final ProgrammeRepository programmes;
     private final InstitutionRepository institutions;
     private final Site site;
     private final GoogleSignIn google;
     private final Validator validator;
+    private final org.institute.alumni.service.OtpService otp;
 
     public AuthController(RegistrationService registration, ProgrammeRepository programmes,
-            InstitutionRepository institutions, Site site, GoogleSignIn google, Validator validator) {
+            InstitutionRepository institutions, Site site, GoogleSignIn google, Validator validator,
+            org.institute.alumni.service.OtpService otp) {
+        this.otp = otp;
         this.registration = registration;
         this.programmes = programmes;
         this.institutions = institutions;
@@ -48,12 +58,15 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String login(@RequestParam(name = "google", required = false) String googleNote, Model model) {
+    public String login(@RequestParam(name = "google", required = false) String googleNote,
+            @RequestParam(name = "otp", required = false) String otpNote, Model model) {
         if (site.isSignedIn()) {
             return site.isSuper() ? "redirect:/super" : site.isAdmin() ? "redirect:/admin" : "redirect:/account";
         }
         model.addAttribute("googleOn", google.isOn());
         model.addAttribute("googleNote", googleNote == null ? null : GOOGLE_NOTES.get(googleNote));
+        model.addAttribute("otpNote", otpNote == null ? null : OTP_NOTES.get(otpNote));
+        model.addAttribute("otpOnScreen", otp.isOnScreen());
         return "login";
     }
 
@@ -68,6 +81,7 @@ public class AuthController {
         model.addAttribute("institutions", institutions.findByActiveTrueOrderByNameAsc());
         model.addAttribute("googleOn", google.isOn());
         model.addAttribute("fromGoogle", fromGoogle);
+        model.addAttribute("codeSignIn", otp.isAvailable());
     }
 
     @GetMapping("/register")
@@ -115,8 +129,9 @@ public class AuthController {
         if (!errors.hasFieldErrors("institutionId") && institutions.findById(form.getInstitutionId()).filter(i -> i.isActive()).isEmpty()) {
             errors.rejectValue("institutionId", "unknown", "Choose a college or school from the list");
         }
+        String mobile = null;
         if (form.getMobile() != null && !form.getMobile().isBlank() && !errors.hasFieldErrors("mobile")) {
-            String mobile = Phones.normalise(form.getMobile());
+            mobile = Phones.normalise(form.getMobile());
             if (mobile == null) {
                 errors.rejectValue("mobile", "format", "Give a 10-digit mobile number, or start with + and your country code");
             } else if (registration.mobileTaken(mobile)) {
@@ -126,7 +141,12 @@ public class AuthController {
         if (fromGoogle == null) {
             String password = form.getPassword();
             if (password == null || password.isBlank()) {
-                errors.rejectValue("password", "blank", "Choose a password");
+                // No password is fine for a member who will sign in with a code sent to the mobile number.
+                if (mobile == null || errors.hasFieldErrors("mobile") || !otp.isAvailable()) {
+                    errors.rejectValue("password", "blank", otp.isAvailable()
+                            ? "Choose a password, or give a mobile number and sign in with a code"
+                            : "Choose a password");
+                }
             } else if (password.length() < 10 || password.length() > 72) {
                 errors.rejectValue("password", "size", "Use at least 10 characters");
             }

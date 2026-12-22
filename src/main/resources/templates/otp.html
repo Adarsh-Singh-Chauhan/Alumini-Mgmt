@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Enter the code', 'kahn_night', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni sign-in', 'Enter the code', null, 'kahn_night')}"></section>
+  <div class="page"><div class="wrap">
+    <section class="panel stack-s otp" aria-labelledby="otp-h">
+      <h2 class="h3" id="otp-h">Sign in with the code</h2>
+      <p class="prose">We sent a 6-digit code to <strong th:text="${number}">+91 &bull;&bull;&bull;&bull;&bull; &bull;2012</strong>. It works for <span th:text="${minutes}">5</span> minutes.</p>
+
+      <p class="otp__demo" th:if="${onScreen and shown != null}" role="status">
+        <span>Demo mode. No SMS service is connected to this site, so the code is shown here:</span>
+        <strong th:text="${shown}">482 913</strong>
+      </p>
+      <p class="form-error" th:if="${param.wrong != null}" role="alert">That code is not right. <span th:text="${param.wrong[0]}">4</span> tries left.</p>
+      <p class="form-error" th:if="${param.spent != null}" role="alert">That code can no longer be used. Send a new one.</p>
+      <p class="notice" th:if="${param.wait != null}" role="status">A code was sent a moment ago. Please wait half a minute before asking for another.</p>
+      <p class="notice" th:if="${param.limit != null}" role="status">Too many codes have been sent to this number. Please try again in an hour, or sign in with your email.</p>
+
+      <form th:action="@{/login/otp/verify}" method="post" class="stack-s">
+        <div class="field">
+          <label class="field__label" for="code">6-digit code</label>
+          <input class="otp__code" type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+        </div>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+      <div class="otp__more">
+        <form th:action="@{/login/otp/again}" method="post"><button class="text-link" type="submit">Send a new code</button></form>
+        <a class="text-link" th:href="@{/login}">Use another number or your email</a>
+      </div>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

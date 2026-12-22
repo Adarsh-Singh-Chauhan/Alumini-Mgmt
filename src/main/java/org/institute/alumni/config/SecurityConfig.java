@@ -1,7 +1,5 @@
 package org.institute.alumni.config;
 
-import java.util.Optional;
-import org.institute.alumni.domain.UserAccount;
 import org.institute.alumni.repository.UserAccountRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,21 +20,12 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** A person signs in with their email or with the mobile number on their account; the password is the same. */
+    /** The password sign-in goes by email. A mobile number signs in with a code instead (see OtpService). */
     @Bean
     UserDetailsService userDetailsService(UserAccountRepository accounts) {
-        return typed -> {
-            String id = typed == null ? "" : typed.trim();
-            Optional<UserAccount> found;
-            if (id.contains("@")) {
-                found = accounts.findByEmailIgnoreCase(id);
-            } else {
-                String mobile = Phones.normalise(id);
-                found = mobile == null ? Optional.empty() : accounts.findByMobile(mobile);
-            }
-            return found.map(account -> new AccountPrincipal(account))
-                    .orElseThrow(() -> new UsernameNotFoundException("No account for that email or mobile number"));
-        };
+        return typed -> accounts.findByEmailIgnoreCase(typed == null ? "" : typed.trim())
+                .map(account -> new AccountPrincipal(account))
+                .orElseThrow(() -> new UsernameNotFoundException("No account for that email"));
     }
 
     @Bean

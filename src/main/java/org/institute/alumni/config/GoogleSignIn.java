@@ -10,17 +10,12 @@ import java.util.Optional;
 import org.institute.alumni.domain.Role;
 import org.institute.alumni.domain.UserAccount;
 import org.institute.alumni.repository.UserAccountRepository;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
 /**
@@ -41,12 +36,12 @@ public class GoogleSignIn implements AuthenticationSuccessHandler {
 
     private final AppProperties props;
     private final UserAccountRepository accounts;
-    private final SecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
-    private final SignInTarget target = new SignInTarget();
+    private final SiteSignIn site;
 
-    public GoogleSignIn(AppProperties props, UserAccountRepository accounts) {
+    public GoogleSignIn(AppProperties props, UserAccountRepository accounts, SiteSignIn site) {
         this.props = props;
         this.accounts = accounts;
+        this.site = site;
     }
 
     /** Switched on only when a Google client id and secret have been given to the app. */
@@ -77,7 +72,7 @@ public class GoogleSignIn implements AuthenticationSuccessHandler {
             verified = Boolean.TRUE.equals(flag) || "true".equals(flag);
         }
         // The Google token is never the site's sign-in: drop it, then decide from our own records.
-        forget(request, response);
+        site.forget(request, response);
 
         if (email == null || email.isBlank() || !verified) {
             response.sendRedirect(request.getContextPath() + "/login?google=unverified");
@@ -99,17 +94,6 @@ public class GoogleSignIn implements AuthenticationSuccessHandler {
             response.sendRedirect(request.getContextPath() + "/login?pending");
             return;
         }
-        AccountPrincipal principal = new AccountPrincipal(account);
-        Authentication signedIn = UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(signedIn);
-        SecurityContextHolder.setContext(context);
-        contexts.saveContext(context, request, response);
-        target.onAuthenticationSuccess(request, response, signedIn);
-    }
-
-    private void forget(HttpServletRequest request, HttpServletResponse response) {
-        SecurityContextHolder.clearContext();
-        contexts.saveContext(SecurityContextHolder.createEmptyContext(), request, response);
+        site.signIn(request, response, account);
     }
 }

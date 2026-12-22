@@ -6,7 +6,7 @@
   <div class="page"><div class="wrap">
     <section class="panel stack-s" th:if="${registered != null}" role="status">
       <h2 class="h3">Thank you. Your registration is with the alumni office.</h2>
-      <p class="prose" th:if="${registeredWithGoogle != true}">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved you can sign in with your email or mobile number and the password you chose.</p>
+      <p class="prose" th:if="${registeredWithGoogle != true}">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved you can sign in with your email and password, or with a code sent to your mobile number.</p>
       <p class="prose" th:if="${registeredWithGoogle == true}">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved, press Continue with Google on the sign-in page; there is no password to remember.</p>
       <p><a class="text-link" th:href="@{/}">Back to the home page</a></p>
     </section>
@@ -54,12 +54,18 @@
           <label class="field__label" for="mobile">Mobile number (optional)</label>
           <input type="tel" id="mobile" name="mobile" th:value="*{mobile}" autocomplete="tel" inputmode="tel"
                  th:attr="aria-describedby=${#fields.hasErrors('mobile')} ? 'mobile-error' : 'mobile-hint', aria-invalid=${#fields.hasErrors('mobile')} ? 'true'">
-          <span class="field__hint small muted" id="mobile-hint">You can then sign in with this number too. Outside India, start with + and your country code.</span>
+          <span class="field__hint small muted" id="mobile-hint">You can then sign in with a code sent to this number. Outside India, start with + and your country code.</span>
           <span class="field__error" id="mobile-error" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}">Error</span>
         </div>
         <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
         <div th:replace="~{fragments/parts :: field('Country', 'country', 'text')}"></div>
-        <th:block th:if="${fromGoogle == null}"><div th:replace="~{fragments/parts :: field('Choose a password (10 characters or more)', 'password', 'password')}"></div></th:block>
+        <div class="field" th:if="${fromGoogle == null}">
+          <label class="field__label" for="password">Choose a password (10 characters or more)</label>
+          <input type="password" id="password" name="password" autocomplete="new-password"
+                 th:attr="aria-describedby=${#fields.hasErrors('password')} ? 'password-error' : (${codeSignIn} ? 'password-hint'), aria-invalid=${#fields.hasErrors('password')} ? 'true'">
+          <span class="field__hint small muted" id="password-hint" th:if="${codeSignIn}">Leave it empty if you gave a mobile number and want to sign in only with a code.</span>
+          <span class="field__error" id="password-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
+        </div>
         <div class="form__actions">
           <button class="btn" type="submit">Send my registration</button>
           <a class="text-link" th:href="@{/login}">I am already registered</a>

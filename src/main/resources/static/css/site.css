@@ -1131,3 +1131,11 @@ body:has(.preview) .site-actions a:not(.glass), body:has(.preview) .site-header 
 .gstart { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-bottom: 28px; }
 .gstart > div, .gstart > p { flex: 1 1 320px; }
 button.text-link { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; cursor: pointer; }
+
+/* Sign in with a code */
+[data-signin][hidden] { display: none; }
+.otp { max-width: 560px; }
+.otp__code { font-size: 28px; font-weight: 600; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums; }
+.otp__demo { display: grid; gap: 6px; padding: 16px 18px; border-radius: var(--r-sm); background: #EEF4FF; border: 1px dashed #7C9BE6; font-size: 14.5px; }
+.otp__demo strong { font-size: 30px; letter-spacing: .18em; font-variant-numeric: tabular-nums; color: #1B3A8A; }
+.otp__more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }

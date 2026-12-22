@@ -17,12 +17,14 @@ public class AppProperties {
     private final Demo demo = new Demo();
     private final Giving giving = new Giving();
     private final Google google = new Google();
+    private final Sms sms = new Sms();
     private List<Portfolio> portfolios = new ArrayList<>();
 
     public Institute getInstitute() { return institute; }
     public Demo getDemo() { return demo; }
     public Giving getGiving() { return giving; }
     public Google getGoogle() { return google; }
+    public Sms getSms() { return sms; }
     public List<Portfolio> getPortfolios() { return portfolios; }
     public void setPortfolios(List<Portfolio> portfolios) { this.portfolios = portfolios; }
 
@@ -70,6 +72,11 @@ public class AppProperties {
         private String schoolAdminPassword;
         private String collegeAdminEmail = "dce.admin@alumni.example";
         private String collegeAdminPassword;
+        /** Demo only: with no SMS service connected, show the sign-in code on the screen. */
+        private boolean otpOnScreen = false;
+
+        public boolean isOtpOnScreen() { return otpOnScreen; }
+        public void setOtpOnScreen(boolean otpOnScreen) { this.otpOnScreen = otpOnScreen; }
 
         public String getCollegeAdminEmail() { return collegeAdminEmail; }
         public void setCollegeAdminEmail(String collegeAdminEmail) { this.collegeAdminEmail = collegeAdminEmail; }
@@ -93,6 +100,26 @@ public class AppProperties {
         public void setAlumnusEmail(String alumnusEmail) { this.alumnusEmail = alumnusEmail; }
         public String getAlumnusPassword() { return alumnusPassword; }
         public void setAlumnusPassword(String alumnusPassword) { this.alumnusPassword = alumnusPassword; }
+    }
+
+    /** The SMS service that carries sign-in codes. Give one service its keys; with none, no SMS is sent. */
+    public static class Sms {
+        private String fast2smsKey;
+        private String fast2smsOtpId;
+        private String twilioSid;
+        private String twilioToken;
+        private String twilioFrom;
+
+        public String getFast2smsKey() { return fast2smsKey; }
+        public void setFast2smsKey(String fast2smsKey) { this.fast2smsKey = fast2smsKey; }
+        public String getFast2smsOtpId() { return fast2smsOtpId; }
+        public void setFast2smsOtpId(String fast2smsOtpId) { this.fast2smsOtpId = fast2smsOtpId; }
+        public String getTwilioSid() { return twilioSid; }
+        public void setTwilioSid(String twilioSid) { this.twilioSid = twilioSid; }
+        public String getTwilioToken() { return twilioToken; }
+        public void setTwilioToken(String twilioToken) { this.twilioToken = twilioToken; }
+        public String getTwilioFrom() { return twilioFrom; }
+        public void setTwilioFrom(String twilioFrom) { this.twilioFrom = twilioFrom; }
     }
 
     /** "Continue with Google": the OAuth client the institute made in Google Cloud. Empty means switched off. */
