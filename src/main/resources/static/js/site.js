@@ -511,6 +511,152 @@
     }
   }
 
+  /* Registration: each institution asks its own questions. Show the chosen institution's and leave the rest
+     out of the form; with no script every group stays visible under its institution's name. */
+  var instPick = document.getElementById('institutionId');
+  var extraSets = list('[data-extra-for]');
+  if (instPick && extraSets.length) {
+    var showExtras = function () {
+      extraSets.forEach(function (set) {
+        var on = set.getAttribute('data-extra-for') === instPick.value;
+        set.hidden = !on;
+        Array.prototype.forEach.call(set.querySelectorAll('input, select, textarea'), function (box) { box.disabled = !on; });
+      });
+    };
+    instPick.addEventListener('change', showExtras);
+    showExtras();
+  }
+
+  /* Set-up: tick or untick every section in one go. The buttons appear only when this script runs. */
+  each('form[data-ticks]', function (form) {
+    function setAll(value) {
+      Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"]'), function (box) { box.checked = value; });
+    }
+    Array.prototype.forEach.call(form.querySelectorAll('[data-tick-all], [data-tick-none]'), function (button) {
+      button.hidden = false;
+      button.addEventListener('click', function () { setAll(button.hasAttribute('data-tick-all')); });
+    });
+  });
+
+  /* A select that shows its choice at once (the filter above the reports). The Show button is the fallback. */
+  each('select[data-autosubmit]', function (sel) {
+    sel.addEventListener('change', function () { sel.form.submit(); });
+  });
+
+  /* Charts: one read-out for all of them. Bars and columns answer to the pointer and to the arrow keys. A line
+     chart follows the pointer with a crosshair and gives every line's value for that month, read from the
+     table under the chart, so the read-out and the table can never disagree. */
+  var vizes = list('[data-viz]');
+  if (vizes.length) {
+    var vizTip = document.createElement('div');
+    vizTip.className = 'viztip';
+    vizTip.hidden = true;
+    vizTip.setAttribute('role', 'status');
+    document.body.appendChild(vizTip);
+    var tell = function (title, rows, x, y) {
+      vizTip.textContent = '';
+      var head = document.createElement('strong');
+      head.textContent = title;
+      vizTip.appendChild(head);
+      rows.forEach(function (row) {
+        var line = document.createElement('span');
+        if (row.slot !== undefined && row.slot !== null) {
+          var key = document.createElement('i');
+          key.className = 'key key--line key--' + row.slot;
+          line.appendChild(key);
+        }
+        if (row.value) {
+          var value = document.createElement('b');
+          value.textContent = row.value;
+          line.appendChild(value);
+        }
+        if (row.name) { line.appendChild(document.createTextNode(row.name)); }
+        vizTip.appendChild(line);
+      });
+      vizTip.hidden = false;
+      var w = vizTip.offsetWidth;
+      var h = vizTip.offsetHeight;
+      var top = y - h - 14;
+      vizTip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w / 2)) + 'px';
+      vizTip.style.top = (top < 8 ? y + 18 : top) + 'px';
+    };
+    var hush = function () { vizTip.hidden = true; };
+    window.addEventListener('scroll', hush, { passive: true });
+
+    vizes.forEach(function (box) {
+      var hot = -1;
+      var count = 0;
+      var point = function () {};
+      if (box.getAttribute('data-viz') === 'lines') {
+        var table = box.closest('.viz').querySelector('.viz__table table');
+        var names = list('thead th', table).slice(1).map(function (th) { return th.textContent; });
+        var rows = list('tbody tr', table);
+        var lines = list('polyline', box);
+        var path = lines.map(function (l) {
+          return l.getAttribute('points').trim().split(/\s+/).map(function (p) { return p.split(',').map(Number); });
+        });
+        var cross = box.querySelector('.plot__cross');
+        var dots = lines.map(function (l) {
+          var d = document.createElement('span');
+          d.className = 'plot__dot key--' + l.getAttribute('data-slot');
+          d.hidden = true;
+          box.appendChild(d);
+          return d;
+        });
+        var unit = box.getAttribute('data-unit') || '';
+        count = rows.length;
+        point = function (i) {
+          hot = i;
+          if (i < 0) { cross.hidden = true; dots.forEach(function (d) { d.hidden = true; }); hush(); return; }
+          var x = count === 1 ? 50 : i / (count - 1) * 100;
+          var highest = 100;
+          cross.hidden = false;
+          cross.style.left = x + '%';
+          dots.forEach(function (d, k) {
+            d.hidden = false;
+            d.style.left = x + '%';
+            d.style.top = path[k][i][1] + '%';
+            highest = Math.min(highest, path[k][i][1]);
+          });
+          var cells = list('td', rows[i]);
+          var r = box.getBoundingClientRect();
+          tell(rows[i].querySelector('th').textContent, names.map(function (name, k) {
+            return { slot: lines[k].getAttribute('data-slot'), value: cells[k].textContent, name: names.length > 1 ? name : unit };
+          }), r.left + r.width * x / 100, r.top + r.height * highest / 100);
+        };
+        box.addEventListener('pointermove', function (e) {
+          var r = box.getBoundingClientRect();
+          var i = Math.max(0, Math.min(count - 1, Math.round((e.clientX - r.left) / r.width * (count - 1))));
+          if (i !== hot) { point(i); }
+        });
+      } else {
+        var marks = list('[data-mark]', box);
+        count = marks.length;
+        point = function (i) {
+          hot = i;
+          marks.forEach(function (m, k) { m.classList.toggle('is-hot', k === i); });
+          if (i < 0) { hush(); return; }
+          var m = marks[i];
+          var bar = m.querySelector('.hbars__bar');
+          var r = (bar || m.querySelector('.vcols__bar') || m).getBoundingClientRect();
+          var said = [{ value: m.getAttribute('data-value') }];
+          if (m.getAttribute('data-note')) { said.push({ name: m.getAttribute('data-note') }); }
+          tell(m.getAttribute('data-name'), said, bar ? r.right : r.left + r.width / 2, r.top);
+        };
+        marks.forEach(function (m, i) { m.addEventListener('pointerenter', function () { point(i); }); });
+      }
+      box.addEventListener('pointerleave', function () { point(-1); });
+      box.addEventListener('blur', function () { point(-1); });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { point(-1); return; }
+        var by = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0);
+        if (!by || !count) { return; }
+        e.preventDefault();
+        point(hot < 0 ? (by > 0 ? 0 : count - 1) : Math.max(0, Math.min(count - 1, hot + by)));
+      });
+    });
+  }
+
   /* Home hero: the campus film plays once, then the photos take turns. The arrows, or a swipe, move through
      the photos by hand. With reduced motion nothing moves by itself, and the arrows still work. */
   var media = document.querySelector('[data-hero-media]');

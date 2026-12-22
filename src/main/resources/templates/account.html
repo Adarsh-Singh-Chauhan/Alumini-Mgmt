@@ -12,6 +12,7 @@
       <p><a class="btn" th:href="@{/admin}">Go to the admin desk</a></p>
     </section>
 
+    <p class="notice" th:if="${a != null and a.institution != null and a.institution.welcome != null}" th:text="${a.institution.welcome}">A line from the institution.</p>
     <div class="split" th:if="${a != null}">
       <form th:action="@{/account}" th:object="${form}" method="post" class="form">
         <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
@@ -26,6 +27,12 @@
           <span class="field__hint" id="phone-hint">You can sign in with a code sent to this number, with no password.</span>
           <span class="field__error" id="phone-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</span>
         </div>
+        <fieldset class="field field--wide extra" th:if="${!extraFields.isEmpty()}">
+          <legend class="field__label" th:text="'Asked by ' + ${a.institution.name}">Asked by YIT</legend>
+          <div class="extra__grid">
+            <th:block th:each="f : ${extraFields}"><div th:replace="~{fragments/parts :: extra(${f}, ${extraValues[f.inputName]}, ${extraErrors[f.inputName]})}"></div></th:block>
+          </div>
+        </fieldset>
         <div th:replace="~{fragments/parts :: area('A few lines about you', 'bio', 4)}"></div>
         <fieldset class="field field--wide" style="border:0;padding:0;margin:0">
           <legend class="field__label">Privacy</legend>

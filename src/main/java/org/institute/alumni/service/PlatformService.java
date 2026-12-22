@@ -113,4 +113,28 @@ public class PlatformService {
         }
         return a;
     }
+
+    /** Changes an institution's own details. Its members, admins and records stay with it. */
+    @Transactional
+    public Institution updateInstitution(Long id, String name, String shortName, Institution.Kind kind, String city, String state, String welcome) {
+        Institution i = institutions.findById(id).orElseThrow();
+        i.setName(name.trim());
+        i.setShortName(shortName.trim());
+        i.setKind(kind);
+        i.setCity(city == null || city.isBlank() ? null : city.trim());
+        i.setState(state == null || state.isBlank() ? null : state.trim());
+        i.setWelcome(welcome);
+        log.record("Changed an institution's details", i.getName());
+        return i;
+    }
+
+    /** Sets which sections are off for an institution's members and its admin. */
+    @Transactional
+    public Institution setFeaturesOff(Long id, java.util.Collection<String> off) {
+        Institution i = institutions.findById(id).orElseThrow();
+        i.setOff(off);
+        log.record("Changed an institution's sections", i.getShortName() + ": "
+                + (off.isEmpty() ? "everything on" : off.size() + " switched off (" + String.join(", ", i.getOff()) + ")"));
+        return i;
+    }
 }

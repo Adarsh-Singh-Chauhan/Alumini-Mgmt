@@ -20,12 +20,7 @@
       <p class="figure"><span class="figure__n" th:text="${countWaiting}">4</span><span class="figure__label">registrations waiting</span></p>
     </section>
 
-    <nav class="subnav" aria-label="Console">
-      <a th:href="@{/super}">Institutions</a>
-      <a th:href="@{/super/admins}">Admins and privileges</a>
-      <a th:href="@{/admin}">Admin desk, all institutions</a>
-      <a th:href="@{/admin/log}">Activity log</a>
-    </nav>
+    <nav th:replace="~{super/parts :: nav}"></nav>
 
     <section class="stack-s" aria-labelledby="inst-h">
       <div class="sechead"><h2 class="h2" id="inst-h">Institutions</h2>
@@ -53,7 +48,9 @@
             </li>
             <li th:if="${r.admins.isEmpty()}" class="muted">No admin yet.</li>
           </ul>
-          <p><a class="text-link" th:href="@{/super/institutions/{id}(id=${r.institution.id})}">Manage this institution</a></p>
+          <p class="inst__links"><a class="text-link" th:href="@{/super/institutions/{id}(id=${r.institution.id})}">Admins and requests</a>
+            <a class="text-link" th:href="@{/super/institutions/{id}/setup(id=${r.institution.id})}">Set up: details, sections, fields</a>
+            <a class="text-link" th:href="@{/super/analytics(institution=${r.institution.id})}">Analytics</a></p>
         </article>
       </div>
     </section>

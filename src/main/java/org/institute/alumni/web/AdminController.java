@@ -24,6 +24,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin")
 public class AdminController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.CustomFields extras;
+
+
     private final AlumnusRepository alumni;
     private final ClassNoteRepository notes;
     private final RegistrationService registration;
@@ -81,8 +85,11 @@ public class AdminController {
 
     @GetMapping
     public String dashboard(Model model) {
-        model.addAttribute("pendingAlumni", access.scope().map(alumni::findByApprovedFalseAndInstitutionOrderByCreatedAtDesc)
-                .orElseGet(alumni::findByApprovedFalseOrderByCreatedAtDesc));
+        java.util.List<org.institute.alumni.domain.Alumnus> waiting = access.scope().map(alumni::findByApprovedFalseAndInstitutionOrderByCreatedAtDesc)
+                .orElseGet(alumni::findByApprovedFalseOrderByCreatedAtDesc);
+        model.addAttribute("pendingAlumni", waiting);
+        // What each of them answered to their institution's own questions.
+        model.addAttribute("extras", extras.shownFor(waiting));
         model.addAttribute("scopeName", access.institutionName());
         model.addAttribute("pendingNotes", notes.findByApprovedFalseOrderByCreatedAtAsc().stream().filter(n -> covers(n.getAuthor())).toList());
         model.addAttribute("countAlumni", access.scope().map(alumni::countByApprovedTrueAndInstitution).orElseGet(alumni::countByApprovedTrue));

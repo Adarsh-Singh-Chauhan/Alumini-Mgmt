@@ -35,9 +35,11 @@ public class PrivilegeGuard implements WebMvcConfigurer {
     }
 
     private final Access access;
+    private final Features features;
 
-    public PrivilegeGuard(Access access) {
+    public PrivilegeGuard(Access access, Features features) {
         this.access = access;
+        this.features = features;
     }
 
     /** The privilege a path needs, or null when any admin may open it. */
@@ -78,5 +80,19 @@ public class PrivilegeGuard implements WebMvcConfigurer {
                 return true;
             }
         }).addPathPatterns("/super", "/super/**");
+        // A section the platform team switched off for the visitor's institution answers with a plain page that says so.
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                String path = request.getRequestURI().substring(request.getContextPath().length());
+                Features.Feature feature = features.at(path).orElse(null);
+                if (feature == null || access.has(feature.key())) {
+                    return true;
+                }
+                request.setAttribute("offFeature", feature.name());
+                request.getRequestDispatcher("/not-switched-on").forward(request, response);
+                return false;
+            }
+        }).addPathPatterns("/**").excludePathPatterns("/css/**", "/js/**", "/img/**", "/media/**", "/error", "/not-switched-on", "/admin/**", "/super/**");
     }
 }

@@ -20,6 +20,14 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 public class DirectoryController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.CustomFields extras;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.config.Access access;
+    @org.springframework.beans.factory.annotation.Autowired
+    private CurrentAlumnus currentAlumnus;
+
     private final DirectoryService directory;
     private final AlumnusRepository alumni;
     private final ProgrammeRepository programmes;
@@ -52,6 +60,9 @@ public class DirectoryController {
         Alumnus a = alumni.findById(id).filter(found -> found.isApproved())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("a", a);
+        boolean signedIn = access.account().isPresent();
+        boolean own = currentAlumnus.get().map(me -> me.getId().equals(a.getId())).orElse(false);
+        model.addAttribute("extras", signedIn ? extras.shown(a, own || (access.isAdmin() && access.covers(a))) : java.util.List.of());
         model.addAttribute("notes", notes.findByAuthorAndApprovedTrueOrderByCreatedAtDesc(a));
         return "profile";
     }

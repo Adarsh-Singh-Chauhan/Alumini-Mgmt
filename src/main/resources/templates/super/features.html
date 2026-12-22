@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Tools and features', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Platform team', 'Tools and features', 'Make a new tool for every institution or for one, and decide which sections each institution gets.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <nav th:replace="~{super/parts :: nav}"></nav>
+
+    <section class="stack-s" aria-labelledby="per-h">
+      <h2 class="h2" id="per-h">Sections for each institution</h2>
+      <p class="muted">The shelf holds <strong th:text="${builtIn}">35</strong> built-in tools<span th:if="${!made.isEmpty()}" th:text="' and ' + ${made.size()} + ' made here'"> and 1 made here</span>. Choose which of them each college or school gets.</p>
+      <ul class="setlist">
+        <li th:each="x : ${allInstitutions}">
+          <span><strong th:text="${x.shortName}">YIT</strong> <span class="muted" th:text="${x.name}">Name</span></span>
+          <span class="small muted" th:text="${x.off.isEmpty()} ? 'Everything on' : ${x.off.size()} + ' switched off'">Everything on</span>
+          <a class="btn btn--line btn--small" th:href="@{/super/institutions/{id}/setup(id=${x.id})} + '#sections'">Choose sections</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="stack-s" aria-labelledby="made-h">
+      <h2 class="h2" id="made-h">Tools made here</h2>
+      <p class="muted" th:if="${made.isEmpty()}">None yet. A tool made below goes on the shelf at once, with its own list, form and reading queue for the office.</p>
+      <article class="adminrow" th:each="t : ${made}">
+        <header>
+          <span class="madeicon tool__icon" th:classappend="'tool--' + ${t.tint}" aria-hidden="true" th:utext="${T(org.institute.alumni.config.ToolShelf).svg(t.icon)}"></span>
+          <strong th:text="${t.name}">Placements</strong>
+          <a class="small text-link" th:if="${t.active}" th:href="@{/tools/{k}(k=${t.key})}" th:text="'/tools/' + ${t.key}">/tools/placements</a>
+          <span class="small muted" th:unless="${t.active}" th:text="'/tools/' + ${t.key}">/tools/placements</span>
+          <span class="chip" th:text="${t.kind == 'THREAD'} ? 'Discussion' : (${t.kind == 'POLL'} ? 'Poll' : 'List')">List</span>
+          <span class="chip" th:text="${t.onlyFor == null} ? 'Every institution' : 'Only ' + ${t.onlyFor.shortName}">Every institution</span>
+          <span class="pill" th:classappend="${t.active} ? 'pill--ok' : 'pill--off'" th:text="${t.active} ? 'On the shelf' : 'Off the shelf'">On</span>
+        </header>
+        <p class="small muted" th:if="${t.blurb != null}" th:text="${t.blurb}">Blurb</p>
+        <details>
+          <summary>Change this tool</summary>
+          <form class="form" th:action="@{/super/features/{id}(id=${t.id})}" method="post">
+            <div class="field"><label class="field__label" th:for="'n' + ${t.id}">Name</label>
+              <input th:id="'n' + ${t.id}" name="name" type="text" required maxlength="40" th:value="${t.name}">
+              <span class="field__hint small muted">The address stays the same, so the posts stay with it.</span></div>
+            <div class="field"><label class="field__label" th:for="'g' + ${t.id}">Group on the shelf</label>
+              <input th:id="'g' + ${t.id}" name="groupName" type="text" maxlength="40" th:value="${t.groupName}" list="groups"></div>
+            <div class="field field--wide"><label class="field__label" th:for="'b' + ${t.id}">One line about it</label>
+              <input th:id="'b' + ${t.id}" name="blurb" type="text" maxlength="160" th:value="${t.blurb}"></div>
+            <div class="field"><label class="field__label" th:for="'w' + ${t.id}">Who adds to it</label>
+              <select th:id="'w' + ${t.id}" name="who"><option th:each="w : ${whos}" th:value="${w.name()}" th:text="${w.label}" th:selected="${w == t.who}">Members</option></select></div>
+            <div class="field"><label class="field__label" th:for="'f' + ${t.id}">For</label>
+              <select th:id="'f' + ${t.id}" name="onlyFor"><option value="">Every institution</option>
+                <option th:each="x : ${allInstitutions}" th:value="${x.id}" th:text="'Only ' + ${x.name}" th:selected="${t.onlyFor != null and t.onlyFor.id == x.id}">Only YIT</option></select></div>
+            <div class="field"><label class="field__label" th:for="'c' + ${t.id}">Colour</label>
+              <select th:id="'c' + ${t.id}" name="tint"><option th:each="c : ${tints}" th:value="${c}" th:text="${#strings.capitalize(c)}" th:selected="${c == t.tint}">Indigo</option></select></div>
+            <div class="field"><label class="field__label" th:for="'i' + ${t.id}">Icon</label>
+              <select th:id="'i' + ${t.id}" name="icon"><option th:each="c : ${icons}" th:value="${c}" th:text="${#strings.capitalize(c)}" th:selected="${c == t.icon}">List</option></select></div>
+            <div class="field"><label class="field__label" th:for="'tl' + ${t.id}">Label of the title</label>
+              <input th:id="'tl' + ${t.id}" name="titleLabel" type="text" maxlength="40" th:value="${t.titleLabel}"></div>
+            <div class="field"><label class="field__label" th:for="'bl' + ${t.id}">Label of the details</label>
+              <input th:id="'bl' + ${t.id}" name="bodyLabel" type="text" maxlength="40" th:value="${t.bodyLabel}"></div>
+            <div class="field"><label class="field__label" th:for="'gl' + ${t.id}">A tag to ask for (optional)</label>
+              <input th:id="'gl' + ${t.id}" name="tagLabel" type="text" maxlength="60" th:value="${t.tagLabel}"></div>
+            <div class="field"><label class="field__label" th:for="'pl' + ${t.id}">A place to ask for (optional)</label>
+              <input th:id="'pl' + ${t.id}" name="placeLabel" type="text" maxlength="40" th:value="${t.placeLabel}"></div>
+            <div class="field"><label class="field__label" th:for="'ll' + ${t.id}">A link to ask for (optional)</label>
+              <input th:id="'ll' + ${t.id}" name="linkLabel" type="text" maxlength="40" th:value="${t.linkLabel}"></div>
+            <div class="field"><label class="field__label" th:for="'nn' + ${t.id}">What one entry is called</label>
+              <input th:id="'nn' + ${t.id}" name="noun" type="text" maxlength="30" th:value="${t.noun}"></div>
+            <fieldset class="field field--wide ticks"><legend class="sr">Options</legend>
+              <label class="check"><input type="checkbox" name="membersOnly" value="true" th:checked="${t.membersOnly}"> <span>Only signed-in alumni can read it</span></label>
+            </fieldset>
+            <div class="form__actions"><button class="btn btn--small" type="submit">Save tool</button></div>
+          </form>
+        </details>
+        <form th:action="@{/super/features/{id}/toggle(id=${t.id})}" method="post"><button class="btn btn--line btn--small" type="submit" th:text="${t.active} ? 'Take off the shelf' : 'Put back on the shelf'">Take off</button></form>
+      </article>
+    </section>
+
+    <section class="panel stack-s" aria-labelledby="new-h">
+      <h2 class="h2" id="new-h">Make a tool</h2>
+      <p class="muted">Three things are needed: a name, what kind of tool it is, and who adds to it. Everything else has a sensible default and can be changed later.</p>
+      <form class="form" th:action="@{/super/features}" method="post">
+        <div class="field"><label class="field__label" for="m-name">Name</label>
+          <input id="m-name" name="name" type="text" required maxlength="40" placeholder="Placement stories"></div>
+        <div class="field"><label class="field__label" for="m-kind">Kind of tool</label>
+          <select id="m-kind" name="kind">
+            <option value="BOARD">A list people add to</option>
+            <option value="THREAD">A discussion with replies</option>
+            <option value="POLL">A poll, one vote each</option>
+          </select></div>
+        <div class="field"><label class="field__label" for="m-who">Who adds to it</label>
+          <select id="m-who" name="who"><option th:each="w : ${whos}" th:value="${w.name()}" th:text="${w.label}" th:selected="${w.name() == 'MODERATED'}">Members</option></select>
+          <span class="field__hint small muted">A poll is always put by the office; members vote.</span></div>
+        <div class="field"><label class="field__label" for="m-for">For</label>
+          <select id="m-for" name="onlyFor"><option value="">Every institution</option>
+            <option th:each="x : ${allInstitutions}" th:value="${x.id}" th:text="'Only ' + ${x.name}">Only YIT</option></select></div>
+        <div class="field field--wide"><label class="field__label" for="m-blurb">One line about it</label>
+          <input id="m-blurb" name="blurb" type="text" maxlength="160" placeholder="How alumni got their first job, in their own words."></div>
+        <div class="field"><label class="field__label" for="m-group">Group on the shelf</label>
+          <input id="m-group" name="groupName" type="text" maxlength="40" list="groups" placeholder="More">
+          <datalist id="groups"><option th:each="g : ${groupNames}" th:value="${g}"></option></datalist></div>
+        <div class="field"><label class="field__label" for="m-tint">Colour</label>
+          <select id="m-tint" name="tint"><option th:each="c : ${tints}" th:value="${c}" th:text="${#strings.capitalize(c)}">Indigo</option></select></div>
+        <div class="field"><label class="field__label" for="m-icon">Icon</label>
+          <select id="m-icon" name="icon"><option th:each="c : ${icons}" th:value="${c}" th:text="${#strings.capitalize(c)}" th:selected="${c == 'list'}">List</option></select></div>
+        <div class="field"><label class="field__label" for="m-noun">What one entry is called</label>
+          <input id="m-noun" name="noun" type="text" maxlength="30" placeholder="story"></div>
+        <details class="field field--wide morefields">
+          <summary>Labels of its form (optional)</summary>
+          <div class="form">
+            <div class="field"><label class="field__label" for="m-tl">Label of the title</label><input id="m-tl" name="titleLabel" type="text" maxlength="40" placeholder="Title"></div>
+            <div class="field"><label class="field__label" for="m-bl">Label of the details</label><input id="m-bl" name="bodyLabel" type="text" maxlength="40" placeholder="Details"></div>
+            <div class="field"><label class="field__label" for="m-gl">A tag to ask for</label><input id="m-gl" name="tagLabel" type="text" maxlength="60" placeholder="Company"></div>
+            <div class="field"><label class="field__label" for="m-pl">A place to ask for</label><input id="m-pl" name="placeLabel" type="text" maxlength="40" placeholder="City"></div>
+            <div class="field"><label class="field__label" for="m-ll">A link to ask for</label><input id="m-ll" name="linkLabel" type="text" maxlength="40" placeholder="Website"></div>
+          </div>
+        </details>
+        <fieldset class="field field--wide ticks"><legend class="sr">Options</legend>
+          <label class="check"><input type="checkbox" name="membersOnly" value="true"> <span>Only signed-in alumni can read it</span></label>
+        </fieldset>
+        <div class="form__actions"><button class="btn" type="submit">Make the tool</button></div>
+      </form>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

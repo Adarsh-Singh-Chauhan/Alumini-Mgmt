@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${i.shortName + ' set-up'}, 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Set-up', ${i.name}, 'Its details, the sections its people get, and the questions it asks its own alumni.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p class="inst__links"><a class="text-link" th:href="@{/super}">Back to the console</a>
+      <a class="text-link" th:href="@{/super/institutions/{id}(id=${i.id})}">Admins and requests</a>
+      <a class="text-link" th:href="@{/super/analytics(institution=${i.id})}">Analytics</a></p>
+    <p th:replace="~{fragments/parts :: notice}"></p>
+
+    <nav class="subnav" aria-label="On this page">
+      <a href="#details">Details</a><a href="#sections">Sections</a><a href="#fields">Fields</a>
+    </nav>
+
+    <section class="panel stack-s" id="details" aria-labelledby="details-h">
+      <h2 class="h2" id="details-h">Details</h2>
+      <form class="form" th:action="@{/super/institutions/{id}/details(id=${i.id})}" method="post">
+        <div class="field field--wide"><label class="field__label" for="d-name">Full name</label>
+          <input id="d-name" name="name" type="text" required maxlength="140" th:value="${i.name}"></div>
+        <div class="field"><label class="field__label" for="d-short">Short name</label>
+          <input id="d-short" name="shortName" type="text" required maxlength="20" th:value="${i.shortName}"></div>
+        <div class="field"><label class="field__label" for="d-kind">Kind</label>
+          <select id="d-kind" name="kind"><option th:each="k : ${kinds}" th:value="${k.name()}" th:text="${k.label}" th:selected="${k == i.kind}">College</option></select></div>
+        <div class="field"><label class="field__label" for="d-city">City</label>
+          <input id="d-city" name="city" type="text" maxlength="80" th:value="${i.city}"></div>
+        <div class="field"><label class="field__label" for="d-state">State</label>
+          <input id="d-state" name="state" type="text" maxlength="80" th:value="${i.state}"></div>
+        <div class="field field--wide"><label class="field__label" for="d-welcome">A line for its alumni (optional)</label>
+          <textarea id="d-welcome" name="welcome" rows="2" maxlength="280" th:text="${i.welcome}"></textarea>
+          <span class="field__hint small muted">Shown on the registration form when someone picks this institution, and on its members&rsquo; Account page.</span></div>
+        <div class="form__actions"><button class="btn" type="submit">Save details</button></div>
+      </form>
+    </section>
+
+    <section class="panel stack-s" id="sections" aria-labelledby="sections-h">
+      <h2 class="h2" id="sections-h">Sections</h2>
+      <p class="muted">Untick a section to switch it off for this institution. Its members and its admin then do not see it in their menus, and its pages tell them it is not switched on. Visitors who are not signed in still see the shared network.</p>
+      <form class="stack-s" th:action="@{/super/institutions/{id}/features(id=${i.id})}" method="post" data-ticks>
+        <p class="tickbar"><button class="btn btn--line btn--small" type="button" data-tick-all hidden>Tick all</button>
+          <button class="btn btn--line btn--small" type="button" data-tick-none hidden>Untick all</button>
+          <span class="small muted" th:text="${off.isEmpty()} ? 'Everything is on.' : ${off.size()} + ' switched off now.'">Everything is on.</span></p>
+        <fieldset class="featset" th:each="g : ${grouped}">
+          <legend th:text="${g.key}">Everyday</legend>
+          <div class="privgrid">
+            <label class="privbox" th:each="f : ${g.value}">
+              <input type="checkbox" name="on" th:value="${f.key}" th:checked="${!off.contains(f.key)}">
+              <span th:text="${f.name}">Jobs</span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="form__actions"><button class="btn" type="submit">Save sections</button></div>
+      </form>
+    </section>
+
+    <section class="stack-s" id="fields" aria-labelledby="fields-h">
+      <h2 class="h2" id="fields-h">Fields of its own</h2>
+      <p class="muted">Questions only this institution asks: a hostel, a house, a section. Its alumni answer them when they register and on their Account page. The office sees the answers beside each registration and in the CSV export.</p>
+      <p class="muted" th:if="${fields.isEmpty()}">No field yet. Add the first one below.</p>
+
+      <article class="adminrow fieldrow" th:each="f : ${fields}" th:classappend="${!f.active} ? 'fieldrow--off'">
+        <header>
+          <strong th:text="${f.label}">Hostel</strong>
+          <span class="chip" th:text="${f.type.label}">Short text</span>
+          <span class="chip" th:if="${f.required}">Required</span>
+          <span class="chip" th:if="${f.atRegistration}">On registration</span>
+          <span class="chip" th:if="${f.onProfile}">On the profile</span>
+          <span class="pill" th:classappend="${f.active} ? 'pill--ok' : 'pill--off'" th:text="${f.active} ? 'On' : 'Off'">On</span>
+        </header>
+        <details>
+          <summary>Change this field</summary>
+          <form class="form" th:action="@{/super/fields/{id}(id=${f.id})}" method="post">
+            <div class="field"><label class="field__label" th:for="'l' + ${f.id}">Label</label>
+              <input th:id="'l' + ${f.id}" name="label" type="text" required maxlength="80" th:value="${f.label}"></div>
+            <div class="field"><label class="field__label" th:for="'t' + ${f.id}">Kind of answer</label>
+              <select th:id="'t' + ${f.id}" name="type"><option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}" th:selected="${t == f.type}">Short text</option></select></div>
+            <div class="field field--wide"><label class="field__label" th:for="'c' + ${f.id}">Choices, one on each line (for a list)</label>
+              <textarea th:id="'c' + ${f.id}" name="choices" rows="3" maxlength="600" th:text="${f.choices}"></textarea></div>
+            <div class="field"><label class="field__label" th:for="'h' + ${f.id}">A hint under the field (optional)</label>
+              <input th:id="'h' + ${f.id}" name="hint" type="text" maxlength="160" th:value="${f.hint}"></div>
+            <div class="field"><label class="field__label" th:for="'o' + ${f.id}">Place in the order</label>
+              <input th:id="'o' + ${f.id}" name="order" type="number" min="0" max="999" th:value="${f.order}"></div>
+            <fieldset class="field field--wide ticks"><legend class="sr">Options</legend>
+              <label class="check"><input type="checkbox" name="required" value="true" th:checked="${f.required}"> <span>Must be answered</span></label>
+              <label class="check"><input type="checkbox" name="atRegistration" value="true" th:checked="${f.atRegistration}"> <span>Ask on the registration form</span></label>
+              <label class="check"><input type="checkbox" name="onProfile" value="true" th:checked="${f.onProfile}"> <span>Show on the profile to signed-in alumni</span></label>
+            </fieldset>
+            <div class="form__actions"><button class="btn btn--small" type="submit">Save field</button></div>
+          </form>
+        </details>
+        <span class="inline-form">
+          <form th:action="@{/super/fields/{id}/toggle(id=${f.id})}" method="post"><button class="btn btn--line btn--small" type="submit" th:text="${f.active} ? 'Switch off' : 'Switch on'">Switch off</button></form>
+          <form th:action="@{/super/fields/{id}/remove(id=${f.id})}" method="post"><button class="btn btn--line btn--small" type="submit">Remove</button></form>
+        </span>
+      </article>
+
+      <section class="panel stack-s" aria-labelledby="addf-h" th:if="${fields.size() lt mostFields}">
+        <h3 class="h3" id="addf-h">Add a field</h3>
+        <form class="form" th:action="@{/super/institutions/{id}/fields(id=${i.id})}" method="post">
+          <div class="field"><label class="field__label" for="nf-label">Label</label>
+            <input id="nf-label" name="label" type="text" required maxlength="80" placeholder="Hostel or house"></div>
+          <div class="field"><label class="field__label" for="nf-type">Kind of answer</label>
+            <select id="nf-type" name="type"><option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}">Short text</option></select></div>
+          <div class="field field--wide"><label class="field__label" for="nf-choices">Choices, one on each line (for a list)</label>
+            <textarea id="nf-choices" name="choices" rows="3" maxlength="600"></textarea></div>
+          <div class="field field--wide"><label class="field__label" for="nf-hint">A hint under the field (optional)</label>
+            <input id="nf-hint" name="hint" type="text" maxlength="160"></div>
+          <fieldset class="field field--wide ticks"><legend class="sr">Options</legend>
+            <label class="check"><input type="checkbox" name="required" value="true"> <span>Must be answered</span></label>
+            <label class="check"><input type="checkbox" name="atRegistration" value="true" checked> <span>Ask on the registration form</span></label>
+            <label class="check"><input type="checkbox" name="onProfile" value="true"> <span>Show on the profile to signed-in alumni</span></label>
+          </fieldset>
+          <div class="form__actions"><button class="btn" type="submit">Add the field</button></div>
+        </form>
+      </section>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

@@ -48,6 +48,32 @@
 </div>
 
 <!-- "Continue with Google". Inside the phone preview it opens in a new tab, because Google does not show in a frame. -->
+<!-- One of an institution's own questions, as a form field. The input depends on the kind of answer. -->
+<div class="field" th:fragment="extra(f, value, error)" th:classappend="${f.type.name() == 'LONG_TEXT'} ? 'field--wide'">
+  <label class="field__label" th:for="${f.inputName}"><span th:text="${f.label}">Question</span><span class="small muted" th:unless="${f.required}"> (optional)</span></label>
+  <th:block th:switch="${f.type.name()}">
+    <textarea th:case="'LONG_TEXT'" th:id="${f.inputName}" th:name="${f.inputName}" rows="3" maxlength="600" th:text="${value}"
+              th:attr="aria-invalid=${error != null} ? 'true'"></textarea>
+    <select th:case="'CHOICE'" th:id="${f.inputName}" th:name="${f.inputName}" th:attr="aria-invalid=${error != null} ? 'true'">
+      <option value="">Choose one</option>
+      <option th:each="c : ${f.choiceList}" th:value="${c}" th:text="${c}" th:selected="${c == value}">Choice</option>
+    </select>
+    <select th:case="'YES_NO'" th:id="${f.inputName}" th:name="${f.inputName}" th:attr="aria-invalid=${error != null} ? 'true'">
+      <option value="">Choose one</option>
+      <option value="Yes" th:selected="${value == 'Yes'}">Yes</option>
+      <option value="No" th:selected="${value == 'No'}">No</option>
+    </select>
+    <input th:case="'NUMBER'" type="text" inputmode="decimal" maxlength="18" th:id="${f.inputName}" th:name="${f.inputName}" th:value="${value}"
+           th:attr="aria-invalid=${error != null} ? 'true'">
+    <input th:case="'DATE'" type="date" th:id="${f.inputName}" th:name="${f.inputName}" th:value="${value}"
+           th:attr="aria-invalid=${error != null} ? 'true'">
+    <input th:case="*" type="text" maxlength="160" th:id="${f.inputName}" th:name="${f.inputName}" th:value="${value}"
+           th:attr="aria-invalid=${error != null} ? 'true'">
+  </th:block>
+  <span class="field__hint small muted" th:if="${f.hint != null}" th:text="${f.hint}">Hint</span>
+  <span class="field__error" th:if="${error != null}" th:text="${error}">Error</span>
+</div>
+
 <a class="btn btn--google" th:fragment="googlebtn(label)"
    th:href="${googleOn} ? @{/oauth2/authorization/google} : @{/login(google='off')}"
    th:target="${googleOn and param.embed != null} ? '_blank'" th:rel="${googleOn and param.embed != null} ? 'noopener'">

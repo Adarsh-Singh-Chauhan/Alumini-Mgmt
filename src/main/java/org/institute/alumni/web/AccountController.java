@@ -17,6 +17,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class AccountController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.CustomFields extras;
+
     private final CurrentAlumnus current;
     private final AlumnusRepository alumni;
     private final UserAccountRepository accounts;
@@ -25,6 +28,13 @@ public class AccountController {
         this.current = current;
         this.alumni = alumni;
         this.accounts = accounts;
+    }
+
+    /** The member's institution's own questions, with what the member answered or has just typed. */
+    private void extrasInto(Model model, Alumnus a, java.util.Map<String, String> typed, java.util.Map<String, String> errors) {
+        model.addAttribute("extraFields", extras.active(a.getInstitution()));
+        model.addAttribute("extraValues", typed != null ? typed : extras.answersOf(a));
+        model.addAttribute("extraErrors", errors != null ? errors : java.util.Map.of());
     }
 
     private static String blankToNull(String s) {
@@ -48,12 +58,15 @@ public class AccountController {
             form.setShowPhone(a.isShowPhone());
             model.addAttribute("form", form);
         }
+        if (a != null) {
+            extrasInto(model, a, null, null);
+        }
         return "account";
     }
 
     @PostMapping("/account")
     public String save(@Valid @ModelAttribute("form") AccountForm form, BindingResult errors, Model model,
-            RedirectAttributes redirect) {
+            @org.springframework.web.bind.annotation.RequestParam java.util.Map<String, String> sent, RedirectAttributes redirect) {
         Alumnus a = current.get().orElse(null);
         if (a == null) {
             return "redirect:/account";
@@ -72,10 +85,16 @@ public class AccountController {
                 }
             }
         }
-        if (errors.hasErrors()) {
+        java.util.List<org.institute.alumni.domain.CustomField> asked = extras.active(a.getInstitution());
+        org.institute.alumni.service.CustomFields.Checked checked = extras.check(asked, sent);
+        if (errors.hasErrors() || !checked.ok()) {
+            java.util.Map<String, String> typed = new java.util.LinkedHashMap<>();
+            sent.forEach((name, value) -> { if (name.startsWith("extra_")) { typed.put(name, value); } });
             model.addAttribute("a", a);
+            extrasInto(model, a, typed, checked.errors());
             return "account";
         }
+        extras.save(a, asked, checked);
         a.setCity(form.getCity().trim());
         a.setCountry(form.getCountry().trim());
         a.setRoleTitle(blankToNull(form.getRoleTitle()));

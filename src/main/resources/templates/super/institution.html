@@ -4,7 +4,9 @@
 <main id="main" th:with="i=${row.institution}, back=${'/super/institutions/' + row.institution.id}">
   <section th:replace="~{fragments/parts :: pagehead(${i.kind.label}, ${i.name}, ${i.place}, 'kahn_lawn')}"></section>
   <div class="page"><div class="wrap">
-    <p><a class="text-link" th:href="@{/super}">Back to the console</a></p>
+    <p class="inst__links"><a class="text-link" th:href="@{/super}">Back to the console</a>
+      <a class="text-link" th:href="@{/super/institutions/{id}/setup(id=${i.id})}">Set up: details, sections, fields</a>
+      <a class="text-link" th:href="@{/super/analytics(institution=${i.id})}">Analytics</a></p>
     <p th:replace="~{fragments/parts :: notice}"></p>
     <div th:replace="~{super/parts :: credentials}"></div>
 

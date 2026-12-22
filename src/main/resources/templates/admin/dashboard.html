@@ -29,7 +29,11 @@
         <thead><tr><th scope="col">Name</th><th scope="col">Programme</th><th scope="col" class="hide-sm">Roll number</th><th scope="col" class="hide-sm">Lives in</th><th scope="col"><span class="sr">Decide</span></th></tr></thead>
         <tbody>
           <tr th:each="a : ${pendingAlumni}">
-            <th scope="row"><span th:text="${a.fullName}">Name</span><br><span class="small muted" th:text="${a.email}">email</span></th>
+            <th scope="row"><span th:text="${a.fullName}">Name</span><br><span class="small muted" th:text="${a.email}">email</span>
+              <details class="answers" th:if="${extras[a.id] != null}">
+                <summary>More answers</summary>
+                <dl><th:block th:each="x : ${extras[a.id]}"><dt th:text="${x.label}">Question</dt><dd th:text="${x.value}">Answer</dd></th:block></dl>
+              </details></th>
             <td th:text="${a.programme.code + ' ' + a.batch.year}">PGP 2018</td>
             <td class="hide-sm" th:text="${a.rollNumber}">PGP/2018/214</td>
             <td class="hide-sm" th:text="${a.city + ', ' + a.country}">Pune, India</td>

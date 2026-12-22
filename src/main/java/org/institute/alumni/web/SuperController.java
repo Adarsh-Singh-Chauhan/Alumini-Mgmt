@@ -17,7 +17,14 @@ import org.institute.alumni.domain.UserAccount;
 import org.institute.alumni.repository.AlumnusRepository;
 import org.institute.alumni.repository.InstitutionRepository;
 import org.institute.alumni.repository.UserAccountRepository;
+import org.institute.alumni.config.Features;
+import org.institute.alumni.config.ToolShelf;
+import org.institute.alumni.domain.CustomField;
+import org.institute.alumni.domain.CustomTool;
+import org.institute.alumni.service.CustomFields;
 import org.institute.alumni.service.PlatformService;
+import org.institute.alumni.service.Slugs;
+import org.institute.alumni.service.ToolMaker;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -88,12 +95,21 @@ public class SuperController {
     private final UserAccountRepository accounts;
     private final AlumnusRepository alumni;
     private final PlatformService platform;
+    private final CustomFields fields;
+    private final ToolMaker maker;
+    private final Features features;
+    private final ToolShelf shelf;
 
-    public SuperController(InstitutionRepository institutions, UserAccountRepository accounts, AlumnusRepository alumni, PlatformService platform) {
+    public SuperController(InstitutionRepository institutions, UserAccountRepository accounts, AlumnusRepository alumni, PlatformService platform,
+            CustomFields fields, ToolMaker maker, Features features, ToolShelf shelf) {
         this.institutions = institutions;
         this.accounts = accounts;
         this.alumni = alumni;
         this.platform = platform;
+        this.fields = fields;
+        this.maker = maker;
+        this.features = features;
+        this.shelf = shelf;
     }
 
     private Row row(Institution i) {
@@ -111,6 +127,12 @@ public class SuperController {
         model.addAttribute("countWaiting", alumni.countByApprovedFalse());
         model.addAttribute("privileges", Privilege.values());
         return "super/console";
+    }
+
+    /** Analytics for the platform team: the same reports page the offices use, across every institution. */
+    @GetMapping("/analytics")
+    public String analytics(@RequestParam(name = "institution", required = false) Long institution) {
+        return "redirect:/admin/insights" + (institution == null ? "" : "?institution=" + institution);
     }
 
     @GetMapping("/institutions/new")
@@ -211,6 +233,196 @@ public class SuperController {
         model.addAttribute("byInstitution", byInstitution);
         model.addAttribute("privileges", Privilege.values());
         return "super/admins";
+    }
+
+    // ---- Setting an institution up: its details, the sections it gets, and its own questions
+
+    private Institution one(Long id) {
+        return institutions.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping("/institutions/{id}/setup")
+    public String setup(@PathVariable("id") Long id, Model model) {
+        Institution i = one(id);
+        model.addAttribute("i", i);
+        model.addAttribute("kinds", Institution.Kind.values());
+        model.addAttribute("grouped", features.getGrouped());
+        model.addAttribute("off", i.getOff());
+        model.addAttribute("fields", fields.all(i));
+        model.addAttribute("types", CustomField.Type.values());
+        model.addAttribute("mostFields", CustomFields.MOST);
+        return "super/setup";
+    }
+
+    @PostMapping("/institutions/{id}/details")
+    public String details(@PathVariable("id") Long id, @RequestParam("name") String name, @RequestParam("shortName") String shortName,
+            @RequestParam("kind") Institution.Kind kind, @RequestParam(name = "city", required = false) String city,
+            @RequestParam(name = "state", required = false) String state, @RequestParam(name = "welcome", required = false) String welcome,
+            RedirectAttributes redirect) {
+        Institution i = one(id);
+        String n = name == null ? "" : name.trim();
+        String sn = shortName == null ? "" : shortName.trim();
+        String problem = null;
+        if (n.isEmpty() || n.length() > 140) {
+            problem = "Give the full name, in at most 140 characters.";
+        } else if (sn.isEmpty() || sn.length() > 20) {
+            problem = "Give a short name, such as YIT, in at most 20 characters.";
+        } else if (institutions.findFirstByShortNameIgnoreCase(sn).filter(other -> !other.getId().equals(i.getId())).isPresent()) {
+            problem = "Another institution already uses this short name.";
+        } else if ((city != null && city.length() > 80) || (state != null && state.length() > 80)) {
+            problem = "Keep the city and the state under 80 characters each.";
+        } else if (welcome != null && welcome.trim().length() > 280) {
+            problem = "Keep the welcome line under 280 characters.";
+        }
+        if (problem != null) {
+            redirect.addFlashAttribute("notice", problem + " Nothing was changed.");
+        } else {
+            platform.updateInstitution(id, n, sn, kind, city, state, welcome);
+            redirect.addFlashAttribute("notice", "Details saved.");
+        }
+        return "redirect:/super/institutions/" + id + "/setup";
+    }
+
+    /** The form sends the sections that stay on; every other known section is switched off. */
+    @PostMapping("/institutions/{id}/features")
+    public String sections(@PathVariable("id") Long id, @RequestParam(name = "on", required = false) Set<String> on, RedirectAttributes redirect) {
+        one(id);
+        Set<String> keep = on == null ? Set.of() : on;
+        List<String> off = features.all().stream().map(Features.Feature::key).filter(key -> !keep.contains(key)).toList();
+        platform.setFeaturesOff(id, off);
+        redirect.addFlashAttribute("notice", off.isEmpty() ? "Every section is on for this institution."
+                : off.size() + (off.size() == 1 ? " section is" : " sections are") + " now off for this institution. It applies straight away.");
+        return "redirect:/super/institutions/" + id + "/setup#sections";
+    }
+
+    @PostMapping("/institutions/{id}/fields")
+    public String addField(@PathVariable("id") Long id, @RequestParam("label") String label, @RequestParam("type") CustomField.Type type,
+            @RequestParam(name = "required", defaultValue = "false") boolean required, @RequestParam(name = "choices", required = false) String choices,
+            @RequestParam(name = "hint", required = false) String hint, @RequestParam(name = "atRegistration", defaultValue = "false") boolean atRegistration,
+            @RequestParam(name = "onProfile", defaultValue = "false") boolean onProfile, RedirectAttributes redirect) {
+        Institution i = one(id);
+        String problem = fields.problem(label, type, choices);
+        if (problem == null && fields.all(i).size() >= CustomFields.MOST) {
+            problem = "An institution can have " + CustomFields.MOST + " fields of its own.";
+        }
+        if (problem != null) {
+            redirect.addFlashAttribute("notice", problem + " Nothing was added.");
+        } else {
+            fields.add(i, label, type, required, choices, hint, atRegistration, onProfile);
+            redirect.addFlashAttribute("notice", "Field added. Alumni of " + i.getShortName() + " are asked it from now on.");
+        }
+        return "redirect:/super/institutions/" + id + "/setup#fields";
+    }
+
+    @PostMapping("/fields/{id}")
+    public String changeField(@PathVariable("id") Long id, @RequestParam("label") String label, @RequestParam("type") CustomField.Type type,
+            @RequestParam(name = "required", defaultValue = "false") boolean required, @RequestParam(name = "choices", required = false) String choices,
+            @RequestParam(name = "hint", required = false) String hint, @RequestParam(name = "atRegistration", defaultValue = "false") boolean atRegistration,
+            @RequestParam(name = "onProfile", defaultValue = "false") boolean onProfile, @RequestParam(name = "order", required = false) Integer order,
+            RedirectAttributes redirect) {
+        CustomField field;
+        try {
+            field = fields.find(id);
+        } catch (java.util.NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        String problem = fields.problem(label, type, choices);
+        if (problem != null) {
+            redirect.addFlashAttribute("notice", problem + " Nothing was changed.");
+        } else {
+            fields.update(id, label, type, required, choices, hint, atRegistration, onProfile, order);
+            redirect.addFlashAttribute("notice", "Field saved.");
+        }
+        return "redirect:/super/institutions/" + field.getInstitution().getId() + "/setup#fields";
+    }
+
+    @PostMapping("/fields/{id}/toggle")
+    public String toggleField(@PathVariable("id") Long id, RedirectAttributes redirect) {
+        CustomField field = fields.toggle(id);
+        redirect.addFlashAttribute("notice", field.isActive() ? "The field is on again." : "The field is off. The answers already given are kept.");
+        return "redirect:/super/institutions/" + field.getInstitution().getId() + "/setup#fields";
+    }
+
+    @PostMapping("/fields/{id}/remove")
+    public String removeField(@PathVariable("id") Long id, RedirectAttributes redirect) {
+        Long institution = fields.find(id).getInstitution().getId();
+        boolean gone = fields.remove(id);
+        redirect.addFlashAttribute("notice", gone ? "Field removed."
+                : "Alumni have already answered this one, so it was switched off and its answers kept.");
+        return "redirect:/super/institutions/" + institution + "/setup#fields";
+    }
+
+    // ---- Tools the platform team makes
+
+    private void makerLists(Model model) {
+        model.addAttribute("made", maker.all());
+        model.addAttribute("whos", CustomTool.Who.values());
+        model.addAttribute("tints", ToolShelf.TINTS);
+        model.addAttribute("icons", shelf.getIconNames());
+        model.addAttribute("groupNames", shelf.getGroups().stream().map(g -> g.name).filter(n -> !n.equals("Admin")).toList());
+        model.addAttribute("allInstitutions", institutions.findAllByOrderByNameAsc());
+        model.addAttribute("builtIn", shelf.getAll().stream().filter(t -> !t.made).count());
+    }
+
+    @GetMapping("/features")
+    public String madeTools(Model model) {
+        makerLists(model);
+        return "super/features";
+    }
+
+    private Institution onlyFor(Long id) {
+        return id == null ? null : institutions.findById(id).orElse(null);
+    }
+
+    @PostMapping("/features")
+    public String makeTool(@RequestParam("name") String name, @RequestParam(name = "groupName", required = false) String groupName,
+            @RequestParam(name = "kind", defaultValue = "BOARD") String kind, @RequestParam(name = "blurb", required = false) String blurb,
+            @RequestParam(name = "tint", defaultValue = "indigo") String tint, @RequestParam(name = "icon", defaultValue = "list") String icon,
+            @RequestParam(name = "who", defaultValue = "MODERATED") CustomTool.Who who,
+            @RequestParam(name = "membersOnly", defaultValue = "false") boolean membersOnly,
+            @RequestParam(name = "titleLabel", required = false) String titleLabel, @RequestParam(name = "bodyLabel", required = false) String bodyLabel,
+            @RequestParam(name = "tagLabel", required = false) String tagLabel, @RequestParam(name = "placeLabel", required = false) String placeLabel,
+            @RequestParam(name = "linkLabel", required = false) String linkLabel, @RequestParam(name = "noun", required = false) String noun,
+            @RequestParam(name = "onlyFor", required = false) Long onlyFor, RedirectAttributes redirect) {
+        String problem = maker.problem(name, Slugs.of(name));
+        if (problem == null && maker.all().size() >= 40) {
+            problem = "Forty made tools is the most the shelf holds.";
+        }
+        if (problem != null) {
+            redirect.addFlashAttribute("notice", problem + " Nothing was made.");
+            return "redirect:/super/features";
+        }
+        CustomTool tool = maker.make(name, groupName, kind, blurb, tint, icon, who, membersOnly, titleLabel, bodyLabel, tagLabel,
+                placeLabel, linkLabel, noun, onlyFor(onlyFor));
+        redirect.addFlashAttribute("notice", tool.getName() + " is on the tool shelf now, at /tools/" + tool.getKey() + ".");
+        return "redirect:/super/features";
+    }
+
+    @PostMapping("/features/{id}")
+    public String changeTool(@PathVariable("id") Long id, @RequestParam("name") String name,
+            @RequestParam(name = "groupName", required = false) String groupName, @RequestParam(name = "blurb", required = false) String blurb,
+            @RequestParam(name = "tint", defaultValue = "indigo") String tint, @RequestParam(name = "icon", defaultValue = "list") String icon,
+            @RequestParam(name = "who", defaultValue = "MODERATED") CustomTool.Who who,
+            @RequestParam(name = "membersOnly", defaultValue = "false") boolean membersOnly,
+            @RequestParam(name = "titleLabel", required = false) String titleLabel, @RequestParam(name = "bodyLabel", required = false) String bodyLabel,
+            @RequestParam(name = "tagLabel", required = false) String tagLabel, @RequestParam(name = "placeLabel", required = false) String placeLabel,
+            @RequestParam(name = "linkLabel", required = false) String linkLabel, @RequestParam(name = "noun", required = false) String noun,
+            @RequestParam(name = "onlyFor", required = false) Long onlyFor, RedirectAttributes redirect) {
+        if (name == null || name.isBlank()) {
+            redirect.addFlashAttribute("notice", "Give the tool a name. Nothing was changed.");
+        } else {
+            maker.change(id, name, groupName, blurb, tint, icon, who, membersOnly, titleLabel, bodyLabel, tagLabel, placeLabel, linkLabel, noun, onlyFor(onlyFor));
+            redirect.addFlashAttribute("notice", "Tool saved.");
+        }
+        return "redirect:/super/features";
+    }
+
+    @PostMapping("/features/{id}/toggle")
+    public String toggleTool(@PathVariable("id") Long id, RedirectAttributes redirect) {
+        CustomTool tool = maker.toggle(id);
+        redirect.addFlashAttribute("notice", tool.isActive() ? tool.getName() + " is back on the shelf."
+                : tool.getName() + " is off the shelf. Its posts are kept.");
+        return "redirect:/super/features";
     }
 
     /** Only paths inside the console are followed back to. */

@@ -35,6 +35,16 @@
           <span class="field__hint small muted">Your registration goes to that institution&rsquo;s alumni office, which checks it.</span>
           <span class="field__error" th:if="${#fields.hasErrors('institutionId')}" th:errors="*{institutionId}">Error</span>
         </div>
+        <!-- Each institution's own questions. The page shows only the chosen institution's; without scripts all are shown, each under its name. -->
+        <th:block th:each="i : ${institutions}" th:with="asked=${extraFields[i.id]}">
+          <fieldset class="field field--wide extra" th:if="${asked != null or i.welcome != null}" th:attr="data-extra-for=${i.id}">
+            <legend class="field__label" th:text="'For alumni of ' + ${i.name}">For alumni of YIT</legend>
+            <p class="extra__note" th:if="${i.welcome != null}" th:text="${i.welcome}">A line from the institution.</p>
+            <div class="extra__grid" th:if="${asked != null}">
+              <th:block th:each="f : ${asked}"><div th:replace="~{fragments/parts :: extra(${f}, ${extraValues[f.inputName]}, ${extraErrors[f.inputName]})}"></div></th:block>
+            </div>
+          </fieldset>
+        </th:block>
         <div class="field">
           <label class="field__label" for="programmeId">Programme</label>
           <select th:field="*{programmeId}">

@@ -12,7 +12,7 @@
       </span>
     </a>
     <nav class="site-nav" aria-label="Main">
-      <a th:each="l : ${@site.nav}" th:href="${l.href}" th:text="${l.label}"
+      <a th:each="l : ${@site.nav}" th:if="${@access.opens(l.href)}" th:href="${l.href}" th:text="${l.label}"
          th:attr="aria-current=${path != null and #strings.startsWith(path, l.href)} ? 'page'">Link</a>
     </nav>
     <div class="site-actions">
@@ -40,12 +40,12 @@
       <button class="menu-btn" type="button" data-menu-close>Close</button>
     </div>
     <ul class="menu__list">
-      <li th:each="l, s : ${@site.nav}" th:style="'--i:' + ${s.index}">
+      <li th:each="l, s : ${@site.nav}" th:if="${@access.opens(l.href)}" th:style="'--i:' + ${s.index}">
         <a th:href="${l.href}"><span th:text="${l.label}">Link</span><span class="arrow" aria-hidden="true">&rarr;</span></a>
       </li>
     </ul>
     <div class="menu__more">
-      <a th:each="l : ${@site.more}" th:href="${l.href}" th:text="${l.label}">Link</a>
+      <a th:each="l : ${@site.more}" th:if="${@access.opens(l.href)}" th:href="${l.href}" th:text="${l.label}">Link</a>
       <th:block th:if="${!@site.signedIn}">
         <a th:href="@{/login}">Sign in</a>
         <a th:href="@{/register}">Register as alumni</a>
@@ -62,8 +62,8 @@
 <!-- Shown on phone-width screens only: the four places people go most, and the full menu. -->
 <nav class="tabbar" th:fragment="tabbar" aria-label="Quick links">
   <a th:href="@{/}" th:attr="aria-current=${path == '/'} ? 'page'"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9v10.2h4.6v-5.6h3.8v5.6h4.6V9"/></svg></span>Home</a>
-  <a th:href="@{/directory}" th:attr="aria-current=${path != null and (#strings.startsWith(path, '/directory') or #strings.startsWith(path, '/alumni'))} ? 'page'"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.5c.6-3.4 3.1-5.4 6.2-5.4s5.6 2 6.2 5.4"/><circle cx="17.2" cy="9.3" r="2.6"/><path d="M16.4 14.3c2.6.1 4.3 1.8 4.8 4.6"/></svg></span>Directory</a>
-  <a th:href="@{/jobs}" th:attr="aria-current=${path != null and #strings.startsWith(path, '/jobs')} ? 'page'"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.6"/><path d="M8.8 7V5.4c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6V7"/><path d="M3 12.6h18"/><path d="M12 11.4v2.4"/></svg></span>Jobs</a>
+  <a th:if="${@access.opens('/directory')}" th:href="@{/directory}" th:attr="aria-current=${path != null and (#strings.startsWith(path, '/directory') or #strings.startsWith(path, '/alumni'))} ? 'page'"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.5c.6-3.4 3.1-5.4 6.2-5.4s5.6 2 6.2 5.4"/><circle cx="17.2" cy="9.3" r="2.6"/><path d="M16.4 14.3c2.6.1 4.3 1.8 4.8 4.6"/></svg></span>Directory</a>
+  <a th:if="${@access.opens('/jobs')}" th:href="@{/jobs}" th:attr="aria-current=${path != null and #strings.startsWith(path, '/jobs')} ? 'page'"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.6"/><path d="M8.8 7V5.4c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6V7"/><path d="M3 12.6h18"/><path d="M12 11.4v2.4"/></svg></span>Jobs</a>
   <a th:href="@{/tools}" th:attr="aria-current=${path != null and #strings.startsWith(path, '/tools')} ? 'page'"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><circle cx="17" cy="17" r="3.6"/></svg></span>Tools</a>
   <button type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false"><span class="tabbar__ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h10"/></svg></span>More</button>
 </nav>

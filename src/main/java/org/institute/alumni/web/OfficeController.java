@@ -10,9 +10,6 @@ import org.institute.alumni.config.ToolShelf;
 import org.institute.alumni.domain.Alumnus;
 import org.institute.alumni.domain.ToolEntry;
 import org.institute.alumni.repository.AlumnusRepository;
-import org.institute.alumni.repository.ChapterRepository;
-import org.institute.alumni.repository.PledgeRepository;
-import org.institute.alumni.repository.RsvpRepository;
 import org.institute.alumni.repository.SiteFigureRepository;
 import org.institute.alumni.repository.ToolEntryRepository;
 import org.institute.alumni.service.InsightsService;
@@ -34,11 +31,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin")
 public class OfficeController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.CustomFields extras;
+
     private final InsightsService insights;
     private final AlumnusRepository alumni;
-    private final ChapterRepository chapters;
-    private final RsvpRepository rsvps;
-    private final PledgeRepository pledges;
     private final ToolEntryRepository entries;
     private final SiteFigureRepository figures;
     private final RegistrationService registration;
@@ -46,15 +43,14 @@ public class OfficeController {
     private final OfficeLog log;
     private final Site site;
     private final org.institute.alumni.config.Access access;
+    private final org.institute.alumni.repository.InstitutionRepository institutions;
 
-    public OfficeController(org.institute.alumni.config.Access access, InsightsService insights, AlumnusRepository alumni, ChapterRepository chapters, RsvpRepository rsvps,
-            PledgeRepository pledges, ToolEntryRepository entries, SiteFigureRepository figures,
-            RegistrationService registration, ToolShelf shelf, OfficeLog log, Site site) {
+    public OfficeController(org.institute.alumni.config.Access access, InsightsService insights, AlumnusRepository alumni,
+            ToolEntryRepository entries, SiteFigureRepository figures,
+            RegistrationService registration, ToolShelf shelf, OfficeLog log, Site site,
+            org.institute.alumni.repository.InstitutionRepository institutions) {
         this.insights = insights;
         this.alumni = alumni;
-        this.chapters = chapters;
-        this.rsvps = rsvps;
-        this.pledges = pledges;
         this.entries = entries;
         this.figures = figures;
         this.registration = registration;
@@ -62,6 +58,7 @@ public class OfficeController {
         this.log = log;
         this.site = site;
         this.access = access;
+        this.institutions = institutions;
     }
 
     /** The approved members the signed-in admin looks after: their own institution, or everyone for the super admin. */
@@ -70,19 +67,21 @@ public class OfficeController {
                 .orElseGet(alumni::findByApprovedTrueOrderByFullNameAsc);
     }
 
+    /**
+     * Reports. An admin sees their own institution. The platform team sees every institution together, or
+     * the one picked in the filter above the charts.
+     */
     @GetMapping("/insights")
-    public String insights(Model model) {
-        model.addAttribute("total", alumni.countByApprovedTrue());
-        model.addAttribute("waiting", alumni.countByApprovedFalse());
-        model.addAttribute("chapters", chapters.count());
-        model.addAttribute("rsvps", rsvps.count());
-        model.addAttribute("pledged", pledges.totalPledged());
-        model.addAttribute("byProgramme", insights.byProgramme());
-        model.addAttribute("byDecade", insights.byDecade());
-        model.addAttribute("byCountry", insights.byCountry());
-        model.addAttribute("byCity", insights.byCity());
-        model.addAttribute("byEmployer", insights.byEmployer());
-        model.addAttribute("completeness", insights.completeness());
+    public String insights(@org.springframework.web.bind.annotation.RequestParam(name = "institution", required = false) Long institution, Model model) {
+        org.institute.alumni.domain.Institution scope = access.scope().orElse(null);
+        if (access.isSuper()) {
+            model.addAttribute("choices", institutions.findAllByOrderByNameAsc());
+            if (institution != null) {
+                scope = institutions.findById(institution).orElse(null);
+            }
+            model.addAttribute("chosen", scope == null ? null : scope.getId());
+        }
+        model.addAttribute("report", insights.report(scope));
         return "admin/insights";
     }
 
@@ -90,12 +89,24 @@ public class OfficeController {
     @GetMapping("/export/alumni.csv")
     public ResponseEntity<byte[]> export() {
         StringBuilder csv = new StringBuilder("\uFEFF");
-        csv.append("Name,Institution,Programme,Batch,Roll number,Role,Employer,City,Country,Email,Phone\r\n");
+        csv.append("Name,Institution,Programme,Batch,Roll number,Role,Employer,City,Country,Email,Phone");
+        // Each institution's own questions follow as columns: an admin gets theirs, the platform team gets all of them.
+        boolean every = access.scope().isEmpty();
+        List<org.institute.alumni.domain.CustomField> asked = access.scope().map(extras::active).orElseGet(extras::everyActive);
+        for (org.institute.alumni.domain.CustomField field : asked) {
+            csv.append(',').append(cell(every ? field.getLabel() + " (" + field.getInstitution().getShortName() + ")" : field.getLabel()));
+        }
+        csv.append("\r\n");
         List<Alumnus> all = approvedInScope();
+        java.util.Map<Long, java.util.Map<Long, String>> answers = asked.isEmpty() ? java.util.Map.of() : extras.printed(all);
         for (Alumnus a : all) {
             csv.append(String.join(",", cell(a.getFullName()), cell(a.getInstitution() == null ? "" : a.getInstitution().getShortName()), cell(a.getProgramme().getCode()),
                     cell(String.valueOf(a.getBatch().getYear())), cell(a.getRollNumber()), cell(a.getRoleTitle()),
                     cell(a.getCompany()), cell(a.getCity()), cell(a.getCountry()), cell(a.getEmail()), cell(a.getPhone())));
+            java.util.Map<Long, String> mine = answers.getOrDefault(a.getId(), java.util.Map.of());
+            for (org.institute.alumni.domain.CustomField field : asked) {
+                csv.append(',').append(cell(mine.get(field.getId())));
+            }
             csv.append("\r\n");
         }
         log.record("Exported the directory", all.size() + " records as a CSV file");

@@ -38,6 +38,14 @@ public class Institution {
 
     private boolean active = true;
 
+    /** A line this institution's alumni read when they register and on their Account page. */
+    @Size(max = 280) @Column(length = 280)
+    private String welcome;
+
+    /** Keys of the sections switched off for this institution's people, separated by commas. Empty means all are on. */
+    @Column(length = 1500)
+    private String featuresOff;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Long getId() { return id; }
@@ -54,6 +62,23 @@ public class Institution {
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public String getWelcome() { return welcome; }
+    public void setWelcome(String welcome) { this.welcome = welcome == null || welcome.isBlank() ? null : welcome.trim(); }
+
+    /** The sections switched off here. */
+    public java.util.Set<String> getOff() {
+        java.util.Set<String> off = new java.util.TreeSet<>();
+        if (featuresOff != null) {
+            for (String key : featuresOff.split(",")) {
+                if (!key.isBlank()) { off.add(key.trim()); }
+            }
+        }
+        return off;
+    }
+    public void setOff(java.util.Collection<String> keys) {
+        this.featuresOff = keys == null || keys.isEmpty() ? null : String.join(",", new java.util.TreeSet<>(keys));
+    }
+    public boolean isOff(String key) { return featuresOff != null && getOff().contains(key); }
     public String getPlace() {
         if (city == null || city.isBlank()) { return state == null ? "" : state; }
         return state == null || state.isBlank() ? city : city + ", " + state;

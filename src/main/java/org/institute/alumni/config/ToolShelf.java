@@ -42,6 +42,10 @@ public class ToolShelf {
         public String linkLabel;
         public String noun = "entry";
         public String photo = "kahn_lawn";
+        /** True for a tool the platform team made from the console. */
+        public boolean made;
+        /** The one institution a made tool is for; null when it is for every institution. */
+        public Long onlyFor;
 
         Tool(String group, String key, String name, Kind kind, String href, String tint, String icon, String blurb) {
             this.group = group;
@@ -54,14 +58,14 @@ public class ToolShelf {
             this.blurb = blurb;
         }
 
-        Tool office() { office = true; return this; }
-        Tool moderated() { moderated = true; return this; }
-        Tool membersOnly() { membersOnly = true; return this; }
-        Tool privateReplies() { privateReplies = true; return this; }
-        Tool dated() { dated = true; return this; }
-        Tool noun(String n) { noun = n; return this; }
-        Tool photo(String p) { photo = p; return this; }
-        Tool fields(String title, String body, String tag, String place, String link) {
+        public Tool office() { office = true; return this; }
+        public Tool moderated() { moderated = true; return this; }
+        public Tool membersOnly() { membersOnly = true; return this; }
+        public Tool privateReplies() { privateReplies = true; return this; }
+        public Tool dated() { dated = true; return this; }
+        public Tool noun(String n) { noun = n; return this; }
+        public Tool photo(String p) { photo = p; return this; }
+        public Tool fields(String title, String body, String tag, String place, String link) {
             titleLabel = title; bodyLabel = body; tagLabel = tag; placeLabel = place; linkLabel = link;
             return this;
         }
@@ -115,8 +119,14 @@ public class ToolShelf {
         Map.entry("heart", "<path d='M12 20.5S3.5 15 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 5.8-8.5 11.3-8.5 11.3z'/>")
     );
 
+    /** The built-in tools, as the constructor lists them. */
     private final List<Group> groups = new ArrayList<>();
     private final Map<String, Tool> byKey = new LinkedHashMap<>();
+    /** Built-in tools plus the made ones: what every page reads. Swapped whole when a made tool changes. */
+    private volatile List<Group> allGroups = List.of();
+    private volatile Map<String, Tool> allByKey = Map.of();
+
+    public static final List<String> TINTS = List.of("indigo", "green", "amber", "pink", "sky", "violet", "red", "slate");
 
     public ToolShelf() {
         String g = "Start here";
@@ -181,6 +191,51 @@ public class ToolShelf {
         link(g, "tool-shelf", "Tool shelf", "/admin/tools", "red", "grid", "Posts waiting, tool by tool.");
         link(g, "activity-log", "Activity log", "/admin/log", "slate", "list", "Who did what, and when.");
         link(g, "settings", "Settings", "/admin/settings", "indigo", "gear", "Identity and home page figures.");
+        setMade(List.of());
+    }
+
+    /** A tool made from the console. Its key must not be one of the built-in keys. */
+    public static Tool made(String group, String key, String name, Kind kind, String tint, String icon, String blurb) {
+        Tool tool = new Tool(group, key, name, kind == Kind.LINK ? Kind.BOARD : kind, null, tint, icon, blurb);
+        tool.made = true;
+        return tool;
+    }
+
+    /** Replaces the made tools. They follow the built-in ones; a new group goes before the Admin group. */
+    public synchronized void setMade(List<Tool> made) {
+        List<Group> all = new ArrayList<>();
+        Map<String, Tool> keys = new LinkedHashMap<>(byKey);
+        for (Group g : groups) {
+            Group copy = new Group(g.name);
+            copy.tools.addAll(g.tools);
+            all.add(copy);
+        }
+        for (Tool tool : made) {
+            if (keys.containsKey(tool.key)) {
+                continue;
+            }
+            Group group = all.stream().filter(x -> x.name.equals(tool.group)).findFirst().orElse(null);
+            if (group == null) {
+                group = new Group(tool.group);
+                int admin = 0;
+                while (admin < all.size() && !all.get(admin).name.equals("Admin")) { admin++; }
+                all.add(admin, group);
+            }
+            group.tools.add(tool);
+            keys.put(tool.key, tool);
+        }
+        allByKey = keys;
+        allGroups = List.copyOf(all);
+    }
+
+    /** True for a key the built-in tools already use. */
+    public boolean isBuiltIn(String key) { return byKey.containsKey(key); }
+
+    /** The names of the small drawings a tool can wear. */
+    public List<String> getIconNames() { return ICONS.keySet().stream().sorted().toList(); }
+
+    public static String svg(String icon) {
+        return "<svg viewBox=\"0 0 24 24\" focusable=\"false\">" + ICONS.getOrDefault(icon, ICONS.get("list")) + "</svg>";
     }
 
     private Tool link(String group, String key, String name, String href, String tint, String icon, String blurb) {
@@ -208,8 +263,9 @@ public class ToolShelf {
                 .stream().map(key -> byKey.get(key)).toList();
     }
 
-    public List<Group> getGroups() { return groups; }
-    public Optional<Tool> find(String key) { return Optional.ofNullable(byKey.get(key)); }
-    public int getCount() { return byKey.size(); }
-    public List<Tool> getBoards() { return byKey.values().stream().filter(tool -> tool.isBoard()).toList(); }
+    public List<Group> getGroups() { return allGroups; }
+    public Optional<Tool> find(String key) { return Optional.ofNullable(allByKey.get(key)); }
+    public int getCount() { return allByKey.size(); }
+    public List<Tool> getBoards() { return allByKey.values().stream().filter(tool -> tool.isBoard()).toList(); }
+    public List<Tool> getAll() { return List.copyOf(allByKey.values()); }
 }

@@ -2,58 +2,67 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Reports', 'kahn_lawn', ~{::main})}">
 <body>
 <main id="main">
-  <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Reports', 'Where our alumni are, what they studied and how complete the records are.', 'kahn_lawn')}"></section>
+  <section th:replace="~{fragments/parts :: pagehead(${report.platform} ? 'Platform team' : 'Alumni office', 'Reports and analytics', 'Who the members are, how fast the network is growing, how complete the records are, and what people use.', 'kahn_lawn')}"></section>
   <div class="page"><div class="wrap">
     <nav th:replace="~{fragments/parts :: officenav}"></nav>
 
-    <section aria-label="Counts" class="counts">
-      <p class="figure"><span class="figure__n" th:text="${@fmt.group(total)}">304</span><span class="figure__label">approved alumni on this site</span></p>
-      <p class="figure"><span class="figure__n" th:text="${waiting}">1</span><span class="figure__label">registrations waiting</span></p>
-      <p class="figure"><span class="figure__n" th:text="${chapters}">20</span><span class="figure__label">chapters</span></p>
-      <p class="figure"><span class="figure__n" th:text="${rsvps}">0</span><span class="figure__label">reunion replies</span></p>
-      <p class="figure"><span class="figure__n" th:text="${@fmt.inr(pledged)}">₹0</span><span class="figure__label">pledged</span></p>
+    <!-- One filter, above everything it scopes. Only the platform team has more than one institution to pick from. -->
+    <form class="vizfilter" th:if="${choices != null}" th:action="@{/admin/insights}" method="get">
+      <label for="f-inst">Institution</label>
+      <select id="f-inst" name="institution" data-autosubmit>
+        <option value="">All institutions</option>
+        <option th:each="i : ${choices}" th:value="${i.id}" th:selected="${chosen != null and i.id == chosen}" th:text="${i.name}">Institution</option>
+      </select>
+      <button class="btn btn--small btn--line" type="submit">Show</button>
+    </form>
+    <p class="vizscope">Showing <strong th:text="${report.scope}">Your Institute of Technology</strong>. Figures are counted when the page opens.</p>
+
+    <section class="stats" aria-label="Headline figures">
+      <th:block th:each="s : ${report.stats}"><div th:replace="~{fragments/charts :: stat(${s})}"></div></th:block>
     </section>
-    <div class="panel export">
+
+    <div class="vizgrid">
+      <figure th:replace="~{fragments/charts :: lines('Members joining', ${report.platform} ? 'Approved members by the month they joined, last 12 months, for each institution' : 'Approved members by the month they joined, last 12 months', ${report.joining}, 'members')}"></figure>
+
+      <th:block th:if="${report.platform}">
+        <figure th:replace="~{fragments/charts :: ranked('Members by institution', 'Approved members', ${report.byInstitution}, 'members')}"></figure>
+        <figure th:replace="~{fragments/charts :: columns('Office activity', 'Entries in the activity log each day, last 14 days', ${report.activity}, 'entries')}"></figure>
+      </th:block>
+
+      <figure th:replace="~{fragments/charts :: columns('By decade of graduation', 'Approved members', ${report.byDecade}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('By programme', 'Approved members', ${report.byProgramme}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Top cities', 'Where members live now', ${report.byCity}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Top employers', 'Where members work now', ${report.byEmployer}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Top countries', 'Where members live now', ${report.byCountry}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ratios('How complete the records are', 'Share of approved members with each detail on record', ${report.completeness})}"></figure>
+      <figure th:replace="~{fragments/charts :: ratios('Funds against their goals', 'Raised so far, as recorded by the office', ${report.funds})}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Most used tools', 'Posts in each tool, across the whole network', ${report.byTool}, 'posts')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Jobs by area', 'Openings posted by alumni, across the whole network', ${report.byJobArea}, 'openings')}"></figure>
+    </div>
+
+    <section class="stack-s" th:if="${report.platform and !report.institutions.isEmpty()}" aria-labelledby="cmp-h">
+      <h2 class="h3" id="cmp-h">Institutions side by side</h2>
+      <div class="tablewrap">
+        <table class="cmp">
+          <thead><tr><th scope="col">Institution</th><th scope="col" class="num">Members</th><th scope="col" class="num">Waiting</th><th scope="col" class="num">Joined, 30 days</th><th scope="col" class="num">Admins</th><th scope="col" class="num">Records complete</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr th:each="i : ${report.institutions}">
+              <th scope="row"><a class="text-link" th:href="@{/admin/insights(institution=${i.id})}" th:text="${i.name}">Institution</a></th>
+              <td class="num" th:text="${@fmt.group(i.members)}">300</td>
+              <td class="num" th:text="${i.waiting}">1</td>
+              <td class="num" th:text="${i.joined}">4</td>
+              <td class="num" th:text="${i.admins}">1</td>
+              <td class="num" th:text="${i.complete + '%'}">92%</td>
+              <td><span class="pill" th:classappend="${i.active} ? 'pill--ok' : 'pill--off'" th:text="${i.active} ? 'Open' : 'Closed'">Open</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="panel export" th:if="${@access.can('MEMBERS')}">
       <div><strong>Download the directory</strong><br><span class="small muted">Every approved record as a CSV file that opens in Excel. Each download is written to the activity log.</span></div>
       <a class="btn" th:href="@{/admin/export/alumni.csv}">Download CSV</a>
-    </div>
-    <div class="cols">
-      <section class="stack-s" aria-labelledby="r1">
-        <h2 class="h3" id="r1">By programme</h2>
-        <ul class="bars">
-          <li th:each="s : ${byProgramme}"><span class="bars__label" th:text="${s.label}">Label</span><span class="bars__n" th:text="${@fmt.group(s.count)} + ' · ' + ${s.share} + '%'">120 · 40%</span><span class="bar bar--paper" data-reveal aria-hidden="true" th:style="'--v:' + ${s.bar}"><span></span></span></li>
-        </ul>
-      </section>
-      <section class="stack-s" aria-labelledby="r2">
-        <h2 class="h3" id="r2">By decade of graduation</h2>
-        <ul class="bars">
-          <li th:each="s : ${byDecade}"><span class="bars__label" th:text="${s.label}">Label</span><span class="bars__n" th:text="${@fmt.group(s.count)} + ' · ' + ${s.share} + '%'">120 · 40%</span><span class="bar bar--paper" data-reveal aria-hidden="true" th:style="'--v:' + ${s.bar}"><span></span></span></li>
-        </ul>
-      </section>
-      <section class="stack-s" aria-labelledby="r3">
-        <h2 class="h3" id="r3">Top countries</h2>
-        <ul class="bars">
-          <li th:each="s : ${byCountry}"><span class="bars__label" th:text="${s.label}">Label</span><span class="bars__n" th:text="${@fmt.group(s.count)} + ' · ' + ${s.share} + '%'">120 · 40%</span><span class="bar bar--paper" data-reveal aria-hidden="true" th:style="'--v:' + ${s.bar}"><span></span></span></li>
-        </ul>
-      </section>
-      <section class="stack-s" aria-labelledby="r4">
-        <h2 class="h3" id="r4">Top cities</h2>
-        <ul class="bars">
-          <li th:each="s : ${byCity}"><span class="bars__label" th:text="${s.label}">Label</span><span class="bars__n" th:text="${@fmt.group(s.count)} + ' · ' + ${s.share} + '%'">120 · 40%</span><span class="bar bar--paper" data-reveal aria-hidden="true" th:style="'--v:' + ${s.bar}"><span></span></span></li>
-        </ul>
-      </section>
-      <section class="stack-s" aria-labelledby="r5">
-        <h2 class="h3" id="r5">Top employers</h2>
-        <ul class="bars">
-          <li th:each="s : ${byEmployer}"><span class="bars__label" th:text="${s.label}">Label</span><span class="bars__n" th:text="${@fmt.group(s.count)} + ' · ' + ${s.share} + '%'">120 · 40%</span><span class="bar bar--paper" data-reveal aria-hidden="true" th:style="'--v:' + ${s.bar}"><span></span></span></li>
-        </ul>
-      </section>
-      <section class="stack-s" aria-labelledby="r6">
-        <h2 class="h3" id="r6">How complete the records are</h2>
-        <ul class="bars">
-          <li th:each="s : ${completeness}"><span class="bars__label" th:text="${s.label}">Label</span><span class="bars__n" th:text="${@fmt.group(s.count)} + ' · ' + ${s.share} + '%'">120 · 40%</span><span class="bar bar--paper" data-reveal aria-hidden="true" th:style="'--v:' + ${s.bar}"><span></span></span></li>
-        </ul>
-      </section>
     </div>
   </div></div>
 </main>

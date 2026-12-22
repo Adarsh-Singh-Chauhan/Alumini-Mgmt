@@ -15,4 +15,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     java.util.List<UserAccount> findByRoleOrderByEmailAsc(org.institute.alumni.domain.Role role);
     java.util.List<UserAccount> findByRoleAndInstitutionOrderByEmailAsc(org.institute.alumni.domain.Role role, org.institute.alumni.domain.Institution institution);
     long countByRole(org.institute.alumni.domain.Role role);
+    long countByRoleAndMobileIsNotNull(Role role);
+
+    @Query("select u.institution.id, count(u) from UserAccount u where u.role = :role group by u.institution.id")
+    List<Object[]> countByRoleForEachInstitution(@org.springframework.data.repository.query.Param("role") Role role);
 }

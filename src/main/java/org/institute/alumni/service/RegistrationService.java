@@ -29,6 +29,13 @@ public class RegistrationService {
         this.institutions = institutions;
     }
 
+    private org.institute.alumni.repository.CustomAnswerRepository answers;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setAnswers(org.institute.alumni.repository.CustomAnswerRepository answers) {
+        this.answers = answers;
+    }
+
     public RegistrationService(AlumnusRepository alumni, UserAccountRepository accounts, ProgrammeRepository programmes,
             BatchRepository batches, PasswordEncoder encoder) {
         this.alumni = alumni;
@@ -114,6 +121,7 @@ public class RegistrationService {
             throw new IllegalStateException("This member is already approved");
         }
         accounts.findByAlumnus(a).ifPresent(accounts::delete);
+        answers.deleteByAlumnus(a);
         alumni.delete(a);
     }
 }

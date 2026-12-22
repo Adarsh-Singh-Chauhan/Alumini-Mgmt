@@ -6,11 +6,7 @@
   <div class="page"><div class="wrap">
     <p th:replace="~{fragments/parts :: notice}"></p>
     <div th:replace="~{super/parts :: credentials}"></div>
-    <nav class="subnav" aria-label="Console">
-      <a th:href="@{/super}">Institutions</a>
-      <a th:href="@{/super/admins}">Admins and privileges</a>
-      <a th:href="@{/admin}">Admin desk, all institutions</a>
-    </nav>
+    <nav th:replace="~{super/parts :: nav}"></nav>
     <section class="stack-s">
       <h2 class="h3">What each privilege allows</h2>
       <dl class="privkey"><div th:each="pr : ${privileges}"><dt th:text="${pr.label}">Members</dt><dd th:text="${pr.detail}">detail</dd></div></dl>

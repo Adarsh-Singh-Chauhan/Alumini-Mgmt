@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Not switched on', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Not switched on', ${feature}, 'This section is not part of what your institution uses.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <section class="panel stack-s offnote">
+      <h2 class="h3"><span th:text="${feature}">Jobs</span> is switched off for <span th:text="${institution}">your institution</span></h2>
+      <p>The platform team sets up which sections each college or school gets. This one is off for yours, so it is not in your menus.</p>
+      <p>If your alumni office would like it, ask them to write to the platform team. It can be switched on at once.</p>
+      <p><a class="btn" th:href="@{/tools}">See the tools you have</a> <a class="btn btn--line" th:href="@{/}">Go home</a></p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

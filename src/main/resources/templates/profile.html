@@ -20,6 +20,7 @@
             <dt>Phone</dt>
             <dd th:if="${a.showPhone and a.phone != null}" th:text="${a.phone}">+91</dd>
             <dd class="muted" th:unless="${a.showPhone and a.phone != null}">Kept private</dd>
+            <th:block th:each="x : ${extras}"><dt th:text="${x.label}">Question</dt><dd th:text="${x.value}">Answer</dd></th:block>
           </th:block>
         </dl>
         <p class="notice" th:if="${!@site.signedIn}">Signed-out visitors see name, programme, year and city. <a class="text-link" th:href="@{/login}">Sign in</a> for the rest of the profile.</p>

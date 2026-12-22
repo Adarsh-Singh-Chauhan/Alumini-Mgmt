@@ -12,6 +12,16 @@
   <p class="small">Give this to the institution&rsquo;s alumni office by a safe route (in person or by phone). They can sign in at <code th:text="@{/login}">/login</code>.</p>
 </section>
 
+<!-- The console's own menu, the same on each of its pages. -->
+<nav class="subnav" aria-label="Console" th:fragment="nav">
+  <a th:href="@{/super}" th:attr="aria-current=${path == '/super'} ? 'page'">Institutions</a>
+  <a th:href="@{/super/admins}" th:attr="aria-current=${path == '/super/admins'} ? 'page'">Admins and privileges</a>
+  <a th:href="@{/super/features}" th:attr="aria-current=${path == '/super/features'} ? 'page'">Tools and features</a>
+  <a th:href="@{/super/analytics}">Analytics</a>
+  <a th:href="@{/admin}">Admin desk, all institutions</a>
+  <a th:href="@{/admin/log}">Activity log</a>
+</nav>
+
 <!-- Privilege checkboxes for one admin, saved on their own. -->
 <form class="privform" th:fragment="privform(a, back)" th:action="@{/super/admins/{id}/privileges(id=${a.id})}" method="post">
   <input type="hidden" name="back" th:value="${back}">

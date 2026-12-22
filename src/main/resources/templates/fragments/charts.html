@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Charts for the reports pages. Each is drawn by the server from numbers the service has already placed,
+     so it reads without scripts; the script only adds the hover and keyboard read-out. Every chart has a
+     table of the same numbers under "Show as a table". -->
+
+<!-- One headline number, with its change on an earlier period when there is one. -->
+<div class="stat" th:fragment="stat(s)">
+  <span class="stat__label" th:text="${s.label}">Approved members</span>
+  <strong class="stat__value" th:text="${s.value}">304</strong>
+  <span class="stat__delta" th:if="${s.delta != null}" th:classappend="${s.direction gt 0} ? 'is-up' : (${s.direction lt 0} ? 'is-down' : '')">
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" th:if="${s.direction != 0}"><path d="M6 2.2 10.6 9.6H1.4z"/></svg>
+    <span th:text="${s.delta}">+4 on the 30 days before</span>
+  </span>
+  <span class="stat__note" th:if="${s.note != null}" th:text="${s.note}">1 waiting for approval</span>
+</div>
+
+<!-- A ranked list: one bar a row, largest first, the count at the bar's end. -->
+<figure class="viz" th:fragment="ranked(title, note, rows, unit)" data-reveal>
+  <figcaption>
+    <h3 class="viz__title" th:text="${title}">By programme</h3>
+    <p class="viz__note" th:if="${note != null}" th:text="${note}">Approved members</p>
+  </figcaption>
+  <p class="viz__empty" th:if="${rows.isEmpty()}">Nothing to show yet.</p>
+  <th:block th:unless="${rows.isEmpty()}">
+    <ul class="hbars" data-viz="marks" tabindex="0" role="group" th:attr="aria-label=${title + '. Use the arrow keys to read each bar.'}">
+      <li th:each="b : ${rows}" data-mark th:attr="data-name=${b.label},data-value=${b.shown + ' ' + unit},data-note=${b.share + '% of the total'}">
+        <span class="hbars__name" th:text="${b.label}">B.Tech</span>
+        <span class="hbars__track"><span class="hbars__bar" th:style="'width:' + ${b.size} + '%'"></span></span>
+        <span class="hbars__n" th:text="${b.shown}">120</span>
+      </li>
+    </ul>
+    <details class="viz__table">
+      <summary>Show as a table</summary>
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col" class="num" th:text="${#strings.capitalize(unit)}">Members</th><th scope="col" class="num">Share</th></tr></thead>
+        <tbody><tr th:each="b : ${rows}"><th scope="row" th:text="${b.label}">B.Tech</th><td class="num" th:text="${b.shown}">120</td><td class="num" th:text="${b.share + '%'}">40%</td></tr></tbody>
+      </table>
+    </details>
+  </th:block>
+</figure>
+
+<!-- Columns in a fixed order (decades, days), on one scale that starts at zero. -->
+<figure class="viz" th:fragment="columns(title, note, chart, unit)" data-reveal>
+  <figcaption>
+    <h3 class="viz__title" th:text="${title}">By decade of graduation</h3>
+    <p class="viz__note" th:if="${note != null}" th:text="${note}">Approved members</p>
+  </figcaption>
+  <p class="viz__empty" th:if="${chart.empty}">Nothing to show yet.</p>
+  <th:block th:unless="${chart.empty}">
+    <div class="plot">
+      <div class="plot__ticks" aria-hidden="true"><span th:each="t : ${chart.ticks}" th:text="${t.label}">40</span></div>
+      <div class="plot__area" data-viz="marks" tabindex="0" role="group" th:attr="aria-label=${title + '. Use the arrow keys to read each column.'}">
+        <span class="plot__grid" th:each="t : ${chart.ticks}" th:style="'bottom:' + ${t.at} + '%'"></span>
+        <div class="vcols">
+          <div class="vcols__col" th:each="c : ${chart.columns}" data-mark th:attr="data-name=${c.label},data-value=${c.shown + ' ' + unit}">
+            <span class="vcols__bar" th:style="'height:' + ${c.height} + '%'"><b th:if="${c.capped}" th:text="${c.shown}">12</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="plot__names" aria-hidden="true"><span th:each="c : ${chart.columns}" th:classappend="${!c.named} ? 'is-quiet'" th:text="${c.label}">1990s</span></div>
+    </div>
+    <details class="viz__table">
+      <summary>Show as a table</summary>
+      <table>
+        <thead><tr><th scope="col">When</th><th scope="col" class="num" th:text="${#strings.capitalize(unit)}">Members</th></tr></thead>
+        <tbody><tr th:each="c : ${chart.columns}"><th scope="row" th:text="${c.label}">1990s</th><td class="num" th:text="${c.shown}">12</td></tr></tbody>
+      </table>
+    </details>
+  </th:block>
+</figure>
+
+<!-- Lines over time. One line gets a soft fill; several get a legend. The table under it feeds the read-out. -->
+<figure class="viz viz--wide" th:fragment="lines(title, note, chart, unit)" data-reveal>
+  <figcaption>
+    <h3 class="viz__title" th:text="${title}">Members joining</h3>
+    <p class="viz__note" th:if="${note != null}" th:text="${note}">Each month, last 12 months</p>
+  </figcaption>
+  <p class="viz__empty" th:if="${chart.empty}">Nobody has joined in this period yet.</p>
+  <th:block th:unless="${chart.empty}">
+    <ul class="viz__legend" th:unless="${chart.single}">
+      <li th:each="s : ${chart.series}"><i th:class="'key key--line key--' + ${s.slot}"></i><span th:text="${s.name}">YIT</span></li>
+    </ul>
+    <div class="plot plot--lines">
+      <div class="plot__ticks" aria-hidden="true"><span th:each="t : ${chart.ticks}" th:text="${t.label}">40</span></div>
+      <div class="plot__area" data-viz="lines" tabindex="0" role="group" th:attr="data-unit=${unit},aria-label=${title + '. Use the left and right arrow keys to read each month.'}">
+        <span class="plot__grid" th:each="t : ${chart.ticks}" th:style="'bottom:' + ${t.at} + '%'"></span>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polygon th:if="${chart.single}" class="area" th:attr="points=${chart.series[0].area}"/>
+          <polyline th:each="s : ${chart.series}" th:class="'line key--' + ${s.slot}" th:attr="points=${s.points},data-slot=${s.slot}"/>
+        </svg>
+        <span class="plot__dot plot__dot--end" th:each="s : ${chart.series}" th:classappend="'key--' + ${s.slot}" th:style="'left:100%;bottom:' + ${s.endAt} + '%'"></span>
+        <span class="plot__cross" hidden></span>
+      </div>
+      <div class="plot__names plot__names--marks" aria-hidden="true"><span th:each="m : ${chart.marks}" th:style="'left:' + ${m.at} + '%'" th:text="${m.label}">Jan</span></div>
+    </div>
+    <details class="viz__table">
+      <summary>Show as a table</summary>
+      <table>
+        <thead><tr><th scope="col">Month</th><th scope="col" class="num" th:each="s : ${chart.series}" th:text="${s.name}">YIT</th></tr></thead>
+        <tbody>
+          <tr th:each="m, st : ${chart.marks}"><th scope="row" th:text="${m.full}">January 2026</th><td class="num" th:each="s : ${chart.series}" th:text="${s.shown[st.index]}">12</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </th:block>
+</figure>
+
+<!-- Several ratios, each against its own whole: a name, a bar and a figure a row. -->
+<figure class="viz" th:fragment="ratios(title, note, rows)" data-reveal>
+  <figcaption>
+    <h3 class="viz__title" th:text="${title}">How complete the records are</h3>
+    <p class="viz__note" th:if="${note != null}" th:text="${note}">Share of approved members</p>
+  </figcaption>
+  <p class="viz__empty" th:if="${rows.isEmpty()}">Nothing to show yet.</p>
+  <ul class="meters" th:unless="${rows.isEmpty()}">
+    <li th:each="m : ${rows}">
+      <span class="meters__name" th:text="${m.label}">Email on record</span>
+      <span class="meters__n"><b th:text="${m.pct + '%'}">95%</b> <small th:text="${m.shown + ' of ' + m.whole}">290 of 304</small></span>
+      <span class="meters__track" aria-hidden="true"><span th:style="'width:' + ${m.pct} + '%'"></span></span>
+    </li>
+  </ul>
+</figure>
+
+</body>
+</html>

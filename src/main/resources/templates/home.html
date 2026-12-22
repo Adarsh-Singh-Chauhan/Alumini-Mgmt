@@ -113,7 +113,7 @@
       <a class="under-link" th:href="@{/tools}" th:text="'All ' + ${@tools.count} + ' tools'">All 35 tools</a>
     </div>
     <ul class="shelf__grid shelf__grid--home">
-      <li th:each="t : ${@tools.featured}" data-reveal>
+      <li th:each="t : ${@tools.featured}" th:if="${@access.has(t.key)}" data-reveal>
         <a class="tool" th:href="${t.path}" th:classappend="'tool--' + ${t.tint}">
           <span class="tool__icon" aria-hidden="true" th:utext="${t.svg}"></span>
           <span class="tool__name" th:text="${t.name}">Polls</span>

@@ -47,7 +47,7 @@
     <section class="stack-s" aria-labelledby="tools-h">
       <div class="sechead" data-reveal><h2 class="h2" id="tools-h">What is inside</h2><a class="under-link" th:href="@{/tools}">Open the tool shelf</a></div>
       <ul class="shelf__grid shelf__grid--home">
-        <li th:each="t : ${@tools.featured}" data-reveal>
+        <li th:each="t : ${@tools.featured}" th:if="${@access.has(t.key)}" data-reveal>
           <a class="tool" th:href="${t.path}" th:classappend="'tool--' + ${t.tint}">
             <span class="tool__icon" aria-hidden="true" th:utext="${t.svg}"></span>
             <span class="tool__name" th:text="${t.name}">Polls</span>

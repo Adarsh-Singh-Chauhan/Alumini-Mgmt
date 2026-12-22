@@ -25,9 +25,49 @@ public class Access {
     private final Site site;
     private final UserAccountRepository accounts;
 
-    public Access(Site site, UserAccountRepository accounts) {
+    private final ToolShelf shelf;
+    private final Features features;
+
+    public Access(Site site, UserAccountRepository accounts, ToolShelf shelf, Features features) {
         this.site = site;
         this.accounts = accounts;
+        this.shelf = shelf;
+        this.features = features;
+    }
+
+    /** The institution of whoever is signed in: an admin's, or a member's own. Empty for visitors and the super admin. */
+    public Optional<Institution> mine() {
+        if (isSuper()) {
+            return Optional.empty();
+        }
+        return account().map(a -> a.getInstitution() != null ? a.getInstitution()
+                : (a.getAlumnus() == null ? null : a.getAlumnus().getInstitution()));
+    }
+
+    /**
+     * Is this section on for whoever is looking? The platform team switches sections off for one institution;
+     * its members and its admin then do not get them. A tool made for one institution is only for its people.
+     */
+    public boolean has(String key) {
+        if (isSuper()) {
+            return true;
+        }
+        Institution mine = mine().orElse(null);
+        Long only = shelf.find(key).map(tool -> tool.onlyFor).orElse(null);
+        if (only != null && (mine == null || !only.equals(mine.getId()))) {
+            return false;
+        }
+        return mine == null || !mine.isOff(key);
+    }
+
+    /** True when a group on the tool shelf has at least one tool to show. */
+    public boolean any(ToolShelf.Group group) {
+        return group.tools.stream().anyMatch(tool -> has(tool.key));
+    }
+
+    /** The same question for a link: true unless the link leads to a section that is off. */
+    public boolean opens(String path) {
+        return features.at(path).map(feature -> has(feature.key())).orElse(true);
     }
 
     /** The signed-in account, loaded once per request. */

@@ -37,6 +37,9 @@ public class AuthController {
             "off", "Signing in with a code is not switched on for this site yet. Please sign in with your email and password.",
             "failed", "The code could not be sent just now. Please try again, or sign in with your email and password.");
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.CustomFields extras;
+
     private final RegistrationService registration;
     private final ProgrammeRepository programmes;
     private final InstitutionRepository institutions;
@@ -79,6 +82,12 @@ public class AuthController {
     private void lists(Model model, GoogleSignIn.Signup fromGoogle) {
         model.addAttribute("programmes", programmes.findAllByOrderByCodeAsc());
         model.addAttribute("institutions", institutions.findByActiveTrueOrderByNameAsc());
+        // What each institution asks on top of the standard questions.
+        model.addAttribute("extraFields", extras.atRegistration());
+        if (!model.containsAttribute("extraValues")) {
+            model.addAttribute("extraValues", Map.of());
+            model.addAttribute("extraErrors", Map.of());
+        }
         model.addAttribute("googleOn", google.isOn());
         model.addAttribute("fromGoogle", fromGoogle);
         model.addAttribute("codeSignIn", otp.isAvailable());
@@ -111,7 +120,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@ModelAttribute("form") RegistrationForm form, BindingResult errors, Model model,
-            HttpServletRequest request, RedirectAttributes redirect) {
+            @RequestParam Map<String, String> sent, HttpServletRequest request, RedirectAttributes redirect) {
         GoogleSignIn.Signup fromGoogle = fromGoogle(request);
         if (fromGoogle != null) {
             // The email Google confirmed, whatever the form sent; and no password, because Google is the sign-in.
@@ -151,11 +160,25 @@ public class AuthController {
                 errors.rejectValue("password", "size", "Use at least 10 characters");
             }
         }
-        if (errors.hasErrors()) {
+        // The chosen institution's own questions, checked with the rest.
+        java.util.List<org.institute.alumni.domain.CustomField> asked = java.util.List.of();
+        org.institute.alumni.service.CustomFields.Checked checked = null;
+        if (!errors.hasFieldErrors("institutionId")) {
+            asked = extras.atRegistration(institutions.findById(form.getInstitutionId()).orElse(null));
+            checked = extras.check(asked, sent);
+        }
+        if (errors.hasErrors() || (checked != null && !checked.ok())) {
+            Map<String, String> typed = new java.util.LinkedHashMap<>();
+            sent.forEach((name, value) -> { if (name.startsWith("extra_")) { typed.put(name, value); } });
+            model.addAttribute("extraValues", typed);
+            model.addAttribute("extraErrors", checked == null ? Map.of() : checked.errors());
             lists(model, fromGoogle);
             return "register";
         }
-        registration.register(form);
+        org.institute.alumni.domain.Alumnus made = registration.register(form);
+        if (checked != null) {
+            extras.save(made, asked, checked);
+        }
         if (fromGoogle != null) {
             request.getSession().removeAttribute(GoogleSignIn.SIGNUP);
         }
