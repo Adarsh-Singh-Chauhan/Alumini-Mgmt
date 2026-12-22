@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You are offline · Alumni network</title>
+<meta name="theme-color" content="#17110E">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: 28px; background: #FBF8F3; color: #17110E;
+         font: 16px/1.55 Poppins, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  .mark { width: 84px; height: 84px; margin: 0 auto 22px; padding: 10px; border-radius: 24px; background: #fff;
+          box-shadow: 0 18px 40px -22px rgba(23, 17, 14, .45); }
+  .mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; }
+  p { margin: 0 0 22px; color: #5d5753; }
+  button { min-height: 50px; padding: 0 28px; border: 0; border-radius: 999px; background: #C8102E; color: #fff;
+           font: inherit; font-weight: 600; cursor: pointer; }
+  button:active { transform: scale(.97); }
+  small { display: block; margin-top: 18px; color: #8a827c; font-size: 13px; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #c26a00; vertical-align: middle; }
+  .dot.on { background: #1f6f5c; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark"><img src="/img/teambytes-mark.png" alt="" width="64" height="64"></div>
+  <h1>You are offline</h1>
+  <p>The alumni network needs the internet to show its pages. Check your mobile data or Wi-Fi, then try again.</p>
+  <button type="button" id="again">Try again</button>
+  <small><span class="dot" id="dot"></span><span id="state">No connection</span></small>
+</main>
+<script>
+(function () {
+  var dot = document.getElementById('dot'), state = document.getElementById('state');
+  function show() {
+    var on = navigator.onLine;
+    dot.className = on ? 'dot on' : 'dot';
+    state.textContent = on ? 'Back online. Opening the page…' : 'No connection';
+    if (on) { setTimeout(function () { location.reload(); }, 600); }
+  }
+  document.getElementById('again').addEventListener('click', function () { location.reload(); });
+  window.addEventListener('online', show);
+  window.addEventListener('offline', show);
+})();
+</script>
+</body>
+</html>

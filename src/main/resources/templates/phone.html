@@ -8,7 +8,8 @@
     <section class="preview__info" aria-labelledby="pv-h">
       <span class="preview__kicker">Web app (prototype)</span>
       <h1 class="preview__title" id="pv-h">Your alumni network, <em>in your pocket.</em></h1>
-      <p class="preview__lede">The phone here is the real website, running live. Tap inside it, or pick a screen on the right. Nothing to install.</p>
+      <p class="preview__lede">The phone here is the real website, running live. Tap inside it, or pick a screen on the right. To keep it, install it on your own phone: it opens full screen, like any other app.</p>
+      <p class="preview__install" data-install-part><button class="btn" type="button" data-install>Install the app</button><span>No app store. It goes straight to your home screen.</span></p>
 
       <figure class="qr" th:with="q=${qr}">
         <svg class="qr__code" th:attr="viewBox=${q.viewBox}" role="img" aria-label="QR code that opens this site on your phone" shape-rendering="crispEdges"><rect th:attr="x=-2,y=-2,width=${q.size + 4},height=${q.size + 4}" fill="#fff"/><path th:attr="d=${q.path}" fill="#17110E"/></svg>

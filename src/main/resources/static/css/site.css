@@ -1350,3 +1350,61 @@ button.text-link { background: none; border: 0; padding: 0; min-height: 44px; fo
 .kinds dt { font-weight: 700; }
 .kinds dd { display: grid; gap: 8px; margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
 .kinds .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ------------------------------------------------------------------ The site as an app on a phone
+   Put on the home screen, the site opens full screen with no browser bars. The page is marked html.is-app
+   before it paints (see layout.html), and these rules give it what an app has: a back button, an account
+   button, the tab bar, and a short footer. Until then, a small offer to install sits above the tab bar. */
+.appbar__back, .appbar__me { display: none; }
+.preview__install { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0; }
+.preview__install span { font-size: 13.5px; color: var(--muted); }
+.peek__more:has(.btn) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.menu__install { font: inherit; color: inherit; }
+
+.getapp { position: fixed; z-index: 43; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px 6px 10px 12px; border: 1px solid var(--rule); border-radius: 18px; background: rgba(255, 255, 255, .97); color: var(--ink); box-shadow: 0 18px 44px -20px rgba(23, 17, 14, .55); animation: getapp-in .45s var(--ease) both; }
+.getapp[hidden] { display: none; }
+.getapp img { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--rule); background: #fff; object-fit: contain; }
+.getapp p { display: grid; min-width: 0; margin: 0; line-height: 1.3; }
+.getapp p b { font-size: 14.5px; }
+.getapp p span { font-size: 12.5px; color: var(--muted); }
+.getapp .btn { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.getapp__x { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; }
+@keyframes getapp-in { from { opacity: 0; transform: translateY(18px); } }
+@media (min-width: 760px) { .getapp { display: none; } }
+@media (max-width: 759px) { html.has-getapp .helper { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .getapp { animation: none; } }
+
+.howinstall { width: min(100% - 24px, 460px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 30px 80px -30px rgba(23, 17, 14, .6); overflow: auto; }
+.howinstall::backdrop { background: rgba(23, 17, 14, .55); }
+.howinstall__in { display: grid; gap: 14px; padding: 24px; }
+.howinstall h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.howinstall p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.howinstall details { padding: 0 16px; border: 1px solid var(--rule); border-radius: 14px; }
+.howinstall details[open] { padding-bottom: 14px; background: var(--surface); }
+.howinstall summary { display: flex; align-items: center; min-height: 50px; font-weight: 600; cursor: pointer; }
+.howinstall .howto { gap: 6px; font-size: 14.5px; }
+.howinstall .btn { justify-self: start; }
+@media (max-width: 759px) { .howinstall { margin: auto auto 12px; } }
+
+.netnote { position: fixed; z-index: 60; left: 50%; top: calc(var(--header-h) + 8px); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border-radius: 999px; background: #17110E; color: #fff; font-size: 13.5px; text-align: center; box-shadow: 0 14px 34px -16px rgba(23, 17, 14, .7); }
+
+html.is-app { -webkit-tap-highlight-color: transparent; }
+html.is-app body { -webkit-touch-callout: none; }
+html.is-app .site-header, html.is-app .tabbar { -webkit-user-select: none; user-select: none; }
+html.is-app a, html.is-app button, html.is-app summary, html.is-app label { touch-action: manipulation; }
+html.is-app .sidetry, html.is-app .foot__cta a[href$="/phone"] { display: none; }
+@media (max-width: 759px) {
+  html.is-app .site-header .menu-btn { display: none; }
+  html.is-app .site-header__inner { justify-content: flex-start; gap: 12px; }
+  html.is-app .appbar__me, html.is-app.can-back .appbar__back { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--glass-line); border-radius: 50%; background: var(--glass); color: inherit; cursor: pointer; }
+  html.is-app .appbar__me { margin-left: auto; }
+  html.is-app .appbar__me:hover { text-decoration: none; }
+  html.is-app .appbar__back:active, html.is-app .appbar__me:active { transform: scale(.94); }
+  html.is-app.can-back .brand__crest { display: none; }
+  html.is-app .brand { min-width: 0; }
+  html.is-app .brand__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html.is-app .site-header.is-scrolled .appbar__me, html.is-app .site-header.is-scrolled .appbar__back,
+  html.is-app body:has(.preview) .appbar__me, html.is-app body:has(.preview) .appbar__back { border-color: rgba(23, 17, 14, .2); background: rgba(255, 255, 255, .7); color: var(--ink); }
+  html.is-app .foot__top, html.is-app .foot__cols { display: none; }
+  html.is-app .site-footer { padding-top: 26px; }
+}

@@ -4,6 +4,7 @@
 
 <header class="site-header" th:fragment="header" data-header th:classappend="${@site.signedIn} ? 'is-in'">
   <div class="wrap site-header__inner">
+    <button class="appbar__back" type="button" data-app-back aria-label="Back"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <a class="brand" th:href="@{/}" th:with="instituteName=${@site.name}" th:attr="aria-label=${instituteName} + ', alumni home'">
       <span class="brand__crest" aria-hidden="true"><img th:src="@{/img/teambytes-mark.png}" alt="" width="54" height="54"></span>
       <span class="brand__text">
@@ -26,6 +27,7 @@
         <form th:action="@{/logout}" method="post"><button type="submit">Sign out</button></form>
       </th:block>
     </div>
+    <a class="appbar__me" th:href="${@site.signedIn} ? @{/account} : @{/login}" th:attr="aria-label=${@site.signedIn} ? 'My account' : 'Sign in'"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></a>
     <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false">Menu</button>
   </div>
 </header>
@@ -45,6 +47,7 @@
       </li>
     </ul>
     <div class="menu__more">
+      <button class="menu__install" type="button" data-install data-install-part>Install the app</button>
       <a th:each="l : ${@site.more}" th:if="${@access.opens(l.href)}" th:href="${l.href}" th:text="${l.label}">Link</a>
       <th:block th:if="${!@site.signedIn}">
         <a th:href="@{/login}">Sign in</a>
@@ -58,6 +61,35 @@
     </div>
   </div>
 </dialog>
+
+<!-- Offered on a phone that is using the site in a browser tab: put it on the home screen and it opens like an app. -->
+<div th:fragment="getapp" th:remove="tag">
+  <aside class="getapp" data-getapp data-install-part hidden aria-label="Install the app">
+    <img th:src="@{/img/app-192.png}" alt="" width="44" height="44">
+    <p><b>Use it as an app</b><span>Full screen, from your home screen.</span></p>
+    <button class="btn" type="button" data-install>Install</button>
+    <button class="getapp__x" type="button" data-getapp-close aria-label="Not now">&times;</button>
+  </aside>
+  <dialog class="howinstall" id="how-install" aria-labelledby="hi-h">
+    <div class="howinstall__in">
+      <h2 id="hi-h">Put the app on your phone</h2>
+      <p>It opens full screen from your home screen, with no address bar. Nothing is downloaded from a store.</p>
+      <details name="hi" data-for="android">
+        <summary>Android: Chrome, Edge or Samsung Internet</summary>
+        <ol class="howto"><li>Open the browser menu (the three dots).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. The app icon appears with your other apps.</li></ol>
+      </details>
+      <details name="hi" data-for="ios">
+        <summary>iPhone or iPad: Safari</summary>
+        <ol class="howto"><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Open the app from its new icon.</li></ol>
+      </details>
+      <details name="hi" data-for="computer">
+        <summary>Computer: Chrome or Edge</summary>
+        <ol class="howto"><li>Press the install icon at the right end of the address bar.</li><li>Press <b>Install</b>. The app opens in a window of its own.</li></ol>
+      </details>
+      <button class="btn" type="button" data-steps-close>Done</button>
+    </div>
+  </dialog>
+</div>
 
 <!-- Shown on phone-width screens only: the four places people go most, and the full menu. -->
 <nav class="tabbar" th:fragment="tabbar" aria-label="Quick links">

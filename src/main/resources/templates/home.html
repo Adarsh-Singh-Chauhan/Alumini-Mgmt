@@ -289,7 +289,7 @@
           <li style="--c:#3d5a20"><button type="button" th:attr="data-src=@{/chapters(embed=1)},data-open=@{/chapters}"><b>City chapters</b><span>Meet alumni in your own city.</span></button></li>
           <li style="--c:#5b4636"><button type="button" th:attr="data-src=@{/login(embed=1)},data-open=@{/login}"><b>Sign in</b><span>Email, a code on your mobile, or Google.</span></button></li>
         </ol>
-        <p class="peek__more"><a class="under-link" th:href="@{/phone}">See every screen in the full preview</a></p>
+        <p class="peek__more"><button class="btn" type="button" data-install data-install-part th:if="${param.embed == null}">Install the app</button><a class="under-link" th:href="@{/phone}">See every screen in the full preview</a></p>
       </div>
     </div>
   </section>
