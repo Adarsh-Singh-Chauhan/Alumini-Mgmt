@@ -46,6 +46,12 @@ public class PhotoLibrary {
         add(new Photo("bits_pilani", "Pilani: the clock tower", "A white clock tower seen through red flowers on a branch", 1920, 1079, 960));
         add(new Photo("iit_kanpur", "Kanpur: the institute wall", "A long red brick wall with the institute's name in metal letters, under old trees", 1920, 1440, 960));
         add(new Photo("iim_bangalore", "Bengaluru: the amphitheatre", "A grassed amphitheatre ringed by trees on a campus", 1920, 1080, 960));
+        add(new Photo("iit_delhi", "New Delhi: the main building", "A sandstone main building with the institute's name in Hindi and English, and a tall block behind it", 1920, 1080, 960));
+        add(new Photo("madras_senate", "Chennai: the Senate House", "A red brick hall with striped domes and arches, lit by the low sun among trees", 1920, 1070, 960));
+        add(new Photo("osmania", "Hyderabad: the Arts College", "A wide grey granite college with a tall arched entrance, palms and a forecourt", 1920, 1080, 960));
+        add(new Photo("pune_university", "Pune: the main building", "A dark stone building with arcades and a square tower under a clear sky", 1920, 1280, 960));
+        add(new Photo("jamia", "New Delhi: the university lawn", "White university buildings behind a lawn with clipped trees and a statue", 1920, 865, 960));
+        add(new Photo("iit_madras", "Chennai: the campus circle", "A fountain held up by two elephant statues on a green roundabout under palms", 1920, 1280, 960));
     }
 
     private void add(Photo photo) {
@@ -62,12 +68,14 @@ public class PhotoLibrary {
 
     private static final java.util.Map<String, String> CITY = java.util.Map.ofEntries(
             java.util.Map.entry("Mumbai", "rajabai"), java.util.Map.entry("Bengaluru", "iisc"),
-            java.util.Map.entry("New Delhi", "conv2"), java.util.Map.entry("Gurugram", "caps"),
+            java.util.Map.entry("New Delhi", "iit_delhi"), java.util.Map.entry("Gurugram", "caps"),
             java.util.Map.entry("Noida", "caps"), java.util.Map.entry("Jaipur", "bits_pilani"),
             java.util.Map.entry("Kolkata", "jadavpur"), java.util.Map.entry("Kochi", "iim_bangalore"),
             java.util.Map.entry("Indore", "iim_indore"), java.util.Map.entry("Ahmedabad", "kahn_plaza"),
             java.util.Map.entry("Kanpur", "iit_kanpur"), java.util.Map.entry("Lucknow", "iit_kanpur"),
-            java.util.Map.entry("Varanasi", "bhu"), java.util.Map.entry("Kharagpur", "iit_kgp"));
+            java.util.Map.entry("Varanasi", "bhu"), java.util.Map.entry("Kharagpur", "iit_kgp"),
+            java.util.Map.entry("Chennai", "madras_senate"), java.util.Map.entry("Hyderabad", "osmania"),
+            java.util.Map.entry("Pune", "pune_university"));
 
     /** The key of a photograph taken in that city, or a general one when there is none. */
     public String forCity(String city) {
@@ -94,7 +102,13 @@ public class PhotoLibrary {
             java.util.Map.entry("iit_kgp", "Shashwata Saha, CC BY-SA 4.0"),
             java.util.Map.entry("jadavpur", "Biswarup Ganguly, CC BY-SA 3.0"),
             java.util.Map.entry("bits_pilani", "Sankhyac, CC BY-SA 4.0"),
-            java.util.Map.entry("iit_kanpur", "Ravi Dwivedi, CC BY-SA 4.0"));
+            java.util.Map.entry("iit_kanpur", "Ravi Dwivedi, CC BY-SA 4.0"),
+            java.util.Map.entry("iit_delhi", "Raydann, CC BY-SA 4.0"),
+            java.util.Map.entry("madras_senate", "Neurofreak, CC BY-SA 4.0"),
+            java.util.Map.entry("osmania", "Rizwanmahai, CC BY-SA 4.0"),
+            java.util.Map.entry("pune_university", "\u0938\u0941\u092c\u094b\u0927 \u0915\u0941\u0932\u0915\u0930\u094d\u0923\u0940 (Subodh Kulkarni), CC BY-SA 4.0"),
+            java.util.Map.entry("jamia", "Wiki1957BOY, CC BY-SA 4.0"),
+            java.util.Map.entry("iit_madras", "Sivahari, CC BY-SA 4.0"));
 
     /** Who took the photograph and the licence it is shared under, as listed on Wikimedia Commons. */
     public String credit(String key) {

@@ -25,6 +25,14 @@ For a real client, replace them with the client's own campus photos.
 | img/jadavpur.jpg | Jadavpur University campus, Kolkata | Biswarup Ganguly | CC BY-SA 3.0 |
 | img/bits_pilani.jpg | Clock Tower, BITS Pilani | Sankhyac | CC BY-SA 4.0 |
 | img/iit_kanpur.jpg | Institute name wall, IIT Kanpur | Ravi Dwivedi | CC BY-SA 4.0 |
+| img/iit_delhi.jpg | Main building, IIT Delhi | Raydann | CC BY-SA 4.0 |
+| img/madras_senate.jpg | Senate House, University of Madras, Chennai | Neurofreak | CC BY-SA 4.0 |
+| img/osmania.jpg | Arts College, Osmania University, Hyderabad | Rizwanmahai | CC BY-SA 4.0 |
+| img/pune_university.jpg | Main building, Savitribai Phule Pune University | सुबोध कुलकर्णी (Subodh Kulkarni) | CC BY-SA 4.0 |
+| img/jamia.jpg | Jamia Millia Islamia campus, New Delhi | Wiki1957BOY | CC BY-SA 4.0 |
+| img/iit_madras.jpg | Gajendra Circle, IIT Madras, Chennai | Sivahari | CC BY-SA 4.0 |
+
+The photos were resized for the web and some were trimmed at the edges; nothing else was changed.
 
 ## Film credit (Wikimedia Commons)
 
