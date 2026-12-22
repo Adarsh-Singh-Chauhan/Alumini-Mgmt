@@ -25,24 +25,26 @@
           <div class="field"><label class="field__label" for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
           <button class="btn" type="submit">Sign in</button>
         </form>
-        <form th:action="@{/login/otp}" method="post" class="stack-s" data-signin="mobile" th:attr="data-open=${otpNote != null} ? 'true'">
+        <form th:action="@{/login/otp}" method="post" class="stack-s" data-signin="mobile" th:attr="data-open=${otpNote != null or mobileFirst} ? 'true'">
           <div class="field">
             <label class="field__label" for="mobile">Mobile number</label>
             <input type="tel" id="mobile" name="mobile" autocomplete="tel" inputmode="tel" required aria-describedby="mobile-hint">
-            <span class="field__hint" id="mobile-hint">The number on your profile. We send it a 6-digit code; there is no password to type.</span>
+            <span class="field__hint" id="mobile-hint" th:if="${!openJoin}">The number on your profile. We send it a 6-digit code; there is no password to type.</span>
+            <span class="field__hint" id="mobile-hint" th:if="${openJoin}">Any mobile number. You type a 6-digit code, with no password. If the number is new here, you register with it after the code.</span>
           </div>
-          <p class="small muted" th:if="${otpOnScreen}">Demo: no SMS service is connected to this site, so the code is shown on the next screen.</p>
+          <p class="demo-code" th:if="${otpOnScreen}">Demo: the code for every number is <strong>123456</strong>. Nothing is sent to the phone.</p>
           <button class="btn" type="submit">Send the code</button>
         </form>
       </section>
       <section class="stack-s" aria-labelledby="new-h">
         <h2 class="h2 h2--italic" id="new-h">Not registered yet?</h2>
-        <p class="prose">Registration takes two minutes. The alumni office checks each one against the institute&rsquo;s records, so the directory holds only real classmates.</p>
-        <p><a class="btn btn--line" th:href="@{/register}">Register as alumni</a></p>
+        <p class="prose" th:if="${!openJoin}">Registration takes two minutes. The alumni office checks each one against the institute&rsquo;s records, so the directory holds only real classmates.</p>
+        <p class="prose" th:if="${openJoin}">Registration takes two minutes. In this demo, start with your mobile number or Google and you are signed in as soon as the form is filled in. A plain form waits for the alumni office.</p>
+        <p class="btnrow"><a class="btn btn--line" th:href="@{/register}">Register as alumni</a></p>
         <h3 class="h3">Three ways to sign in</h3>
         <ol class="steps">
           <li><strong>Email</strong><span>The email you registered with, and your password.</span></li>
-          <li><strong>Mobile number</strong><span>A 6-digit code sent to the number on your profile. No password.</span></li>
+          <li><strong>Mobile number</strong><span th:text="${otpOnScreen} ? 'A 6-digit code and no password. In this demo the code is 123456.' : 'A 6-digit code sent to your number. No password.'">A 6-digit code sent to your number. No password.</span></li>
           <li><strong>Google</strong><span>The Google account that has your registered email.</span></li>
         </ol>
       </section>

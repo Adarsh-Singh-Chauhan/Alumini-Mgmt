@@ -160,9 +160,31 @@ class SignInOptionsTest {
         // Even the right code is no use now.
         mvc.perform(post("/login/otp/verify").with(csrf()).session(session).param("code", code))
                 .andExpect(unauthenticated()).andExpect(redirectedUrl("/login/otp?spent"));
-        // And a new one is not handed out within half a minute.
+        // In the demo nothing is sent, so a new code can be asked for at once.
         mvc.perform(post("/login/otp/again").with(csrf()).session(session))
-                .andExpect(redirectedUrl("/login/otp?wait"));
+                .andExpect(redirectedUrl("/login/otp"));
+    }
+
+    @Test
+    void realMessagesAreRationedByNumberAndByWhoAsks() {
+        withMobile(ALUMNA, "+915123400061");
+        CodeSender phone = new CodeSender() {
+            @Override public boolean isOn() { return true; }
+            @Override public boolean sendCode(String mobile, String code) { return true; }
+        };
+        // A number is not sent a second code within half a minute.
+        OtpService service = new OtpService(accounts, phone, props);
+        assertThat(service.ask("+915123400061", "198.51.100.7").how()).isEqualTo(OtpService.Sent.SMS);
+        assertThat(service.ask("+915123400061", "198.51.100.7").how()).isEqualTo(OtpService.Sent.TOO_SOON);
+
+        // One address cannot keep asking, whatever it does in between.
+        OtpService busy = new OtpService(accounts, phone, props);
+        for (int i = 0; i < 8; i++) {
+            busy.ask("+915123400061", "198.51.100.9");
+        }
+        assertThat(busy.ask("+915123400061", "198.51.100.9").how()).isEqualTo(OtpService.Sent.TOO_MANY);
+        // Another address is not shut out with it: there only the number's own half minute applies.
+        assertThat(busy.ask("+915123400061", "198.51.100.10").how()).isEqualTo(OtpService.Sent.TOO_SOON);
     }
 
     @Test

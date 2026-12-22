@@ -11,12 +11,20 @@
       <p><a class="text-link" th:href="@{/}">Back to the home page</a></p>
     </section>
 
-    <section class="panel gstart" th:if="${registered == null and fromGoogle == null}">
+    <section class="panel gstart" th:if="${registered == null and fromGoogle == null and verifiedMobile == null}">
       <div class="stack-s">
-        <h2 class="h3">Register faster with Google</h2>
-        <p class="small muted">Google fills in your name and email, and you sign in without a password. The alumni office still checks every registration.</p>
+        <h2 class="h3">Register faster</h2>
+        <p class="small muted" th:if="${!openJoin}">Google fills in your name and email, and you sign in without a password. The alumni office still checks every registration.</p>
+        <p class="small muted" th:if="${openJoin}">Start with Google or your mobile number. It is confirmed first, so in this demo you are signed in as soon as the form is filled in.</p>
       </div>
-      <a th:replace="~{fragments/parts :: googlebtn('Continue with Google')}"></a>
+      <div class="gstart__ways">
+        <a th:replace="~{fragments/parts :: googlebtn('Continue with Google')}"></a>
+        <a class="btn btn--line" th:if="${codeSignIn and openJoin}" th:href="@{/login(mobile='')}">Use my mobile number</a>
+      </div>
+    </section>
+    <section class="notice gstart" th:if="${registered == null and verifiedMobile != null}" role="status">
+      <p>Your number <strong th:text="${verifiedMobile}">+919876543210</strong> is confirmed. Fill in the rest<span th:if="${openJoin}"> and you are signed in at once</span>. You will sign in with a code, so a password is optional.</p>
+      <form th:action="@{/register/plain}" method="post"><button class="text-link" type="submit">Use a different number</button></form>
     </section>
     <section class="notice gstart" th:if="${registered == null and fromGoogle != null}" role="status">
       <p>Google confirmed <strong th:text="${fromGoogle.email}">you@example.com</strong>. Fill in the rest. You will sign in with Google, so there is no password to choose.</p>
@@ -61,8 +69,8 @@
           <input type="email" id="email" name="email" th:value="${fromGoogle.email}" readonly>
         </div>
         <div class="field">
-          <label class="field__label" for="mobile">Mobile number (optional)</label>
-          <input type="tel" id="mobile" name="mobile" th:value="*{mobile}" autocomplete="tel" inputmode="tel"
+          <label class="field__label" for="mobile" th:text="${verifiedMobile != null} ? 'Mobile number (confirmed)' : 'Mobile number (optional)'">Mobile number (optional)</label>
+          <input type="tel" id="mobile" name="mobile" th:value="*{mobile}" autocomplete="tel" inputmode="tel" th:readonly="${verifiedMobile != null}"
                  th:attr="aria-describedby=${#fields.hasErrors('mobile')} ? 'mobile-error' : 'mobile-hint', aria-invalid=${#fields.hasErrors('mobile')} ? 'true'">
           <span class="field__hint small muted" id="mobile-hint">You can then sign in with a code sent to this number. Outside India, start with + and your country code.</span>
           <span class="field__error" id="mobile-error" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}">Error</span>

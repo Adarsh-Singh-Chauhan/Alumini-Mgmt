@@ -51,15 +51,27 @@ public class SecurityConfig {
             // The phone preview on the home page frames this same site.
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
-        // "Continue with Google" exists only when the app has been given a Google client id and secret.
-        if (google.isOn()) {
-            http.oauth2Login(oauth -> oauth
-                .loginPage("/login")
-                .clientRegistrationRepository(google.registrations())
-                .successHandler(google)
-                .failureHandler((request, response, ex) -> response.sendRedirect(
-                        request.getContextPath() + "/login?google=failed")));
-        }
+        // "Continue with Google". The client is looked up when someone presses the button, so the platform team
+        // can set it from the console. Until there is one, the button's address says so on the sign-in page.
+        http.oauth2Login(oauth -> oauth
+            .loginPage("/login")
+            .clientRegistrationRepository(google.registrations())
+            .successHandler(google)
+            .failureHandler((request, response, ex) -> response.sendRedirect(
+                    request.getContextPath() + "/login?google=failed")));
+        http.addFilterBefore(new org.springframework.web.filter.OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(jakarta.servlet.http.HttpServletRequest request,
+                    jakarta.servlet.http.HttpServletResponse response, jakarta.servlet.FilterChain chain)
+                    throws jakarta.servlet.ServletException, java.io.IOException {
+                String path = request.getRequestURI().substring(request.getContextPath().length());
+                if (path.startsWith("/oauth2/authorization/") && !google.isOn()) {
+                    response.sendRedirect(request.getContextPath() + "/login?google=off");
+                    return;
+                }
+                chain.doFilter(request, response);
+            }
+        }, org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter.class);
         return http.build();
     }
 }

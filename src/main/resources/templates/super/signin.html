@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Sign-in set-up', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Platform team', 'Sign-in set-up', 'Decide how people sign in: the code sent to a mobile number, the SMS service that sends it, and Google.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <nav th:replace="~{super/parts :: nav}"></nav>
+
+    <!-- Where things stand, in one row. -->
+    <ul class="signstate" aria-label="How sign-in works now">
+      <li><span class="label label--muted">Mobile code</span>
+        <strong th:text="${mode == 'DEMO'} ? 'Demo code ' + ${demoCode} : (${mode == 'SMS'} ? 'Real SMS' : 'Switched off')">Demo code 123456</strong></li>
+      <li><span class="label label--muted">SMS service</span>
+        <strong th:text="${fast2smsReady} ? 'Fast2SMS ready' : (${twilioReady} ? 'Twilio ready' : 'Not set up')">Not set up</strong></li>
+      <li><span class="label label--muted">Google</span>
+        <strong th:text="${googleReady} ? 'On' : 'Not set up'">Not set up</strong></li>
+      <li><span class="label label--muted">New people</span>
+        <strong th:text="${openJoin} ? 'Let in at once' : 'Office approves first'">Let in at once</strong></li>
+    </ul>
+
+    <nav class="subnav" aria-label="On this page">
+      <a href="#code">Mobile code</a><a href="#sms">Fast2SMS</a><a href="#google">Google</a>
+    </nav>
+
+    <section class="panel stack-s" id="code" aria-labelledby="code-h">
+      <h2 class="h2" id="code-h">Mobile code</h2>
+      <p class="muted">A member types a mobile number and then a 6-digit code. No password is asked. Office and platform logins never sign in this way.</p>
+      <form class="stack-s" th:action="@{/super/signin/code}" method="post">
+        <fieldset class="choices">
+          <legend class="sr">How the code is delivered</legend>
+          <label class="choice">
+            <input type="radio" name="mode" value="DEMO" th:checked="${mode == 'DEMO'}" th:disabled="${!demoAllowed}">
+            <span><strong>Demo code <span th:text="${demoCode}">123456</span></strong>
+              <span class="small muted">Nothing is sent. Every number uses the same code, and the page says what it is. Good for showing the site. Anyone who knows a member&rsquo;s number can sign in as them, so do not use it with real members.</span>
+              <span class="small muted" th:if="${!demoAllowed}">Locked off on this site by <code>APP_DEMO_OTP_ON_SCREEN=false</code>.</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="SMS" th:checked="${mode == 'SMS'}" th:disabled="${!smsReady}">
+            <span><strong>Real SMS</strong>
+              <span class="small muted">A new random code goes to the phone each time and is never shown on the page. It works for 5 minutes and 5 tries.</span>
+              <span class="small muted" th:if="${!smsReady}">Needs the Fast2SMS key first: save it in the next part.</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="OFF" th:checked="${mode == 'OFF'}">
+            <span><strong>Off</strong>
+              <span class="small muted">Nobody signs in with a code. Email with a password, and Google, still work.</span></span>
+          </label>
+        </fieldset>
+        <label class="check">
+          <input type="checkbox" name="open" value="1" th:checked="${openJoin}">
+          <span><strong>Let new people in at once</strong><br>
+            <span class="small muted">Someone whose number or Google email is new here fills in the registration form and is signed in straight away. Untick it and the institution&rsquo;s office approves each registration first, which is right for a real institution.</span></span>
+        </label>
+        <div class="form__actions"><button class="btn" type="submit">Save</button></div>
+      </form>
+    </section>
+
+    <section class="panel stack-s" id="sms" aria-labelledby="sms-h">
+      <h2 class="h2" id="sms-h">Fast2SMS</h2>
+      <p class="muted">Fast2SMS sends the code to Indian mobile numbers. Make an account at fast2sms.com, add money to its wallet, and copy the API key from <strong>Dev API</strong> in its dashboard.</p>
+      <p class="trial" th:if="${trial != null}" th:classappend="${trial.ok} ? 'trial--ok' : 'trial--no'" role="status" th:text="${trial.note}">What the service said</p>
+      <form class="form" th:action="@{/super/signin/fast2sms}" method="post" autocomplete="off">
+        <div class="field field--wide">
+          <label class="field__label" for="f-key">API key</label>
+          <input id="f-key" name="key" type="password" maxlength="200" autocomplete="off" spellcheck="false"
+                 th:placeholder="${keyThere} ? 'A key is saved. Type a new one to replace it.' : 'Paste the key here'">
+          <span class="field__hint small muted" th:if="${keySaved}">A key is saved. It is not shown again.</span>
+          <span class="field__hint small muted" th:if="${!keySaved and keyThere}">A key was given when the site was started. One saved here is used in its place.</span>
+          <span class="field__hint small muted" th:if="${!keyThere}">No key yet.</span>
+        </div>
+        <div class="field field--wide">
+          <label class="field__label" for="f-route">How it sends</label>
+          <select id="f-route" name="route">
+            <option value="QUICK" th:selected="${route == 'QUICK'}">Quick SMS: needs only the key</option>
+            <option value="OTP" th:selected="${route == 'OTP'}">OTP template: needs the OTP template id</option>
+            <option value="DLT" th:selected="${route == 'DLT'}">DLT template: needs the sender id and the message id</option>
+          </select>
+          <span class="field__hint small muted">Start with Quick SMS. Fast2SMS asks for one payment of ₹100 or more before its API sends anything.</span>
+        </div>
+        <div class="field"><label class="field__label" for="f-otp">OTP template id (OTP template only)</label>
+          <input id="f-otp" name="otpId" type="text" maxlength="60" th:value="${otpId}" spellcheck="false"></div>
+        <div class="field"><label class="field__label" for="f-sender">Sender id (DLT only)</label>
+          <input id="f-sender" name="sender" type="text" maxlength="12" th:value="${sender}" spellcheck="false"></div>
+        <div class="field"><label class="field__label" for="f-msg">Message id (DLT only)</label>
+          <input id="f-msg" name="messageId" type="text" maxlength="40" th:value="${messageId}" spellcheck="false">
+          <span class="field__hint small muted">The template must have one variable: the code.</span></div>
+        <label class="check" th:if="${keySaved}"><input type="checkbox" name="removeKey" value="1"><span>Remove the saved key</span></label>
+        <div class="form__actions"><button class="btn" type="submit">Save Fast2SMS</button></div>
+      </form>
+      <div class="trials">
+        <form th:action="@{/super/signin/fast2sms/check}" method="post">
+          <button class="btn btn--line btn--small" type="submit" th:disabled="${!keyThere}">Check the key</button>
+          <span class="small muted">Reads the wallet balance. Sends nothing.</span>
+        </form>
+        <form class="trials__send" th:action="@{/super/signin/fast2sms/test}" method="post">
+          <label class="sr" for="t-mobile">Mobile number for the test</label>
+          <input id="t-mobile" name="mobile" type="tel" inputmode="tel" placeholder="Your 10-digit number" maxlength="16" required>
+          <button class="btn btn--line btn--small" type="submit" th:disabled="${!smsReady}">Send a test message</button>
+          <span class="small muted">Sends one real SMS, charged to the wallet.</span>
+        </form>
+      </div>
+      <p class="small muted" th:if="${twilioReady}">Twilio was given its keys when the site was started and sends to numbers outside India.</p>
+    </section>
+
+    <section class="panel stack-s" id="google" aria-labelledby="google-h">
+      <h2 class="h2" id="google-h">Google</h2>
+      <p class="muted">Continue with Google needs a client that you make once in Google Cloud. It is free.</p>
+      <ol class="howto">
+        <li>Open <strong>console.cloud.google.com</strong>, make a project, and open <strong>APIs &amp; Services</strong>, then <strong>OAuth consent screen</strong>. Choose <strong>External</strong>, give the app a name and your email, and publish it.</li>
+        <li>Open <strong>Credentials</strong>, press <strong>Create credentials</strong>, choose <strong>OAuth client ID</strong> and the type <strong>Web application</strong>.</li>
+        <li>Under <strong>Authorised redirect URIs</strong> add this address exactly:
+          <code class="copyline" data-copy th:text="${returnAddress}">https://example.org/login/oauth2/code/google</code></li>
+        <li>Press <strong>Create</strong>. Copy the client ID and the client secret into the boxes below.</li>
+      </ol>
+      <form class="form" th:action="@{/super/signin/google}" method="post" autocomplete="off">
+        <div class="field field--wide">
+          <label class="field__label" for="g-id">Client ID</label>
+          <input id="g-id" name="clientId" type="text" maxlength="200" spellcheck="false" th:value="${googleId}" placeholder="…apps.googleusercontent.com">
+        </div>
+        <div class="field field--wide">
+          <label class="field__label" for="g-secret">Client secret</label>
+          <input id="g-secret" name="clientSecret" type="password" maxlength="200" autocomplete="off" spellcheck="false"
+                 th:placeholder="${secretThere} ? 'A secret is saved. Type a new one to replace it.' : 'Paste the secret here'">
+          <span class="field__hint small muted" th:if="${secretSaved}">A secret is saved. It is not shown again.</span>
+          <span class="field__hint small muted" th:if="${!secretSaved and secretThere}">A secret was given when the site was started. One saved here is used in its place.</span>
+        </div>
+        <label class="check" th:if="${secretSaved or googleId != null}"><input type="checkbox" name="remove" value="1"><span>Remove the client saved here</span></label>
+        <div class="form__actions">
+          <button class="btn" type="submit">Save Google</button>
+          <a class="text-link" th:if="${googleReady}" th:href="@{/login}">Open the sign-in page</a>
+        </div>
+      </form>
+      <p class="small muted">An email that is already registered signs in as that account. A new email is taken to the registration form with the name and email filled in. The platform team&rsquo;s own login signs in with its password only.</p>
+    </section>
+
+    <p class="small muted">Keys and secrets saved here are kept in the site&rsquo;s database and are never shown again or written to the log. If this site is rebuilt with an empty database, save them again, or give them to the host as <code>FAST2SMS_API_KEY</code>, <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>.</p>
+  </div></div>
+</main>
+</body>
+</html>

@@ -98,6 +98,12 @@ public class AppProperties {
         public boolean isOtpOnScreen() { return otpOnScreen; }
         public void setOtpOnScreen(boolean otpOnScreen) { this.otpOnScreen = otpOnScreen; }
 
+        /** Demo only: a mobile number or Google account that is new here registers and is let in at once. */
+        private boolean openJoin = false;
+
+        public boolean isOpenJoin() { return openJoin; }
+        public void setOpenJoin(boolean openJoin) { this.openJoin = openJoin; }
+
         public String getCollegeAdminEmail() { return collegeAdminEmail; }
         public void setCollegeAdminEmail(String collegeAdminEmail) { this.collegeAdminEmail = collegeAdminEmail; }
         public String getCollegeAdminPassword() { return collegeAdminPassword; }

@@ -194,7 +194,8 @@
   /* Copy a block of text, and say so on the button. */
   each('[data-copy]', function (button) {
     button.addEventListener('click', function () {
-      var from = document.getElementById(button.getAttribute('data-copy'));
+      /* With no id given, the thing pressed is itself the text to copy. */
+      var from = button.getAttribute('data-copy') ? document.getElementById(button.getAttribute('data-copy')) : button;
       if (!from || !navigator.clipboard) { return; }
       navigator.clipboard.writeText(from.textContent.trim()).then(function () {
         var was = button.textContent;

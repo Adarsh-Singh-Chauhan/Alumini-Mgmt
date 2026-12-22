@@ -6,10 +6,12 @@
   <div class="page"><div class="wrap">
     <section class="panel stack-s otp" aria-labelledby="otp-h">
       <h2 class="h3" id="otp-h">Sign in with the code</h2>
-      <p class="prose">We sent a 6-digit code to <strong th:text="${number}">+91 &bull;&bull;&bull;&bull;&bull; &bull;2012</strong>. It works for <span th:text="${minutes}">5</span> minutes.</p>
+      <p class="prose" th:if="${!onScreen}">We sent a 6-digit code to <strong th:text="${number}">+91 &bull;&bull;&bull;&bull;&bull; &bull;2012</strong>. It works for <span th:text="${minutes}">5</span> minutes.</p>
+      <p class="prose" th:if="${onScreen}">Type the code for <strong th:text="${number}">+91 &bull;&bull;&bull;&bull;&bull; &bull;2012</strong>.</p>
+      <p class="notice" th:if="${newHere and onScreen}" role="status">This number is new here. After the code you fill in the registration form with it.</p>
 
       <p class="otp__demo" th:if="${onScreen and shown != null}" role="status">
-        <span>Demo mode. No SMS service is connected to this site, so the code is shown here:</span>
+        <span>Demo mode. Nothing is sent to the phone: the code for every number is</span>
         <strong th:text="${shown}">482 913</strong>
       </p>
       <p class="form-error" th:if="${param.wrong != null}" role="alert">That code is not right. <span th:text="${param.wrong[0]}">4</span> tries left.</p>

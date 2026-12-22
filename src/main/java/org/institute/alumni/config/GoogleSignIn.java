@@ -13,7 +13,7 @@ import org.institute.alumni.repository.UserAccountRepository;
 import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
-import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -34,29 +34,43 @@ public class GoogleSignIn implements AuthenticationSuccessHandler {
     public record Signup(String email, String name) implements Serializable {
     }
 
-    private final AppProperties props;
+    private final org.institute.alumni.service.SignInSettings settings;
     private final UserAccountRepository accounts;
     private final SiteSignIn site;
+    /** The registration made from the client last used, and what it was made from. */
+    private volatile ClientRegistration made;
+    private volatile String madeFrom;
 
-    public GoogleSignIn(AppProperties props, UserAccountRepository accounts, SiteSignIn site) {
-        this.props = props;
+    public GoogleSignIn(org.institute.alumni.service.SignInSettings settings, UserAccountRepository accounts, SiteSignIn site) {
+        this.settings = settings;
         this.accounts = accounts;
         this.site = site;
     }
 
-    /** Switched on only when a Google client id and secret have been given to the app. */
+    /** Switched on when a Google client id and secret have been given, at start or in the platform console. */
     public boolean isOn() {
-        AppProperties.Google g = props.getGoogle();
-        return g.getClientId() != null && !g.getClientId().isBlank()
-                && g.getClientSecret() != null && !g.getClientSecret().isBlank();
+        return settings.googleReady();
     }
 
+    /**
+     * The Google client as it is set now. It is looked up on every sign-in, so a client saved in the console
+     * works at once, without a restart.
+     */
     public ClientRegistrationRepository registrations() {
-        AppProperties.Google g = props.getGoogle();
-        return new InMemoryClientRegistrationRepository(CommonOAuth2Provider.GOOGLE.getBuilder("google")
-                .clientId(g.getClientId().trim())
-                .clientSecret(g.getClientSecret().trim())
-                .build());
+        return id -> "google".equals(id) && isOn() ? current() : null;
+    }
+
+    private ClientRegistration current() {
+        String clientId = settings.googleClientId();
+        String secret = settings.googleClientSecret();
+        String from = clientId + "\n" + secret;
+        ClientRegistration now = made;
+        if (now == null || !from.equals(madeFrom)) {
+            now = CommonOAuth2Provider.GOOGLE.getBuilder("google").clientId(clientId).clientSecret(secret).build();
+            made = now;
+            madeFrom = from;
+        }
+        return now;
     }
 
     @Override

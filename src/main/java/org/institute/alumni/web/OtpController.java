@@ -25,6 +25,10 @@ public class OtpController {
     static final String MOBILE = "otpMobile";
     static final String SHOWN = "otpShown";
     static final String HOW = "otpHow";
+    static final String NEW = "otpNew";
+    /** A number its owner has just confirmed with a code and that is on no account yet: they may register with it. */
+    public static final String VERIFIED = "verifiedMobile";
+    public static final String VERIFIED_AT = "verifiedMobileAt";
 
     private final OtpService otp;
     private final SiteSignIn signIn;
@@ -40,11 +44,14 @@ public class OtpController {
         session.removeAttribute(MOBILE);
         session.removeAttribute(SHOWN);
         session.removeAttribute(HOW);
+        session.removeAttribute(NEW);
     }
 
     /** Asks for a code and remembers on the session how it went. Returns where to go next. */
-    private String ask(HttpSession session, String mobile) {
-        OtpService.Asked asked = otp.ask(mobile);
+    private String ask(HttpServletRequest request, String mobile) {
+        HttpSession session = request.getSession();
+        OtpService.Asked asked = otp.ask(mobile, request.getRemoteAddr());
+        session.setAttribute(NEW, asked.newHere());
         switch (asked.how()) {
             case OFF:
                 forget(session);
@@ -89,7 +96,7 @@ public class OtpController {
         if (mobile == null) {
             return "redirect:/login?otp=number";
         }
-        return ask(request.getSession(), mobile);
+        return ask(request, mobile);
     }
 
     @PostMapping("/login/otp/again")
@@ -99,7 +106,7 @@ public class OtpController {
         if (mobile == null) {
             return "redirect:/login";
         }
-        return ask(session, mobile);
+        return ask(request, mobile);
     }
 
     @GetMapping("/login/otp")
@@ -116,6 +123,7 @@ public class OtpController {
         model.addAttribute("onScreen", "screen".equals(session.getAttribute(HOW)));
         model.addAttribute("shown", spaced((String) session.getAttribute(SHOWN)));
         model.addAttribute("minutes", OtpService.LIFE.toMinutes());
+        model.addAttribute("newHere", Boolean.TRUE.equals(session.getAttribute(NEW)));
         return "otp";
     }
 
@@ -134,6 +142,12 @@ public class OtpController {
             case SPENT:
                 session.removeAttribute(SHOWN);
                 return "redirect:/login/otp?spent";
+            case NEW:
+                // The number is its owner's and is on no account: on to the registration form, with the number kept.
+                forget(session);
+                session.setAttribute(VERIFIED, mobile);
+                session.setAttribute(VERIFIED_AT, System.currentTimeMillis());
+                return "redirect:/register";
             case RIGHT:
             default:
                 forget(session);

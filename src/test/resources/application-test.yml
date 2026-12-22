@@ -14,6 +14,8 @@ app:
   # No SMS is sent in tests: the code is shown on the screen, as in the demo.
   demo:
     otp-on-screen: true
+    # Most tests describe a site where the office checks every registration; the open demo has tests of its own.
+    open-join: false
   sms:
     fast2sms-key: ""
     fast2sms-otp-id: ""

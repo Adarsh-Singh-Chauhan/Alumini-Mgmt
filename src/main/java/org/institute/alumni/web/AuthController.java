@@ -40,6 +40,32 @@ public class AuthController {
     @org.springframework.beans.factory.annotation.Autowired
     private org.institute.alumni.service.CustomFields extras;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.SignInSettings settings;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.config.SiteSignIn signIn;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.repository.UserAccountRepository accounts;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.OfficeLog log;
+
+    /** How long a number confirmed with a code stays good for registering with it. */
+    private static final long VERIFIED_FOR = 30 * 60_000L;
+
+    /** The number this visitor confirmed with a code a short while ago and may register with, if there is one. */
+    private static String verifiedMobile(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || !(session.getAttribute(OtpController.VERIFIED) instanceof String mobile)) {
+            return null;
+        }
+        if (!(session.getAttribute(OtpController.VERIFIED_AT) instanceof Long at) || System.currentTimeMillis() - at > VERIFIED_FOR) {
+            session.removeAttribute(OtpController.VERIFIED);
+            session.removeAttribute(OtpController.VERIFIED_AT);
+            return null;
+        }
+        return mobile;
+    }
+
     private final RegistrationService registration;
     private final ProgrammeRepository programmes;
     private final InstitutionRepository institutions;
@@ -62,7 +88,8 @@ public class AuthController {
 
     @GetMapping("/login")
     public String login(@RequestParam(name = "google", required = false) String googleNote,
-            @RequestParam(name = "otp", required = false) String otpNote, Model model) {
+            @RequestParam(name = "otp", required = false) String otpNote,
+            @RequestParam(name = "mobile", required = false) String mobileFirst, Model model) {
         if (site.isSignedIn()) {
             return site.isSuper() ? "redirect:/super" : site.isAdmin() ? "redirect:/admin" : "redirect:/account";
         }
@@ -70,6 +97,10 @@ public class AuthController {
         model.addAttribute("googleNote", googleNote == null ? null : GOOGLE_NOTES.get(googleNote));
         model.addAttribute("otpNote", otpNote == null ? null : OTP_NOTES.get(otpNote));
         model.addAttribute("otpOnScreen", otp.isOnScreen());
+        model.addAttribute("codeOn", otp.isAvailable());
+        // "Use my mobile number" on the registration page opens this page on the mobile tab.
+        model.addAttribute("mobileFirst", mobileFirst != null);
+        model.addAttribute("openJoin", otp.isOpenToNewNumbers());
         return "login";
     }
 
@@ -91,6 +122,7 @@ public class AuthController {
         model.addAttribute("googleOn", google.isOn());
         model.addAttribute("fromGoogle", fromGoogle);
         model.addAttribute("codeSignIn", otp.isAvailable());
+        model.addAttribute("openJoin", settings.openJoin());
     }
 
     @GetMapping("/register")
@@ -102,8 +134,13 @@ public class AuthController {
                 form.setFullName(fromGoogle.name());
                 form.setEmail(fromGoogle.email());
             }
+            if (verifiedMobile(request) != null) {
+                form.setMobile(verifiedMobile(request));
+                form.setCountry("India");
+            }
             model.addAttribute("form", form);
         }
+        model.addAttribute("verifiedMobile", verifiedMobile(request));
         lists(model, fromGoogle);
         return "register";
     }
@@ -114,14 +151,23 @@ public class AuthController {
         HttpSession session = request.getSession(false);
         if (session != null) {
             session.removeAttribute(GoogleSignIn.SIGNUP);
+            session.removeAttribute(OtpController.VERIFIED);
+            session.removeAttribute(OtpController.VERIFIED_AT);
         }
         return "redirect:/register";
     }
 
     @PostMapping("/register")
     public String register(@ModelAttribute("form") RegistrationForm form, BindingResult errors, Model model,
-            @RequestParam Map<String, String> sent, HttpServletRequest request, RedirectAttributes redirect) {
+            @RequestParam Map<String, String> sent, HttpServletRequest request,
+            jakarta.servlet.http.HttpServletResponse response, RedirectAttributes redirect)
+            throws java.io.IOException, jakarta.servlet.ServletException {
         GoogleSignIn.Signup fromGoogle = fromGoogle(request);
+        String verified = verifiedMobile(request);
+        if (verified != null) {
+            // The number its owner confirmed with a code, whatever the form sent.
+            form.setMobile(verified);
+        }
         if (fromGoogle != null) {
             // The email Google confirmed, whatever the form sent; and no password, because Google is the sign-in.
             form.setEmail(fromGoogle.email());
@@ -172,6 +218,7 @@ public class AuthController {
             sent.forEach((name, value) -> { if (name.startsWith("extra_")) { typed.put(name, value); } });
             model.addAttribute("extraValues", typed);
             model.addAttribute("extraErrors", checked == null ? Map.of() : checked.errors());
+            model.addAttribute("verifiedMobile", verified);
             lists(model, fromGoogle);
             return "register";
         }
@@ -181,6 +228,20 @@ public class AuthController {
         }
         if (fromGoogle != null) {
             request.getSession().removeAttribute(GoogleSignIn.SIGNUP);
+        }
+        if (verified != null) {
+            request.getSession().removeAttribute(OtpController.VERIFIED);
+            request.getSession().removeAttribute(OtpController.VERIFIED_AT);
+        }
+        // Open demo: someone whose number or Google email has just been confirmed is let in at once.
+        // Anywhere else, and for a plain form, the office checks the registration first.
+        boolean confirmed = fromGoogle != null || (verified != null && verified.equals(mobile));
+        if (confirmed && settings.openJoin()) {
+            registration.approve(made.getId());
+            log.record("Joined without waiting (open demo)", made.getFullName() + ", by "
+                    + (fromGoogle != null ? "Google" : "mobile code"));
+            signIn.signIn(request, response, accounts.findByAlumnus(made).orElseThrow());
+            return null;
         }
         redirect.addFlashAttribute("registered", true);
         redirect.addFlashAttribute("registeredWithGoogle", fromGoogle != null);

@@ -26,6 +26,10 @@ app:
     # shown on the screen so the demo can be tried. That is NOT safe for real members: anyone who knew a number
     # could sign in as its owner. Set APP_DEMO_OTP_ON_SCREEN=false, or connect an SMS service, before real use.
     otp-on-screen: ${APP_DEMO_OTP_ON_SCREEN:true}
+    # Demo only: a mobile number or a Google account that is new here fills in the form and is let in at once,
+    # without waiting for the office. The platform team can change this in the console (Sign-in set-up).
+    # Set APP_DEMO_OPEN_JOIN=false for a real institution, where the office checks every registration.
+    open-join: ${APP_DEMO_OPEN_JOIN:true}
   # Portfolio sites the phone preview on the home page can open, each by its owner's own choice.
   # Remove an entry to stop showing it.
   portfolios:
