@@ -940,3 +940,35 @@
   sw.hidden = false;
   set(document.querySelector('[data-signin="mobile"][data-open]') ? 'mobile' : 'email', false);
 })();
+
+/* A "show" button in every password box, so what was typed can be checked before it is sent.
+   The box goes back to dots when its form is sent, so the browser treats it as a password. */
+(function () {
+  var EYE = '<svg class="reveal__on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg class="reveal__off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.7M6.3 7.7A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5a9.3 9.3 0 0 0 3.7-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  var boxes = document.querySelectorAll('input[type="password"]');
+  Array.prototype.forEach.call(boxes, function (box) {
+    if (box.hasAttribute('data-no-reveal') || box.closest('.reveal')) { return; }
+    var what = box.getAttribute('data-reveal-name') || 'password';
+    var wrap = document.createElement('span');
+    wrap.className = 'reveal';
+    box.parentNode.insertBefore(wrap, box);
+    wrap.appendChild(box);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'reveal__btn';
+    btn.innerHTML = EYE + EYE_OFF;
+    wrap.appendChild(btn);
+    var show = function (on) {
+      box.type = on ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', (on ? 'Hide the ' : 'Show the ') + what);
+      btn.title = (on ? 'Hide the ' : 'Show the ') + what;
+    };
+    show(false);
+    btn.addEventListener('click', function () { show(box.type === 'password'); });
+    if (box.form) {
+      box.form.addEventListener('submit', function () { show(false); });
+    }
+  });
+})();

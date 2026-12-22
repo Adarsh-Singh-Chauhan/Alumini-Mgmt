@@ -1430,3 +1430,15 @@ html.is-app .sidetry, html.is-app .foot__cta a[href$="/phone"] { display: none; 
 .dash .stats, .dash .vizgrid { margin-top: 18px; }
 .dash + section, .dash + .stack-s { margin-top: 44px; }
 @media (max-width: 899px) { .dash .vizgrid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- The "show" button in a password box (the script adds it; without the script the box is plain) */
+.reveal { position: relative; display: block; }
+.field .reveal input { padding-right: 52px; }
+.reveal input::-ms-reveal, .reveal input::-ms-clear { display: none; }
+.reveal__btn { position: absolute; top: 1px; right: 1px; bottom: 1px; width: 46px; min-height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0 calc(var(--r-sm) - 1px) calc(var(--r-sm) - 1px) 0; background: transparent; color: var(--muted); cursor: pointer; }
+.reveal__btn:hover { color: var(--ink); background: var(--surface); }
+.reveal__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; color: var(--ink); }
+.reveal__btn svg { display: block; }
+.reveal__btn .reveal__off, .reveal__btn[aria-pressed="true"] .reveal__on { display: none; }
+.reveal__btn[aria-pressed="true"] .reveal__off { display: block; }
+.reveal__btn[aria-pressed="true"] { color: var(--accent); }

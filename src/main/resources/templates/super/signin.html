@@ -63,7 +63,7 @@
       <form class="form" th:action="@{/super/signin/fast2sms}" method="post" autocomplete="off">
         <div class="field field--wide">
           <label class="field__label" for="f-key">API key</label>
-          <input id="f-key" name="key" type="password" maxlength="200" autocomplete="off" spellcheck="false"
+          <input id="f-key" name="key" type="password" data-reveal-name="key" maxlength="200" autocomplete="off" spellcheck="false"
                  th:placeholder="${keyThere} ? 'A key is saved. Type a new one to replace it.' : 'Paste the key here'">
           <span class="field__hint small muted" th:if="${keySaved}">A key is saved. It is not shown again.</span>
           <span class="field__hint small muted" th:if="${!keySaved and keyThere}">A key was given when the site was started. One saved here is used in its place.</span>
@@ -120,7 +120,7 @@
         </div>
         <div class="field field--wide">
           <label class="field__label" for="g-secret">Client secret</label>
-          <input id="g-secret" name="clientSecret" type="password" maxlength="200" autocomplete="off" spellcheck="false"
+          <input id="g-secret" name="clientSecret" type="password" data-reveal-name="secret" maxlength="200" autocomplete="off" spellcheck="false"
                  th:placeholder="${secretThere} ? 'A secret is saved. Type a new one to replace it.' : 'Paste the secret here'">
           <span class="field__hint small muted" th:if="${secretSaved}">A secret is saved. It is not shown again.</span>
           <span class="field__hint small muted" th:if="${!secretSaved and secretThere}">A secret was given when the site was started. One saved here is used in its place.</span>

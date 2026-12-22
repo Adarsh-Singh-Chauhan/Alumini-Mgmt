@@ -704,7 +704,7 @@ public class DemoSeeder implements CommandLineRunner {
 
         UserAccount admin = new UserAccount();
         admin.setEmail(demo.getAdminEmail().toLowerCase(Locale.ENGLISH));
-        admin.setPasswordHash(encoder.encode(demo.getAdminPassword()));
+        admin.setPasswordHash(encoder.encode(PlatformSeeder.usable(demo.getAdminPassword(), "APP_DEMO_ADMIN_PASSWORD")));
         admin.setRole(Role.ADMIN);
         admin.setEnabled(true);
         accounts.save(admin);
@@ -717,7 +717,7 @@ public class DemoSeeder implements CommandLineRunner {
 
         UserAccount alumna = new UserAccount();
         alumna.setEmail(ananya.getEmail());
-        alumna.setPasswordHash(encoder.encode(demo.getAlumnusPassword()));
+        alumna.setPasswordHash(encoder.encode(PlatformSeeder.usable(demo.getAlumnusPassword(), "APP_DEMO_ALUMNUS_PASSWORD")));
         alumna.setRole(Role.ALUMNUS);
         alumna.setEnabled(true);
         alumna.setAlumnus(ananya);
