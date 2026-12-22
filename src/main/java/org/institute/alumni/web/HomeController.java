@@ -6,12 +6,16 @@ import org.institute.alumni.repository.ClassNoteRepository;
 import org.institute.alumni.repository.FundRepository;
 import org.institute.alumni.repository.PersonOnTheMoveRepository;
 import org.institute.alumni.repository.SiteFigureRepository;
-import org.institute.alumni.repository.ToolEntryRepository;
 import org.institute.alumni.service.ChapterService;
+import org.institute.alumni.service.NewsDesk;
 import org.institute.alumni.service.ReunionService;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class HomeController {
@@ -22,18 +26,18 @@ public class HomeController {
     private final ReunionService reunions;
     private final ChapterService chapters;
     private final FundRepository funds;
-    private final ToolEntryRepository toolEntries;
+    private final NewsDesk news;
 
     public HomeController(SiteFigureRepository figures, ClassNoteRepository notes, PersonOnTheMoveRepository people,
             ReunionService reunions, ChapterService chapters, FundRepository funds,
-            ToolEntryRepository toolEntries) {
+            NewsDesk news) {
         this.figures = figures;
         this.notes = notes;
         this.people = people;
         this.reunions = reunions;
         this.chapters = chapters;
         this.funds = funds;
-        this.toolEntries = toolEntries;
+        this.news = news;
     }
 
     @GetMapping("/")
@@ -47,9 +51,15 @@ public class HomeController {
         model.addAttribute("india", chapters.rows(false, 6));
         model.addAttribute("abroad", chapters.rows(true, 6));
         model.addAttribute("fund", funds.findFirstByFeaturedTrue().orElse(null));
-        // The spotlight: the latest milestones that carry a photograph.
-        model.addAttribute("spotlight", toolEntries.findByToolAndApprovedTrueOrderByCreatedAtDescIdDesc("milestones").stream()
-                .filter(entry -> entry.getPhoto() != null).limit(9).toList());
+        // The news: the latest stories with a photograph, and a few figures as they stand now.
+        model.addAttribute("news", news.feed());
         return "home";
+    }
+
+    /** The same news as data. The home page asks for it every minute, so a new story shows without a reload. */
+    @GetMapping(value = "/news/latest.json", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<NewsDesk.Feed> latest() {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(news.feed());
     }
 }

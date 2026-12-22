@@ -10,6 +10,7 @@ public interface ToolEntryRepository extends JpaRepository<ToolEntry, Long> {
     List<ToolEntry> findByToolAndApprovedTrueOrderByCreatedAtDescIdDesc(String tool);
     List<ToolEntry> findByApprovedFalseOrderByCreatedAtAsc();
     long countByApprovedFalse();
+    boolean existsByToolAndTitle(String tool, String title);
 
     @Query("select e.tool, count(e) from ToolEntry e where e.approved = true group by e.tool")
     List<Object[]> countsByTool();

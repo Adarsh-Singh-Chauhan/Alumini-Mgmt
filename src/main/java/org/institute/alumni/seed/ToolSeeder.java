@@ -33,6 +33,10 @@ public class ToolSeeder implements CommandLineRunner {
     public void run(String... args) {
         people = alumni.findByApprovedTrueOrderByFullNameAsc();
         if (entries.count() > 0 || people.size() < 60) {
+            // A database seeded by an earlier version gets the stories added since; nothing else is touched.
+            if (entries.count() > 0) {
+                milestones();
+            }
             return;
         }
         localIssues();
@@ -244,27 +248,42 @@ public class ToolSeeder implements CommandLineRunner {
         entries.save(entry("memoriam", "Mohan Kelkar", "Researcher, trekker and a mentor to two generations of PhD students. His students will hold a lecture in his memory each August.", "PhD 1991", null));
     }
 
-    private void milestone(String title, String body, String tag, String place, String photo) {
-        ToolEntry e = entry("milestones", title, body, tag, place);
-        e.setPhoto(photo);
-        entries.save(e);
-    }
+    /** Stories for the home page, newest first: title, text, kind, place, photograph. All of them are invented. */
+    private static final String[][] STORIES = {
+        {"Chennai alumni open a makers' lab for students", "The lab has 3D printers, a small workshop and mentors from the Chennai chapter at weekends. It is free for students of any college in the city.", "Give back", "Chennai", "iit_madras"},
+        {"Three alumni startups raise their first round", "All three began with a grant from the alumni startup seed fund. Together they now employ 140 people.", "Startups", "Campus", "kahn_plaza"},
+        {"Hyderabad chapter holds its first AI evening", "Two hundred alumni heard five short talks on building AI products in Indian languages. The next evening is in three months.", "Chapters", "Hyderabad", "osmania"},
+        {"Indore gets its own alumni chapter", "Ninety alumni came to the first meet. The chapter will hold a startup evening every second month for founders from Madhya Pradesh.", "Chapters", "Indore", "iim_indore"},
+        {"Pune alumni adopt a government school library", "The batch of 2008 gave 4,000 books in Marathi, Hindi and English, and will pay for a librarian for three years.", "Give back", "Pune", "pune_university"},
+        {"Bengaluru alumni pay for a research fellowship", "The Bengaluru chapter raised \u20B960 lakh in six weeks. The first fellow will work on computing in Indian languages.", "Giving", "Bengaluru", "iisc"},
+        {"New Delhi chapter starts a study circle for the civil services", "Alumni in public service meet aspirants every Sunday morning. Forty students came to the first one.", "Public service", "New Delhi", "jamia"},
+        {"Mumbai lecture series enters its tenth year", "Every month an alumnus speaks to students on video from Mumbai. The hundredth talk was on building payment systems for a billion people.", "Chapters", "Mumbai", "mumbai_university"},
+        {"Chennai reunion brings five batches together", "The batches of 2001 to 2005 met in Chennai for an evening of music by alumni bands, old and new.", "Reunions", "Chennai", "madras_senate"},
+        {"Forty alumni return to teach for a week", "Engineers and founders spent a week teaching school students in Varanasi how to build their first app.", "Give back", "Varanasi", "bhu"},
+        {"Delhi alumni mentor ninety first-generation students", "Each student from a family new to college gets one alumnus to call for a year: about courses, internships and the first job.", "Mentoring", "New Delhi", "library"},
+        {"Class of 2001 celebrates its silver jubilee", "Two hundred batchmates and their families met for dinner in Mumbai before travelling to campus together.", "Reunions", "Mumbai", "rajabai"},
+        {"The batch of 2016 plants its thousandth tree", "A promise made on convocation day: one tree for every student who has graduated since. The thousandth went into the ground this month.", "Batches", "Bengaluru", "iim_bangalore"},
+        {"Jaipur chapter opens a coding club for schoolgirls", "Forty girls from government schools meet every Saturday. Twelve alumni take turns to teach.", "Give back", "Jaipur", "bits_pilani"},
+        {"Kolkata alumni meet crosses three hundred", "The winter lunch by the river was the biggest the chapter has held. Seven batches from the 1980s came.", "Chapters", "Kolkata", "jadavpur"},
+        {"Delhi alumni help write a digital skills plan", "Six alumni in government and industry worked on a plan to teach coding in 5,000 schools.", "Public service", "New Delhi", "iit_delhi"},
+        {"Punjab alumni fund twenty scholarships", "The batch of 1999 raised the money in Amritsar in one evening.", "Giving", "Amritsar", "caps"},
+        {"Kochi chapter starts a tourism tech meet", "Founders building for travel and houseboats in Kerala now meet every quarter.", "Startups", "Kochi", "iim_bangalore"},
+        {"Mysuru reunion: four batches, one weekend", "The batches of 1990 to 1993 met in Mysuru and visited the palace at dusk.", "Reunions", "Mysuru", "iit_kanpur"},
+        {"Indore founders' evening on campus", "Sixty founders from Indore and Bhopal met investors from the alumni startup seed fund.", "Startups", "Indore", "iim_indore"},
+    };
 
+    /** The stories are dated a few days apart, the first one this morning, so the news reads as a running record. */
     private void milestones() {
-        milestone("Indore gets its own alumni chapter", "Ninety alumni came to the first meet. The chapter will hold a startup evening every second month for founders from Madhya Pradesh.", "Chapters", "Indore", "iim_indore");
-        milestone("Bengaluru alumni pay for a research fellowship", "The Bengaluru chapter raised \u20B960 lakh in six weeks. The first fellow will work on computing in Indian languages.", "Giving", "Bengaluru", "iisc");
-        milestone("Mumbai lecture series enters its tenth year", "Every month an alumnus speaks to students on video from Mumbai. The hundredth talk was on building payment systems for a billion people.", "Chapters", "Mumbai", "mumbai_university");
-        milestone("Forty alumni return to teach for a week", "Engineers and founders spent a week teaching school students in Varanasi how to build their first app.", "Give back", "Varanasi", "bhu");
-        milestone("Class of 2001 celebrates its silver jubilee", "Two hundred batchmates and their families met for dinner in Mumbai before travelling to campus together.", "Reunions", "Mumbai", "rajabai");
-        milestone("The batch of 2016 plants its thousandth tree", "A promise made on convocation day: one tree for every student who has graduated since. The thousandth went into the ground this month.", "Batches", "Bengaluru", "iim_bangalore");
-        milestone("Jaipur chapter opens a coding club for schoolgirls", "Forty girls from government schools meet every Saturday. Twelve alumni take turns to teach.", "Give back", "Jaipur", "bits_pilani");
-        milestone("Kolkata alumni meet crosses three hundred", "The winter lunch by the river was the biggest the chapter has held. Seven batches from the 1980s came.", "Chapters", "Kolkata", "jadavpur");
-        milestone("Delhi alumni help write a digital skills plan", "Six alumni in government and industry worked on a plan to teach coding in 5,000 schools.", "Public service", "New Delhi", "iit_kgp");
-        milestone("Punjab alumni fund twenty scholarships", "The batch of 1999 raised the money in Amritsar in one evening.", "Giving", "Amritsar", "caps");
-        milestone("Kochi chapter starts a tourism tech meet", "Founders building for travel and houseboats in Kerala now meet every quarter.", "Startups", "Kochi", "iim_bangalore");
-        milestone("Mysuru reunion: four batches, one weekend", "The batches of 1990 to 1993 met in Mysuru and visited the palace at dusk.", "Reunions", "Mysuru", "iit_kanpur");
-        milestone("Indore founders' evening on campus", "Sixty founders from Indore and Bhopal met investors from the alumni startup seed fund.", "Startups", "Indore", "iim_indore");
-        milestone("Three alumni startups raise their first round", "All three began with a grant from the alumni startup seed fund. Together they now employ 140 people.", "Startups", "Campus", "kahn_plaza");
+        for (int i = 0; i < STORIES.length; i++) {
+            String[] row = STORIES[i];
+            if (entries.existsByToolAndTitle("milestones", row[0])) {
+                continue;
+            }
+            ToolEntry e = entry("milestones", row[0], row[1], row[2], row[3]);
+            e.setPhoto(row[4]);
+            e.setCreatedAt(LocalDateTime.now().minusDays(i * 3L).minusHours(1 + (i * 5) % 9));
+            entries.save(e);
+        }
     }
 
     private void missing() {

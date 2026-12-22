@@ -13,6 +13,7 @@ public interface AlumnusRepository extends JpaRepository<Alumnus, Long>, JpaSpec
     long countByApprovedFalseAndInstitution(org.institute.alumni.domain.Institution institution);
     List<Alumnus> findByInstitutionIsNull();
     long countByApprovedTrue();
+    long countByApprovedTrueAndCreatedAtAfter(java.time.LocalDateTime after);
     long countByApprovedFalse();
     List<Alumnus> findByChapters_IdAndApprovedTrueOrderByFullNameAsc(Long chapterId);
     Optional<Alumnus> findFirstByFullName(String fullName);
