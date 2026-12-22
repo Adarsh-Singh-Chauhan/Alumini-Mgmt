@@ -409,7 +409,7 @@
     });
   }
 
-  /* The phone: this site, live, in a frame held in a drawn hand. On the home page the stage stays put while
+  /* The phone: this site, live, in a plain phone frame. On the home page the stage stays put while
      you scroll and the scroll moves it through its screens. On the phone demo page the same sequence plays by
      itself against a clock, with Pause. With reduced motion or little room it is a plain phone with buttons. */
   var reel = document.querySelector('[data-reel]');
