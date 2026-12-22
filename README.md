@@ -8,6 +8,8 @@
 
 **Live demo:** [https://alumni-mgmt-demo.onrender.com](https://alumni-mgmt-demo.onrender.com)
 
+Sign in there at [/login](https://alumni-mgmt-demo.onrender.com/login) with the accounts under [Demo sign-in](#demo-sign-in); the super admin console is at [/super](https://alumni-mgmt-demo.onrender.com/super). If the site has been idle, the first page can take about a minute.
+
 
 Built by **Team Bytes**. The Team Bytes mark is the site's crest, browser icon and footer logo (`static/img/teambytes*.png`).
 
@@ -24,8 +26,9 @@ It is a **demo**: the institutions (the main one is "Your Institute of Technolog
 | **Front end** | Hand-written CSS and one plain JavaScript file. No framework, no build step |
 | **Look** | Poppins, crimson `#C8102E`, rounded panels and pill buttons, photographs from all over India |
 | **Roles** | Super admin (platform team), institution admins with seven separate privileges, alumni |
+| **Sign-in** | Email or mobile number with a password, or Google. Register with the form or with Google |
 | **AI** | The helper answers through Google Gemini, called from the server only; the key stays in a local file that is not in the repository |
-| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 36 automated tests |
+| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 44 automated tests |
 
 <p align="center">
   <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a campus photograph, a search bar, a small live phone with a 'Try our phone app' button, and a clear header" width="100%">
@@ -40,14 +43,15 @@ It is a **demo**: the institutions (the main one is "Your Institute of Technolog
 5. [The app preview and the portfolios](#the-app-preview-and-the-portfolios)
 6. [Run it](#run-it)
 7. [Demo sign-in](#demo-sign-in)
-8. [How it is built](#how-it-is-built)
-9. [How the main flows work](#how-the-main-flows-work)
-10. [Design and motion](#design-and-motion)
-11. [Make it yours](#make-it-yours)
-12. [Tests and checks](#tests-and-checks)
-13. [Security](#security)
-14. [Before it is used for real](#before-it-is-used-for-real)
-15. [Project map and credits](#project-map-and-credits)
+8. [Put it online](#put-it-online)
+9. [How it is built](#how-it-is-built)
+10. [How the main flows work](#how-the-main-flows-work)
+11. [Design and motion](#design-and-motion)
+12. [Make it yours](#make-it-yours)
+13. [Tests and checks](#tests-and-checks)
+14. [Security](#security)
+15. [Before it is used for real](#before-it-is-used-for-real)
+16. [Project map and credits](#project-map-and-credits)
 
 ## The problem
 
@@ -177,7 +181,7 @@ app:
     key: your-key-here
 ```
 
-or set the environment variable `GEMINI_API_KEY` before starting (on a host such as Render, add it under the service's environment variables; the demo passwords can be set the same way). `GEMINI_MODEL` changes the model (default `gemini-3.5-flash-lite`). Without a key the helper still works, from its fixed list.
+or set the environment variable `GEMINI_API_KEY` before starting (on a host, see [Put it online](#put-it-online)). `GEMINI_MODEL` changes the model (default `gemini-3.5-flash-lite`). Without a key the helper still works, from its fixed list.
 
 **Use your own campus film.** The hero plays `static/video/campus.webm` once, then the photographs. Put your own file in `src/main/resources/static/video/` and set `app.hero-video` and `app.hero-poster` in `application.yml`; leave `app.hero-video` empty for photographs only.
 
@@ -191,9 +195,33 @@ or set the environment variable `GEMINI_API_KEY` before starting (on a host such
 | College admin, Deccan College of Engineering (Members, Reports and exports) | `dce.admin@alumni.example` | `deccan-admin-2026` |
 | Alumna (Ananya Rao, B.Tech 2012, YIT) | `ananya.rao@alumni.example` | `plaza-alumna-2012` |
 
-After signing in, the super admin lands on `/super`, an admin on `/admin`, and alumni on `/account`.
+Sign in at `/login`: **http://localhost:8080/login** on your own machine, **https://alumni-mgmt-demo.onrender.com/login** on the live demo. After signing in, the super admin lands on `/super`, an admin on `/admin`, and alumni on `/account`.
 
-These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_SUPER_PASSWORD`, `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied).
+**Three ways to sign in**
+
+| Way | What you do | Who can use it |
+|---|---|---|
+| Email | Type the email and the password | Everyone |
+| Mobile number | Press **Mobile number**, type the number on the account and the same password. The demo alumna's number is `55501 02012` (invented) | A member who gave a number when registering or on the Account page |
+| Google | Press **Continue with Google** | Alumni and institution admins whose registered email is that Google account. The super admin signs in with its password only |
+
+A number can be typed as `55501 02012`, `+91 55501 02012` or `05550102012`; without a country code it is read as an Indian number. Google sign-in needs a Google client first (see [Put it online](#put-it-online)); until then the button says it is not switched on. There is no code by SMS (OTP): that needs a paid SMS service, and a code shown on the screen in its place would let anyone sign in as anyone.
+
+**Registering.** `/register` has the form, with an optional mobile number. **Continue with Google** on that page fills in the name and the email Google confirmed and asks for no password; that member then signs in with Google. Either way the registration waits for the institution's office.
+
+**The super admin's pages**
+
+The platform team keeps this login. Nobody registers as an admin: the super admin makes each institution's admin login here and decides what it may do.
+
+| Page | Address | What you do there |
+|---|---|---|
+| Console | `/super` | See every college and school with its alumni, waiting registrations, admin logins and their privileges |
+| Add a college or school | `/super/institutions/new` | Give its name, kind and place, and make its first admin login. Leave the password empty and the console makes a strong one; it is shown once, so note it down |
+| One institution | `/super/institutions/{id}` (press its card) | Tick or untick an admin's privileges, suspend the login, make a new password, add another admin, close the institution to new registrations |
+| Every admin login | `/super/admins` | All admins across the platform, by institution, and what each privilege allows |
+| An institution's desk | `/admin` | The super admin can also do everything an admin can, for every institution |
+
+These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_SUPER_EMAIL`, `APP_DEMO_SUPER_PASSWORD`, `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied).
 
 **Things to try**
 
@@ -207,13 +235,57 @@ These accounts are created on the first start only. They are demo values, kept i
 8. Register as an alumnus of Sunrise Public School. The school admin sees the request; the YIT admin does not.
 9. Ask the helper "mujhe software ki job chahiye" (with a key set, the answer comes from the AI).
 10. Open `/phone`, change the phone size, and scan the code with your phone on the same Wi-Fi.
+11. On `/login`, press **Mobile number** and sign in as the alumna with `55501 02012` and her password.
+12. Register with a mobile number of your own, approve it as the admin, and sign in with that number.
+
+## Put it online
+
+The repository has a `Dockerfile` (it builds the jar with JDK 25 and listens on the port the host gives in `PORT`) and a `.dockerignore` that keeps `secrets.yml`, `data/` and build output out of the image. The live demo runs this way on Render, built from the `main` branch.
+
+**On Render**
+
+1. Make a **Web Service** from this repository with the **Docker** runtime.
+2. Under **Environment**, add the variables in the table below.
+3. A push to `main` starts a new build when auto-deploy is on. If the site still shows the old version, open the service in the Render dashboard, press **Manual Deploy**, then **Deploy latest commit**, and read the build log there.
+
+| Variable | What it does |
+|---|---|
+| `APP_DEMO_SUPER_EMAIL`, `APP_DEMO_SUPER_PASSWORD` | **Set these first.** The super admin login in this README is public. With your own email and password here, only your team can open `/super` on the public site |
+| `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD`, `APP_DEMO_ALUMNUS_PASSWORD` | Your own passwords for the other demo logins |
+| `GEMINI_API_KEY` | Switches the AI helper on. Without it the helper answers from its fixed list |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Switch **Continue with Google** on (steps below) |
+| `SPRING_PROFILES_ACTIVE=postgres`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | Keep the data in PostgreSQL. `DATABASE_URL` is the JDBC form, `jdbc:postgresql://host:5432/name` |
+
+Good to know:
+
+- **Is the new version live?** Open `/super` while signed out. The sign-in page means the current build is running; "page not found" means an older build is still being served.
+- **The data starts again on each deploy.** With the default file database the data lives inside the container, so a new deploy or a restart builds the demo data again, and anything added through the site (an institution, an admin login, a registration) is gone. Use the PostgreSQL profile to keep it. For the same reason, a password changed in the environment applies from the next deploy.
+- **A slow first page.** On a free plan the service sleeps when idle; the first page after that can take about a minute.
+- **https.** The app reads the proxy's forwarded headers, so redirects, the code to scan on `/phone` and Google's return address all use the public `https` address.
+
+**Google sign-in**
+
+1. In the Google Cloud console open **APIs & Services**. Set up the **OAuth consent screen** (External), then **Credentials**, **Create credentials**, **OAuth client ID**, of type **Web application**.
+2. Under **Authorised redirect URIs** add both of these (with your own address in place of the second):
+   - `http://localhost:8080/login/oauth2/code/google`
+   - `https://alumni-mgmt-demo.onrender.com/login/oauth2/code/google`
+3. Give the client ID and secret to the app: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the host's environment, or on your own machine in `secrets.yml`:
+
+```yaml
+app:
+  google:
+    client-id: your-client-id.apps.googleusercontent.com
+    client-secret: your-client-secret
+```
+
+Restart, and **Continue with Google** goes to Google. A Google account whose email is already registered and approved is signed in as that member or admin; an unknown one is taken to the registration form. While the consent screen is in "Testing", only the test users you list in Google Cloud can use it.
 
 ## How it is built
 
 ```mermaid
 flowchart LR
   B["Browser<br/>HTML, site.css, site.js"] --> F["EmbedFilter<br/>keeps the phone layout"]
-  F --> S["Spring Security<br/>form login, CSRF, three roles"]
+  F --> S["Spring Security<br/>password or Google sign-in, CSRF, three roles"]
   S --> P["PrivilegeGuard and Access<br/>privilege per page, scope per institution"]
   P --> W["web<br/>controllers and forms"]
   W --> AI["AiHelper<br/>server-side call"] --> GM(["Google Gemini"])
@@ -227,7 +299,7 @@ flowchart LR
 
 | Package | What lives there |
 |---|---|
-| `config` | Institute identity from `application.yml`, security rules, `PrivilegeGuard` (which privilege each admin page needs), `Access` (who is signed in, their privileges and their institution), `ToolShelf` (the 35 tools), `HelpDesk` (facts the helper knows), `EmbedFilter`, `QrCodes`, the photo library, formats |
+| `config` | Institute identity from `application.yml`, security rules, `PrivilegeGuard` (which privilege each admin page needs), `Access` (who is signed in, their privileges and their institution), `ToolShelf` (the 35 tools), `HelpDesk` (facts the helper knows), `GoogleSignIn` (what the site does once Google has confirmed a visitor), `Phones` (one form for every mobile number), `EmbedFilter`, `QrCodes`, the photo library, formats |
 | `web` | One controller per section, `SuperController` for the platform console, `AdminController` and `OfficeController` for an institution's desk, `AdminCrud` for its records, `ToolsController` for every board, `HelperController` for the AI question box, form objects |
 | `service` | Directory search, registration and approval, `PlatformService` (institutions, admin logins, privileges), `AiHelper` (the Gemini call), reunion replies, pledges, reports, the activity log |
 | `domain` | JPA entities: `Institution`, `UserAccount` (role, institution, privileges), `Alumnus`, `Chapter`, `Reunion`, `Rsvp`, `Fund`, `Pledge`, `Job`, `MentorProfile`, `ToolEntry`, `ToolVote` and more. `Owned` marks a record that belongs to one institution |
@@ -321,25 +393,29 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-36 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service (the test settings give it no key).
+44 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
 
 | Test | What it proves |
 |---|---|
 | `DirectorySearchTest` | Filters combine, results come 25 to a page in name order, company search is closed to signed-out visitors, waiting registrations stay out |
 | `RegistrationApprovalTest` | A new member is hidden and cannot sign in until approved, and belongs to the institution chosen; turning one away removes the record |
 | `HierarchyTest` | Only the super admin reaches `/super`; an admin opens only what its privileges allow; a privilege change applies at once and a suspended admin is shut out; an admin decides only its own institution's registrations; records belong to an institution and a form cannot move them; the super admin adds an institution with its admin and the password is only stored hashed; registering needs an institution; the helper falls back without a key, needs the CSRF token, and keeps only links to known pages |
+| `SignInOptionsTest` | A mobile number reads the same however it is typed; a member signs in with it and the same password; registering with a number makes it a sign-in, and a wrong or already used number is turned back; the profile phone cannot be someone else's; Google signs in an approved member as their own account, and not an unconfirmed email, a waiting registration or the super admin; registering after Google keeps the confirmed email and needs no password; the sign-in page offers all three ways |
 | `RsvpTest` | A reply is saved with guests and a room, a second reply changes the first, a past reunion takes none |
 | `ToolsTest` | Visitors see 30 tools (the 5 office tools stay hidden), office-only lists refuse alumni posts, "Sign in" brings you back, redirects inside the phone keep the phone layout, `/phone` has the live phone, the code to scan and three sizes (and no hand or RSVP button), the helper is on every page but not inside the phone |
 | `WebSmokeTest` | Home content, no phone inside the phone, the admin desk asks visitors to sign in, CSRF is enforced, friendly 404 |
 
-The running site was also checked by script and in a headless browser at 1440px, 1280px and 390px. Every page reachable by link was opened as a visitor, the alumna, the school admin, the YIT admin and the super admin, on the website and in the phone layout: none failed. Signed in as the super admin, an institution and its admin were added and the new login worked; the school admin was refused a YIT registration and a YIT reunion; granting a privilege opened its page at once; suspending a login shut it out. The film gave way to the photographs, the phone size switch and the tour worked, and the AI helper answered in Hinglish with a link. No sideways scroll and no console errors.
+The running site was also checked by script and in a headless browser at 1440px, 1280px and 390px. Every page reachable by link was opened as a visitor, the alumna, the school admin, the YIT admin and the super admin, on the website and in the phone layout: none failed. Signed in as the super admin, an institution and its admin were added and the new login worked; the school admin was refused a YIT registration and a YIT reunion; granting a privilege opened its page at once; suspending a login shut it out. Signing in with a mobile number typed five ways, registering with one, changing it on the Account page, and the redirect to Google with a test client (including the `https` return address behind a proxy) were checked the same way; a full sign-in through Google itself was not, because it needs a real Google client. The film gave way to the photographs, the phone size switch and the tour worked, and the AI helper answered in Hinglish with a link. No sideways scroll and no console errors.
 
 ## Security
 
 - Passwords are BCrypt hashes; CSRF protection is on for every form; everything typed is escaped by Thymeleaf.
 - `/super/**` needs the super admin role and `/admin/**` an admin role; each admin page also needs its privilege, and each record must belong to the admin's institution, or the answer is 403. Posting in office-only lists needs the Posts privilege; posting, replying and voting need a signed-in member.
+- A mobile number is only another name for the account: the same password and the same approval apply, numbers are kept in one form, and no two accounts share one.
+- Google only confirms who a visitor is. The site signs them in as their own account, and only when Google has verified the email and the account is active; the super admin login is closed to it. A member who registers with Google gets a random password that nobody knows.
 - A new or reset admin password is shown once and stored only as a hash. The console never changes a super admin's own login.
 - Record forms take only a record's own fields: its id, its institution and the people it links to cannot be set from a request.
+- The Google client secret is read the same way as the AI key and never reaches a page.
 - The AI key is read on the server from a git-ignored file or an environment variable, sent to Google only in a request header, and never written to a page or a log. Questions are capped in length and number, and the endpoint needs the CSRF token.
 - Members-only lists (chats, blood donors and others with contact details) are hidden from visitors.
 - The CSV export guards against spreadsheet formula injection.
@@ -349,6 +425,7 @@ The running site was also checked by script and in a headless browser at 1440px,
 ## Before it is used for real
 
 - Sending email (approval, replies) is not built; messages show on screen only.
+- Signing in with a code sent by SMS (OTP) is not built; it needs an SMS provider. A mobile number signs in with the account's password, and a new number is checked for its shape only, not by sending a code to it.
 - No payment is taken: a pledge is a record with a `DEMO-` reference. Connect a real gateway behind `PaymentGateway`.
 - Documents and photo albums link to files; uploading is not built.
 - A question typed into the helper is sent to Google Gemini when a key is set; say so in your privacy notice, or leave the key out.
@@ -365,8 +442,9 @@ src/main/java/org/institute/alumni/   config, web, service, domain, repository, 
 src/main/resources/templates/         layout, fragments (header, footer, reel, helper), pages, tools/, admin/, super/, error/
 src/main/resources/static/            css/site.css, js/site.js, img/, video/, manifest.json
 src/main/resources/application.yml    identity, portfolios, demo sign-ins, AI model, hero film, database, postgres profile
-secrets.yml                           yours, not in the repository: the AI key
-src/test/                             six test classes
+secrets.yml                           yours, not in the repository: the AI key, the Google client
+src/test/                             seven test classes
+Dockerfile, .dockerignore             the image the live demo runs
 docs/                                 the banner and screenshots used on this page
 ```
 
