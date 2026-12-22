@@ -8,6 +8,8 @@
       <section class="panel stack-s" aria-labelledby="login-h">
         <h2 class="h3" id="login-h">Sign in</h2>
         <p class="form-error" th:if="${param.error != null}" role="alert">That email and password do not match our records. Please try again.</p>
+        <p class="small muted" th:if="${param.error != null}">Press the eye in the password box to check what you typed.
+          <span th:if="${otpOnScreen}">Trying a demo login from the README? On a hosted site its owner may have given it another password in the host&rsquo;s settings.</span></p>
         <p class="notice" th:if="${param.pending != null}" role="status">This login is not active. If you registered as alumni, your college or school office has not approved it yet. If you are an institution admin, the platform team has suspended the login: ask them to switch it on.</p>
         <p class="notice" th:if="${googleNote != null}" role="status" th:text="${googleNote}">About Google sign-in</p>
         <p><a th:replace="~{fragments/parts :: googlebtn('Continue with Google')}"></a></p>

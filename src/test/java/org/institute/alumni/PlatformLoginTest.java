@@ -1,11 +1,16 @@
 package org.institute.alumni;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.institute.alumni.domain.Role;
 import org.institute.alumni.domain.UserAccount;
@@ -97,6 +102,23 @@ class PlatformLoginTest {
         assertThat(alumna.getRole()).isEqualTo(Role.ALUMNUS);
         signIn(ALUMNA, OWNERS_PASSWORD, unauthenticated());
         signIn(ALUMNA, ALUMNA_PASSWORD, authenticated().withRoles("ALUMNUS"));
+    }
+
+    @Test
+    void aRefusedSignInSaysHowToCheckWhatWasTyped() throws Exception {
+        mvc.perform(get("/login").param("error", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("do not match our records")))
+                .andExpect(content().string(containsString("Press the eye in the password box")))
+                // The demo's own hint: a hosted site may have other passwords than the README. It names none.
+                .andExpect(content().string(containsString("its owner may have given it another password")))
+                .andExpect(content().string(not(containsString("teambytes-super-2026"))));
+        mvc.perform(get("/login"))
+                .andExpect(content().string(not(containsString("Press the eye in the password box"))));
+        // The button that shows a typed password is part of the site's script, for every password box.
+        mvc.perform(get("/js/site.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("reveal__btn")));
     }
 
     @Test

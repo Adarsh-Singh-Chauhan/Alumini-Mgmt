@@ -67,7 +67,8 @@
               <li>Wait for the alumni office to approve it. Until then, signing in tells you it is still waiting.</li>
               <li><a class="text-link" th:href="@{/login}">Sign in</a>, open Account, and choose whether classmates can see your email and phone.</li>
             </ol>
-            <p>There are three ways to sign in: your email and password, your mobile number and the same password, or Continue with Google with the Google account that has your registered email.</p>
+            <p>There are three ways to sign in: your email and password, your mobile number and a 6-digit code with no password, or Continue with Google with the Google account that has your registered email.</p>
+            <p>Not sure what you typed? Press the eye button at the end of the password box and the dots become letters; press it again to hide them.</p>
           </div>
         </details>
         <details class="fold">
@@ -103,6 +104,7 @@
           <div class="stack-s">
             <p>Sign in with the super admin login and you land on the console. Its first part is the <strong>Dashboard</strong>: the headline figures and five charts for every institution together, with a button to the full analysis. From there you add a college or school, make its first admin login, and tick what that admin may do. The password is shown once, on the next page, and is stored only in hashed form.</p>
             <p>You can change an admin&rsquo;s privileges at any time (it applies on their next click), suspend a login, make a new password, or close an institution to new registrations. You can also do anything an institution admin can, for every institution.</p>
+            <p><strong>If the super admin login is refused.</strong> On a hosted site the password is the one its owner put in the host&rsquo;s settings, not the demo one in the README. To replace a lost one, the owner changes that setting and restarts the site; the new password is in place as soon as it is up. The README has the steps.</p>
             <ol class="steps">
               <li><strong>Platform team</strong><span>Adds institutions and admin logins, sets privileges.</span></li>
               <li><strong>Institution admin</strong><span>Approves its own alumni, runs its own records, and hands out logins to its own desks and members.</span></li>

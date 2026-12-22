@@ -10,6 +10,8 @@
 
 Sign in there at [/login](https://alumni-mgmt-demo.onrender.com/login) with the accounts under [Demo sign-in](#demo-sign-in); the super admin console is at [/super](https://alumni-mgmt-demo.onrender.com/super). If the site has been idle, the first page can take about a minute.
 
+> **A demo login is refused on the hosted site?** Then the host has its own passwords. A login whose `APP_DEMO_..._PASSWORD` variable is set in the host's **Environment** opens with that value and not with the one printed here. See [Cannot sign in as the super admin](#cannot-sign-in-as-the-super-admin).
+
 
 ## Start with the super admin
 
@@ -37,6 +39,17 @@ The super admin is the top of the platform, and it is yours. Every other login i
 | **Admins and privileges** | `/super/admins` | Tick or untick what each office login may do |
 
 The login above is a demo value and this page is public. On a site other people can reach, set your own with `APP_DEMO_SUPER_EMAIL` and `APP_DEMO_SUPER_PASSWORD` (see [Put it online](#put-it-online)), then make each person their own login on the Logins page.
+
+### Cannot sign in as the super admin
+
+The sign-in page says "That email and password do not match our records" for a wrong password and for an email it does not know. On a hosted site the usual reason is that the host was given its own values, so the ones in this README are not the ones it expects.
+
+1. Open the host's settings (on Render: the service, then **Environment**) and look at `APP_DEMO_SUPER_EMAIL` and `APP_DEMO_SUPER_PASSWORD`. If they are there, sign in with those values. The email is `super@teambytes.example` when only the password is set.
+2. To choose a new password, change `APP_DEMO_SUPER_PASSWORD` there (ten characters or more) and restart or redeploy. **At every start the site puts this password on the login named by `APP_DEMO_SUPER_EMAIL`**, makes that login if it is missing and switches it on if it was suspended. This is the way back in after a lost password, and it works with PostgreSQL too. Only someone who can change the host's settings can do it.
+3. To go back to the demo values printed above, delete the variables and redeploy. Do this only on a site that holds nothing real, because these values are public.
+4. The start-up log has one line that begins `Platform team login:`. It names the email the site expects and says whether the password comes from the variable or is the demo one. It never prints a password.
+
+The same holds for `APP_DEMO_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD`: when they are set, the college admin and the alumna in the table open with those values. Those two are read only when the database is first made; afterwards the super admin makes a new password for anyone on the **Logins** page.
 
 Built by **Team Bytes**. The Team Bytes mark is the site's crest, browser icon and footer logo (`static/img/teambytes*.png`).
 
@@ -268,7 +281,7 @@ Sign in at `/login`: **http://localhost:8080/login** on your own machine, **http
 
 | Way | What you do | Who can use it |
 |---|---|---|
-| Email | Type the email and the password | Everyone |
+| Email | Type the email and the password. The eye button in the password box shows what you typed | Everyone |
 | Mobile number | Press **Mobile number**, type any mobile number, then the six-digit code. In the demo the code is `123456` for every number and nothing is sent. No password is asked. A number that is new goes on to the registration form | Any member; in the open demo, anyone |
 | Google | Press **Continue with Google** | Alumni and institution admins whose registered email is that Google account. The super admin signs in with its password only |
 
@@ -323,7 +336,7 @@ The password is shown once, to hand over; the same login works on the website an
 - **Fields.** A question only that institution asks: short text, long text, number, date, one from a list, or yes or no; required or optional; on the registration form or only on the Account page; on the profile or only for the office. Answers show beside each waiting registration and as columns in the CSV export.
 - **Tools.** A tool made in the console gets an address under `/tools`, its own form labels, a reading queue for the office when members' posts are read first, and can be for one institution only.
 
-These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_SUPER_EMAIL`, `APP_DEMO_SUPER_PASSWORD`, `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied).
+These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_SUPER_EMAIL`, `APP_DEMO_SUPER_PASSWORD`, `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied). The super admin's pair is the exception: when `APP_DEMO_SUPER_PASSWORD` is set it is applied at every start, with no need to delete anything. Once a variable is set, the password printed here no longer opens that login. A variable left empty is not used: the login gets a random password and the log says so.
 
 **Things to try**
 
@@ -357,8 +370,8 @@ The repository has a `Dockerfile` (it builds the jar with JDK 25 and listens on 
 
 | Variable | What it does |
 |---|---|
-| `APP_DEMO_SUPER_EMAIL`, `APP_DEMO_SUPER_PASSWORD` | **Set these first.** The super admin login in this README is public. With your own email and password here, only your team can open `/super` on the public site |
-| `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD`, `APP_DEMO_ALUMNUS_PASSWORD` | Your own passwords for the other demo logins |
+| `APP_DEMO_SUPER_EMAIL`, `APP_DEMO_SUPER_PASSWORD` | **Set these first, and keep a note of them.** The super admin login in this README is public. With your own email and password here, only your team can open `/super` on the public site, and the README password stops working there. Applied at every start, so changing the password here and redeploying is also how a lost one is replaced |
+| `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD`, `APP_DEMO_ALUMNUS_PASSWORD` | Your own passwords for the other demo logins, read when the database is first made. With one of these set, the README password for that login is refused |
 | `GEMINI_API_KEY` | Switches the AI helper on. Without it the helper answers from its fixed list |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Switch **Continue with Google** on (steps below) |
 | `FAST2SMS_API_KEY` and `FAST2SMS_OTP_ID`, or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` | Send the mobile sign-in code by SMS |
@@ -505,7 +518,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-87 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
+93 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
 
 | Test | What it proves |
 |---|---|
@@ -518,6 +531,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 | `OfficeLoginsTest` | An institution's admin sees only its own institution's logins; a head of office hands out a member login that works and stays in its institution whatever the form sends; it hands out desks below its own and is refused a head of office or a platform login; a desk without Settings hands out member logins only, and one without Members none; an admin cannot replace the password of, or suspend, the platform team, another institution's login, a peer or itself; inside its institution it can; the dashboard is on the first page of the console and of the desk, and a desk without Reports gets no charts |
 | `OpenDemoTest` | A new number uses the demo code, registers and is signed in at once, and the form cannot swap in another number; a wrong code is still refused; a plain form still waits for the office; a new Google email registers and is signed in; a number on an office login never signs in by code; only the platform team opens Sign-in set-up and its choices take effect at once; a saved key or secret is never shown again; Google is off until a client is saved and then the button leads to Google |
 | `NewsTest` | The home page carries the news and says where to ask for more; anyone can read the feed and it is never cached by the browser; one story a day is put first; a story the office passes leads the feed and one still waiting is left out; many readers at once are served from one reading |
+| `PlatformLoginTest` | With no `APP_DEMO_SUPER_PASSWORD` a start leaves the super admin login alone; with it, a start puts that password in place after a lost password and a suspension, and the README password is then refused; an email that is new becomes a platform login; a member's login is never turned into one; an empty variable is not used and no login ever opens with no password; a refused sign-in says how to check what was typed and names no password |
 | `PhoneAppTest` | The manifest says the app opens full screen and its icons exist; the service worker is served from the top of the site, asks the server for every page and keeps only stylesheets, scripts and pictures; the offline page stands alone and shows nothing of the signed-in person; every page offers to install; a page inside the phone preview does not |
 | `SetupTest` | Only the super admin sets an institution up; details change and a taken short name is refused; a section switched off is gone for that institution's people and nobody else; an institution's own question is asked, checked, shown to the office and exported; a member's answers show only to those meant to see them; a tool made in the console works like the built-in ones and one made for a single institution is for its people only |
 | `InsightsTest` | A report counts only the institution it is for; an admin gets their own institution whatever the address says; chart scales end on a round number above the data |
@@ -569,7 +583,7 @@ src/main/resources/templates/         layout, fragments (header, footer, reel, h
 src/main/resources/static/            css/site.css, js/site.js, js/app.js, sw.js, offline.html, manifest.json, img/, video/
 src/main/resources/application.yml    identity, portfolios, demo sign-ins, AI model, hero film, database, postgres profile
 secrets.yml                           yours, not in the repository: the AI key, the Google client
-src/test/                             fourteen test classes
+src/test/                             fifteen test classes
 Dockerfile, .dockerignore             the image the live demo runs
 docs/                                 the banner and screenshots used on this page
 ```
