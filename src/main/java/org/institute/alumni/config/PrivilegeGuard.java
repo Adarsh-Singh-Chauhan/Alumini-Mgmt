@@ -20,6 +20,7 @@ public class PrivilegeGuard implements WebMvcConfigurer {
     static final Map<String, String> NEEDS = new LinkedHashMap<>();
     static {
         NEEDS.put("/admin/registrations", "MEMBERS");
+        NEEDS.put("/admin/logins", "MEMBERS");
         NEEDS.put("/admin/notes", "POSTS");
         NEEDS.put("/admin/tools", "POSTS");
         NEEDS.put("/admin/reunions", "EVENTS");

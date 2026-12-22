@@ -195,4 +195,51 @@ public class PlatformService {
         log.record(a.isEnabled() ? "Switched a login on" : "Suspended a login", a.getEmail());
         return a.isEnabled();
     }
+
+    // ---- What an institution's own office may hand out. The rule in one place: never upwards, never sideways.
+
+    /**
+     * May this institution admin make a login of this kind? A member of its own institution: yes, with the
+     * Members privilege. A desk: only with Settings, and only a desk that holds fewer privileges than the
+     * admin's own, all of them among its own. So a head of office hands out desks, a desk hands out none,
+     * and nobody below the platform team makes a head of office or a platform login.
+     */
+    public boolean mayMake(UserAccount actor, LoginKind kind) {
+        if (!isOffice(actor)) {
+            return false;
+        }
+        if (kind.isMember()) {
+            return actor.has(Privilege.MEMBERS);
+        }
+        return kind.getRole() == Role.ADMIN && actor.has(Privilege.SETTINGS) && below(kind.getPrivileges(), actor.getPrivileges());
+    }
+
+    /**
+     * May this institution admin replace the password of that login, or suspend it? Only inside its own
+     * institution, never its own login, never the platform team's, and for a desk only one that holds fewer
+     * privileges than its own.
+     */
+    public boolean mayManage(UserAccount actor, UserAccount target) {
+        if (!isOffice(actor) || target == null || target.getId().equals(actor.getId()) || target.getRole() == Role.SUPER_ADMIN) {
+            return false;
+        }
+        Institution theirs = target.getInstitution() != null ? target.getInstitution()
+                : (target.getAlumnus() == null ? null : target.getAlumnus().getInstitution());
+        if (theirs == null || !actor.getInstitution().getId().equals(theirs.getId())) {
+            return false;
+        }
+        if (target.getRole() == Role.ALUMNUS) {
+            return actor.has(Privilege.MEMBERS);
+        }
+        return actor.has(Privilege.SETTINGS) && below(target.getPrivileges(), actor.getPrivileges());
+    }
+
+    private static boolean isOffice(UserAccount a) {
+        return a != null && a.isEnabled() && a.getRole() == Role.ADMIN && a.getInstitution() != null;
+    }
+
+    /** Every one of theirs is among mine, and I hold at least one more. */
+    private static boolean below(Set<Privilege> theirs, Set<Privilege> mine) {
+        return mine.containsAll(theirs) && mine.size() > theirs.size();
+    }
 }

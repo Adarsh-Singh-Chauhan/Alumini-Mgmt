@@ -16,7 +16,8 @@
 <nav class="subnav" aria-label="Office tools" th:fragment="officenav">
   <span class="subnav__scope" th:text="${@access.super} ? 'All institutions' : ${@access.institutionName()}">YIT</span>
   <a th:href="@{/admin}">Requests</a>
-  <a th:if="${@access.can('REPORTS')}" th:href="@{/admin/insights}">Reports</a>
+  <a th:if="${@access.can('MEMBERS')}" th:href="@{/admin/logins}">Logins</a>
+  <a th:if="${@access.can('REPORTS')}" th:href="@{/admin/insights}">Analysis</a>
   <a th:if="${@access.can('POSTS')}" th:href="@{/admin/tools}">Tool shelf</a>
   <a th:if="${@access.can('REPORTS')}" th:href="@{/admin/log}">Activity log</a>
   <a th:href="@{/admin/settings}">Records and settings</a>

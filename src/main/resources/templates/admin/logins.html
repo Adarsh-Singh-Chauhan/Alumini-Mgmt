@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Logins', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Logins', 'Hand out logins inside your own institution: make one, give its email and password to its owner, replace a password, or suspend a login.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <div th:replace="~{super/parts :: credentials}"></div>
+    <nav th:replace="~{fragments/parts :: officenav}"></nav>
+
+    <section class="stack-s" aria-labelledby="list-h">
+      <div class="sechead"><h2 class="h2" id="list-h" th:text="'Who can sign in at ' + ${institution.shortName}">Who can sign in at YIT</h2>
+        <a class="btn btn--small" href="#new">Make a login</a></div>
+      <form class="vizfilter loginfilter" method="get" th:action="@{/admin/logins}">
+        <th:block th:if="${seesDesks}">
+          <label for="lf-show">Show</label>
+          <select id="lf-show" name="show" data-autosubmit>
+            <option value="all" th:selected="${show == 'all'}">Office desks and members</option>
+            <option value="desks" th:selected="${show == 'desks'}">Office desks only</option>
+            <option value="members" th:selected="${show == 'members'}">Members only</option>
+          </select>
+        </th:block>
+        <label for="lf-q">Search</label>
+        <input id="lf-q" name="q" type="search" maxlength="80" placeholder="Name or email" th:value="${q}">
+        <button class="btn btn--line btn--small" type="submit">Show</button>
+      </form>
+      <p class="small muted" th:text="${total gt logins.size()} ? 'Showing the first ' + ${logins.size()} + ' of ' + ${@fmt.group(total)} + '. Search to narrow it down.' : (${total == 1} ? 'One login.' : ${total} + ' logins.')">3 logins.</p>
+
+      <p class="muted" th:if="${logins.isEmpty()}">No login matches. Change the search, or make one below.</p>
+      <div class="loginlist" th:unless="${logins.isEmpty()}">
+        <article class="adminrow loginrow" th:each="u : ${logins}" th:classappend="${!u.enabled} ? 'fieldrow--off'">
+          <header>
+            <strong th:text="${u.displayName != null ? u.displayName : (u.alumnus != null ? u.alumnus.fullName : u.email)}">Name</strong>
+            <span class="small muted" th:text="${u.email}">email</span>
+            <span class="chip chip--on" th:text="${u.role.name() == 'ADMIN'} ? 'Office desk' : 'Alumnus'">Kind</span>
+            <span class="pill pill--ok" th:if="${u.enabled}">Active</span>
+            <span class="pill pill--off" th:if="${!u.enabled and (u.alumnus == null or u.alumnus.approved)}">Suspended</span>
+            <span class="pill pill--off" th:if="${!u.enabled and u.alumnus != null and !u.alumnus.approved}">Waiting for approval</span>
+            <span class="small muted" th:if="${u.id == me}">This is you</span>
+          </header>
+          <p class="chips" th:if="${u.role.name() == 'ADMIN'}">
+            <span class="chip" th:each="pr : ${@access.all}" th:if="${u.privileges.contains(pr)}" th:text="${pr.label}">Members</span>
+            <span class="small muted" th:if="${u.privileges.isEmpty()}">No privileges yet.</span>
+          </p>
+          <p class="small muted" th:if="${u.role.name() == 'ALUMNUS' and u.alumnus != null}"
+             th:text="${u.alumnus.programme.code + ' ' + u.alumnus.batch.year + ', ' + u.alumnus.city} + (${u.mobile != null} ? ' · signs in by mobile code too' : '')">B.Tech 2012, Pune</p>
+          <span class="inline-form" th:if="${open.contains(u.id)}">
+            <form th:action="@{/admin/logins/{id}/reset(id=${u.id})}" method="post"><input type="hidden" name="back" th:value="${back}">
+              <button class="btn btn--line btn--small" type="submit">Make a new password</button></form>
+            <form th:if="${waiting[u.id] == null}" th:action="@{/admin/logins/{id}/toggle(id=${u.id})}" method="post"><input type="hidden" name="back" th:value="${back}">
+              <button class="btn btn--line btn--small" type="submit" th:text="${u.enabled} ? 'Suspend' : 'Switch on'">Suspend</button></form>
+          </span>
+          <p class="small muted" th:if="${open.contains(u.id) and waiting[u.id] != null}" th:text="${waiting[u.id]}">Why this login cannot be switched on here.</p>
+          <p class="small muted" th:if="${!open.contains(u.id) and u.id != me}">Looked after by the platform team: this desk holds as much as yours, or more.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel stack-s" id="new" aria-labelledby="new-h">
+      <h2 class="h2" id="new-h">Make a login</h2>
+      <p class="muted">Choose the kind, give the email, and a strong password is made for you. It is shown once, on the next screen, for you to hand over. The same login works on the website and in the phone app. Every login made here belongs to <strong th:text="${institution.name}">your institution</strong>.</p>
+      <form class="form" th:action="@{/admin/logins}" method="post" data-loginform>
+        <div class="field field--wide"><label class="field__label" for="nl-kind">Kind of login</label>
+          <select id="nl-kind" name="kind" data-loginkind>
+            <option th:each="k : ${kinds}" th:value="${k.name()}" th:text="${k.label}" th:selected="${draft['kind'] != null and draft['kind'] == k.name()}"
+                    th:attr="data-one=${k.ofOneInstitution}, data-member=${k.member}">Alumnus (member)</option>
+          </select></div>
+        <div class="field"><label class="field__label" for="nl-name">Name of the person or desk</label>
+          <input id="nl-name" name="name" type="text" maxlength="120" th:value="${draft['name']}" autocomplete="off"></div>
+        <div class="field"><label class="field__label" for="nl-email">Email (this is the login ID)</label>
+          <input id="nl-email" name="email" type="email" required maxlength="160" th:value="${draft['email']}" autocomplete="off"></div>
+        <div class="field"><label class="field__label" for="nl-pass">Password (optional)</label>
+          <input id="nl-pass" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password">
+          <span class="field__hint small muted">Leave it empty and a strong one is made. Ten characters or more if you type one.</span></div>
+        <fieldset class="field field--wide extra" data-for="member">
+          <legend class="field__label">Only for an alumnus</legend>
+          <div class="extra__grid">
+            <div class="field"><label class="field__label" for="nl-prog">Programme</label>
+              <select id="nl-prog" name="programme">
+                <option value="">Choose one</option>
+                <option th:each="p : ${programmes}" th:value="${p.id}" th:text="${p.code + ', ' + p.name}" th:selected="${draft['programme'] != null and draft['programme'] == p.id}">B.Tech</option>
+              </select></div>
+            <div class="field"><label class="field__label" for="nl-year">Batch year (year of graduation)</label>
+              <input id="nl-year" name="batchYear" type="number" min="1960" max="2100" th:value="${draft['batchYear']}"></div>
+            <div class="field"><label class="field__label" for="nl-roll">Roll number (optional)</label>
+              <input id="nl-roll" name="rollNumber" type="text" maxlength="40" th:value="${draft['rollNumber']}"></div>
+            <div class="field"><label class="field__label" for="nl-city">City</label>
+              <input id="nl-city" name="city" type="text" maxlength="80" th:value="${draft['city']}"></div>
+            <div class="field"><label class="field__label" for="nl-country">Country</label>
+              <input id="nl-country" name="country" type="text" maxlength="80" placeholder="India" th:value="${draft['country']}"></div>
+          </div>
+        </fieldset>
+        <div class="form__actions"><button class="btn" type="submit">Make the login</button>
+          <span class="small muted">Written to the activity log with your name.</span></div>
+      </form>
+
+      <h3 class="h3">What you can hand out</h3>
+      <dl class="kinds">
+        <div th:each="k : ${kinds}"><dt th:text="${k.label}">Alumnus</dt>
+          <dd><span th:text="${k.detail}">A member.</span>
+            <span class="chips" th:if="${k.office}"><span class="chip" th:each="pr : ${k.privileges}" th:text="${pr.label}">Members</span></span></dd></div>
+      </dl>
+      <p class="small muted" th:if="${seesDesks}">A desk you make holds fewer privileges than your own. A head of office, and a login for another institution, come from the platform team.</p>
+      <p class="small muted" th:unless="${seesDesks}">Your desk hands out member logins. Office desks are made by your head of office or the platform team.</p>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

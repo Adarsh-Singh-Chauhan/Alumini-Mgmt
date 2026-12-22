@@ -124,5 +124,27 @@
   </ul>
 </figure>
 
+<!-- The dashboard on the first page of the console and of the admin desk: the headline figures and three charts,
+     with the way to the full analysis. It shows what the signed-in person may see: one institution, or all of them. -->
+<section class="dash stack-s" th:fragment="dashboard(report, tiles)" aria-labelledby="dash-h">
+  <div class="sechead"><h2 class="h2" id="dash-h">Dashboard</h2>
+    <a class="btn btn--small" th:href="@{/admin/insights}">Open the full analysis</a></div>
+  <p class="vizscope">Showing <strong th:text="${report.scope}">Your Institute of Technology</strong>. Figures are counted when the page opens.</p>
+  <div class="stats" th:if="${tiles}" role="group" aria-label="Headline figures">
+    <th:block th:each="s : ${report.stats}"><div th:replace="~{fragments/charts :: stat(${s})}"></div></th:block>
+  </div>
+  <div class="vizgrid">
+    <figure th:replace="~{fragments/charts :: lines('Members joining', ${report.platform} ? 'Approved members by the month they joined, last 12 months, for each institution' : 'Approved members by the month they joined, last 12 months', ${report.joining}, 'members')}"></figure>
+    <th:block th:if="${report.platform}">
+      <figure th:replace="~{fragments/charts :: ranked('Members by institution', 'Approved members', ${report.byInstitution}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: columns('Office activity', 'Entries in the activity log each day, last 14 days', ${report.activity}, 'entries')}"></figure>
+    </th:block>
+    <th:block th:unless="${report.platform}">
+      <figure th:replace="~{fragments/charts :: ranked('By programme', 'Approved members', ${report.byProgramme}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ratios('How complete the records are', 'Share of approved members with each detail on record', ${report.completeness})}"></figure>
+    </th:block>
+  </div>
+</section>
+
 </body>
 </html>

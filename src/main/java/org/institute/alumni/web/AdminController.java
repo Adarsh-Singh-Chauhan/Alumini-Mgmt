@@ -83,8 +83,15 @@ public class AdminController {
         return note;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.InsightsService insights;
+
     @GetMapping
     public String dashboard(Model model) {
+        // The dashboard charts are part of Reports: an admin without that privilege gets the desk without them.
+        if (access.can("REPORTS")) {
+            model.addAttribute("report", insights.report(access.scope().orElse(null)));
+        }
         java.util.List<org.institute.alumni.domain.Alumnus> waiting = access.scope().map(alumni::findByApprovedFalseAndInstitutionOrderByCreatedAtDesc)
                 .orElseGet(alumni::findByApprovedFalseOrderByCreatedAtDesc);
         model.addAttribute("pendingAlumni", waiting);

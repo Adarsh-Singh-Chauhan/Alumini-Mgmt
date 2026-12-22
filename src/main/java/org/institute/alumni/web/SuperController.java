@@ -117,6 +117,9 @@ public class SuperController {
                 accounts.findByRoleAndInstitutionOrderByEmailAsc(Role.ADMIN, i));
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.InsightsService insights;
+
     @GetMapping
     public String console(Model model) {
         List<Row> rows = institutions.findAllByOrderByNameAsc().stream().map(this::row).toList();
@@ -126,6 +129,7 @@ public class SuperController {
         model.addAttribute("countMembers", alumni.countByApprovedTrue());
         model.addAttribute("countWaiting", alumni.countByApprovedFalse());
         model.addAttribute("privileges", Privilege.values());
+        model.addAttribute("report", insights.report(null));     // the dashboard: every institution together
         return "super/console";
     }
 

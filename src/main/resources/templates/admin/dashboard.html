@@ -19,6 +19,7 @@
     </section>
 
     <nav th:replace="~{fragments/parts :: officenav}"></nav>
+    <th:block th:if="${report != null}"><section th:replace="~{fragments/charts :: dashboard(${report}, ${false})}"></section></th:block>
     <p class="notice" th:if="${toolsWaiting > 0}"><a th:href="@{/admin/tools}" th:text="${toolsWaiting == 1} ? 'One post in the tools is waiting to be read.' : ${toolsWaiting} + ' posts in the tools are waiting to be read.'">Posts waiting</a></p>
 
     <section aria-labelledby="reg-h" class="stack-s" th:if="${@access.can('MEMBERS')}">

@@ -13,14 +13,9 @@
       <li class="tier tier--3"><span class="tier__n">3</span><strong>Alumni</strong><span>Register with their institution, wait for approval, then sign in.</span></li>
     </ol>
 
-    <section aria-label="Counts" class="counts">
-      <p class="figure"><span class="figure__n" th:text="${countInstitutions}">3</span><span class="figure__label">institutions</span></p>
-      <p class="figure"><span class="figure__n" th:text="${countAdmins}">3</span><span class="figure__label">admin logins</span></p>
-      <p class="figure"><span class="figure__n" th:text="${@fmt.group(countMembers)}">300</span><span class="figure__label">approved alumni</span></p>
-      <p class="figure"><span class="figure__n" th:text="${countWaiting}">4</span><span class="figure__label">registrations waiting</span></p>
-    </section>
-
     <nav th:replace="~{super/parts :: nav}"></nav>
+
+    <section th:replace="~{fragments/charts :: dashboard(${report}, ${true})}"></section>
 
     <section class="stack-s" aria-labelledby="inst-h">
       <div class="sechead"><h2 class="h2" id="inst-h">Institutions</h2>
