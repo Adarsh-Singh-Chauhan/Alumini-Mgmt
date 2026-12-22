@@ -205,19 +205,6 @@
   });
   each('[data-print]', function (button) { button.addEventListener('click', function () { window.print(); }); });
 
-  /* Hero: the small phone loads last, so it never slows the first view. */
-  var heroFrame = document.querySelector('[data-hero-frame]');
-  if (heroFrame) {
-    heroFrame.addEventListener('load', function () { heroFrame.classList.remove('is-loading'); });
-    var wakeHero = function () {
-      if (heroFrame.offsetParent !== null && !heroFrame.getAttribute('src')) {
-        heroFrame.src = heroFrame.getAttribute('data-hero-frame');
-      }
-    };
-    if (document.readyState === 'complete') { setTimeout(wakeHero, 400); }
-    else { window.addEventListener('load', function () { setTimeout(wakeHero, 400); }); }
-  }
-
   /* Spotlight: stories keep coming. Photographs wait in black and white on the left; the one in the main
      place is in colour and its story is told beside it. */
   var spot = document.querySelector('[data-spot]');
@@ -409,308 +396,6 @@
     });
   }
 
-  /* The phone: this site, live, in a plain phone frame. On the home page the stage stays put while
-     you scroll and the scroll moves it through its screens. On the phone demo page the same sequence plays by
-     itself against a clock, with Pause. With reduced motion or little room it is a plain phone with buttons. */
-  var reel = document.querySelector('[data-reel]');
-  if (reel) {
-    var selfRun = reel.hasAttribute('data-reel-auto');
-    var frame = reel.querySelector('.reel__phone iframe');
-    var steps = list('.reel__steps li', reel);
-    var tabsBox = reel.querySelector('.reel__tabs');
-    var openLink = reel.querySelector('[data-reel-open]');
-    var say = reel.querySelector('[data-reel-say]');
-    var phone = reel.querySelector('.reel__phone');
-    var hold = reel.querySelector('.reel__hold');
-    var introBox = reel.querySelector('.reel__intro');
-    var tip = reel.querySelector('[data-reel-tip]');
-    var playBtn = reel.querySelector('[data-reel-play]');
-    var againBtn = reel.querySelector('[data-reel-again]');
-    var clockBox = reel.querySelector('[data-reel-clock]');
-    var floats = list('.reel__cards li', reel);
-    var firstTip = tip ? tip.textContent : '';
-    var shown = -1;
-    var ready = -1;
-    var loading = null;
-    var near = false;
-    var mode = 'static';
-    var due = false;
-    var playing = false;
-    var stopped = false;
-    var inView = false;
-    var clock = 0;
-    var lastTick = 0;
-    var lastSeg = null;
-    var roomy = window.matchMedia('(min-width: 900px) and (min-height: 600px)');
-
-    // Words light up one after another as a line is reached.
-    var words = function (el) {
-      var parts = el.textContent.trim().split(/\s+/);
-      el.textContent = '';
-      return parts.map(function (word, i) {
-        var span = document.createElement('span');
-        span.className = 'rw';
-        span.textContent = word;
-        el.appendChild(span);
-        if (i < parts.length - 1) { el.appendChild(document.createTextNode(' ')); }
-        return span;
-      });
-    };
-    var light = function (spans, share) {
-      var upTo = share * spans.length;
-      spans.forEach(function (span, i) { span.classList.toggle('on', i < upTo); });
-    };
-    var sayWords = say ? words(say) : [];
-    var stepWords = steps.map(function (li) { return words(li.querySelector('h3')); });
-
-    // One piece for each thing the phone shows, and one for the line in between.
-    // w is its share of the scroll on the home page; secs is how long it stays in the demo that plays by itself.
-    var segs = [{ kind: 'intro', screen: 0, w: 0.8, secs: 7 }];
-    var spoken = false;
-    steps.forEach(function (li, i) {
-      var kind = li.getAttribute('data-kind');
-      if (kind !== 'a' && !spoken) { segs.push({ kind: 'b', screen: null, w: 0.8, secs: 6 }); spoken = true; }
-      segs.push({ kind: kind, screen: i, w: 1, secs: kind === 'd' ? 14 : 13 });
-    });
-    var weight = segs.reduce(function (sum, s) { return sum + s.w; }, 0);
-    var length = segs.reduce(function (sum, s) { return sum + s.secs; }, 0);
-    var from = 0;
-    var began = 0;
-    segs.forEach(function (s) { s.from = from / weight; from += s.w; s.to = from / weight; s.t0 = began; began += s.secs; });
-    var aFrom = segs[1].from;
-    var aTo = segs.filter(function (s) { return s.kind === 'a'; }).pop().to;
-    var mmss = function (s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
-
-    var segOf = function (i) { return segs.filter(function (s) { return s.screen === i && s.kind !== 'intro'; })[0]; };
-    var tabs = steps.map(function (li, i) {
-      var b = document.createElement('button');
-      var n = document.createElement('b');
-      var name = document.createElement('i');
-      b.type = 'button';
-      n.textContent = String(i + 1);
-      name.textContent = li.getAttribute('data-name');
-      b.appendChild(n);
-      b.appendChild(name);
-      b.setAttribute('aria-label', (i + 1) + ': ' + li.getAttribute('data-name'));
-      b.setAttribute('title', li.getAttribute('data-name'));
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () {
-        var seg = segOf(i);
-        if (mode === 'scrub') {
-          var room = reel.offsetHeight - window.innerHeight;
-          var top = reel.getBoundingClientRect().top + window.scrollY + (seg.from + (seg.to - seg.from) * 0.3) * room;
-          window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
-        } else if (mode === 'tour') {
-          clock = seg.t0 + 0.6;
-          paint();
-        } else {
-          show(i);
-        }
-      });
-      tabsBox.appendChild(b);
-      return b;
-    });
-
-    var show = function (i) {
-      if (i === shown) { return; }
-      shown = i;
-      ready = -1;
-      var li = steps[i];
-      var outside = li.hasAttribute('data-external');
-      tabs.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
-      openLink.setAttribute('href', li.getAttribute('data-open'));
-      openLink.textContent = li.getAttribute('data-cta') || 'Open this page';
-      if (outside) { openLink.setAttribute('target', '_blank'); openLink.setAttribute('rel', 'noopener'); }
-      else { openLink.removeAttribute('target'); openLink.removeAttribute('rel'); }
-      frame.classList.add('is-loading');
-      if (hold && !reduce) {
-        hold.classList.remove('is-tap');
-        void hold.offsetWidth;
-        hold.classList.add('is-tap');
-      }
-      clearTimeout(loading);
-      loading = setTimeout(function () {
-        // Someone else's site gets a sandbox; this site's own pages do not need one.
-        if (outside) { frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms'); }
-        else { frame.removeAttribute('sandbox'); }
-        frame.setAttribute('title', outside ? li.getAttribute('data-name') + ': portfolio website' : 'This site as it appears on a phone');
-        frame.src = li.getAttribute('data-src');
-      }, 240);
-    };
-    frame.addEventListener('load', function () { frame.classList.remove('is-loading'); ready = shown; });
-
-    var speak = function (text) {
-      if (!tip || tip.textContent === text) { return; }
-      tip.textContent = text;
-      tip.classList.remove('is-new');
-      void tip.offsetWidth;
-      tip.classList.add('is-new');
-    };
-
-    // Move the page inside the phone while its turn lasts. Only this site's own pages can be moved.
-    var glide = function (seg, t) {
-      if (seg.screen === null || seg.kind === 'intro' || ready !== seg.screen || steps[seg.screen].hasAttribute('data-external')) { return; }
-      try {
-        var win = frame.contentWindow;
-        var room = Math.min(win.document.documentElement.scrollHeight - win.innerHeight, 2400);
-        var e = clamp((t - 0.14) / 0.76, 0, 1);
-        e = e * e * (3 - 2 * e);
-        win.scrollTo({ top: Math.max(0, room) * e, behavior: 'instant' });
-      } catch (err) { /* a page from elsewhere: leave it alone */ }
-    };
-
-    var render = function (p) {
-      var vh = window.innerHeight;
-      var seg = segs[segs.length - 1];
-      for (var i = 0; i < segs.length; i++) { if (p < segs[i].to) { seg = segs[i]; break; } }
-      var t = clamp((p - seg.from) / (seg.to - seg.from), 0, 1);
-
-      reel.setAttribute('data-scene', seg.kind);
-      reel.style.setProperty('--p', p.toFixed(4));
-      steps.forEach(function (li, k) {
-        var on = seg.screen === k && seg.kind !== 'intro';
-        li.classList.toggle('is-on', on);
-        if (on) { light(stepWords[k], t * 2.4); }
-      });
-      if (seg.kind === 'b') { light(sayWords, t * 1.35); }
-
-      var fit = Math.min(1, (vh - 190) / 622);
-      var y = 0;
-      var size = fit;
-      if (seg.kind === 'intro') {
-        // The phone waits under the heading, then rises to the middle as the heading leaves.
-        var e = clamp((t - 0.25) / 0.75, 0, 1);
-        e = 1 - Math.pow(1 - e, 3);
-        var small = fit * 0.88;
-        var under = introBox.offsetTop + introBox.offsetHeight + 40 - vh / 2 + 311 * small;
-        y = Math.max(under, vh * 0.16) * (1 - e);
-        size = fit * (0.88 + 0.12 * e);
-        var leave = clamp((t - 0.25) / 0.3, 0, 1);
-        introBox.style.setProperty('--io', (1 - leave).toFixed(3));
-        introBox.style.setProperty('--iy', (-36 * leave).toFixed(1) + 'px');
-      }
-      phone.style.setProperty('--py', y.toFixed(1) + 'px');
-      phone.style.setProperty('--ps', size.toFixed(4));
-      phone.style.setProperty('--po', seg.kind === 'b' ? '0' : '1');
-
-      var q = (p - aFrom) / (aTo - aFrom);
-      floats.forEach(function (card) {
-        var depth = parseFloat(card.style.getPropertyValue('--d')) || 1;
-        card.style.transform = 'translate3d(0,' + ((0.5 - q) * depth * vh * 0.55).toFixed(1) + 'px,0)';
-      });
-
-      if (seg !== lastSeg) {
-        lastSeg = seg;
-        if (seg.kind === 'intro') { speak(firstTip); }
-        else if (seg.kind === 'b') { speak(tip.getAttribute('data-tip-b')); }
-        else { speak(steps[seg.screen].getAttribute('data-tip') || firstTip); }
-      }
-      if (near && seg.screen !== null) { show(seg.screen); }
-      glide(seg, t);
-    };
-
-    // Home page: where you are in the scroll decides what is shown.
-    var draw = function () {
-      due = false;
-      if (mode !== 'scrub') { return; }
-      var vh = window.innerHeight;
-      var box = reel.getBoundingClientRect();
-      document.body.classList.toggle('reel-on', box.top <= 0 && box.bottom >= vh);
-      if (box.bottom < -vh || box.top > 2 * vh) { return; }
-      render(clamp(-box.top / (reel.offsetHeight - vh), 0, 1));
-    };
-    var ask = function () { if (!due) { due = true; requestAnimationFrame(draw); } };
-
-    // Phone demo page: a clock decides what is shown.
-    var paint = function () {
-      var seg = segs[segs.length - 1];
-      for (var i = 0; i < segs.length; i++) { if (clock < segs[i].t0 + segs[i].secs) { seg = segs[i]; break; } }
-      var t = clamp((clock - seg.t0) / seg.secs, 0, 1);
-      render(Math.min(0.99999, seg.from + (seg.to - seg.from) * t));
-      if (clockBox) { clockBox.textContent = mmss(clock) + ' / ' + mmss(length); }
-    };
-    var setPlaying = function (on) {
-      playing = on;
-      if (playBtn) {
-        playBtn.textContent = on ? 'Pause' : 'Play';
-        playBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
-      }
-      if (on) { lastTick = 0; requestAnimationFrame(step); }
-    };
-    var step = function (stamp) {
-      if (!playing || mode !== 'tour') { return; }
-      if (lastTick) { clock += Math.min(0.1, (stamp - lastTick) / 1000); }
-      lastTick = stamp;
-      if (clock >= length) {
-        clock = length;
-        paint();
-        stopped = true;
-        setPlaying(false);
-        if (playBtn) { playBtn.textContent = 'Play again'; }
-        speak(tip.getAttribute('data-tip-end'));
-        return;
-      }
-      paint();
-      requestAnimationFrame(step);
-    };
-    if (playBtn) {
-      playBtn.addEventListener('click', function () {
-        if (playing) { stopped = true; setPlaying(false); return; }
-        if (clock >= length) { clock = 0; lastSeg = null; }
-        stopped = false;
-        setPlaying(true);
-      });
-    }
-    if (againBtn) {
-      againBtn.addEventListener('click', function () { clock = 0; lastSeg = null; stopped = false; paint(); if (!playing) { setPlaying(true); } });
-    }
-    if (selfRun && hold) {
-      // Reach for the phone and the demo waits for you.
-      hold.addEventListener('mouseenter', function () {
-        if (mode === 'tour' && playing) { stopped = true; setPlaying(false); speak(tip.getAttribute('data-tip-held')); }
-      });
-    }
-
-    var arrange = function () {
-      var want = (roomy.matches && !reduce) ? (selfRun ? 'tour' : 'scrub') : 'static';
-      mode = want;
-      reel.classList.toggle('is-scrub', want !== 'static');
-      reel.classList.toggle('is-tour', want === 'tour');
-      if (want === 'scrub') {
-        reel.style.height = Math.round((weight * 0.85 + 1) * window.innerHeight) + 'px';
-        ask();
-      } else if (want === 'tour') {
-        reel.style.height = '';
-        paint();
-        if (inView && !playing && !stopped) { setPlaying(true); }
-      } else {
-        reel.style.height = '';
-        reel.removeAttribute('data-scene');
-        document.body.classList.remove('reel-on');
-        if (playing) { setPlaying(false); }
-        steps.forEach(function (li, k) { li.classList.remove('is-on'); light(stepWords[k], 2); });
-        if (near && shown < 0 && window.matchMedia('(min-width: 760px)').matches) { show(0); }
-      }
-    };
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', arrange);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { near = true; arrange(); }
-      }, { rootMargin: '600px 0px' }).observe(reel);
-      if (selfRun) {
-        new IntersectionObserver(function (entries) {
-          inView = entries[0].intersectionRatio >= 0.5;
-          document.body.classList.toggle('reel-on', inView && mode === 'tour');
-          if (mode !== 'tour') { return; }
-          if (inView && !playing && !stopped) { setPlaying(true); }
-          if (!inView && playing) { setPlaying(false); }
-        }, { threshold: [0, 0.5, 1] }).observe(reel);
-      }
-    } else { near = true; }
-    arrange();
-  }
-
   /* Phone status bars show the real time. */
   var clocks = list('[data-clock]');
   if (clocks.length) {
@@ -724,10 +409,12 @@
     setInterval(tick, 20000);
   }
 
-  /* The app preview: the size buttons resize the phone, the list on the right switches its screen, and a
-     tour moves down the list by itself until the visitor pauses it or touches a screen. */
+  /* The app preview: the list switches the phone's screen. On the preview page the size buttons resize the
+     phone and a tour moves down the list by itself until the visitor pauses it or touches a screen. On the home
+     page it is a still phone: it loads when it comes near the window and changes only when asked. */
   var pv = document.querySelector('[data-preview]');
   if (pv) {
+    var still = pv.getAttribute('data-preview') === 'still';
     var dev = pv.querySelector('[data-dev]');
     var frame = pv.querySelector('[data-dev-frame]');
     var items = list('[data-pv-list] button', pv);
@@ -738,12 +425,14 @@
     var bar = pv.querySelector('[data-pv-bar]');
     var phoneShown = window.matchMedia('(min-width: 761px)');
     var at = 0;
-    var running = !reduce;
-    var timer = null;
+    var awake = !still;
+    var running = !reduce && !still;
+    var tourTimer = null;
     var started = 0;
     var STAY = 9000;
 
     var fit = function () {
+      if (still) { return; }
       var w = parseInt(dev.style.getPropertyValue('--w'), 10) || 393;
       var h = parseInt(dev.style.getPropertyValue('--h'), 10) || 852;
       var room = window.innerHeight - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 88) - 170;
@@ -751,29 +440,33 @@
       dev.style.setProperty('--s', s.toFixed(3));
       bar.parentNode.style.width = Math.round((w + 28) * s) + 'px';
     };
+    var load = function () {
+      var src = items[at].getAttribute('data-src');
+      if (!awake || !phoneShown.matches || frame.getAttribute('src') === src) { return; }
+      frame.classList.add('is-loading');
+      frame.src = src;
+    };
     var show = function (n, fromUser) {
       at = (n + items.length) % items.length;
       var b = items[at];
       items.forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
       nowName.textContent = b.querySelector('b').textContent;
       openLink.href = b.getAttribute('data-open');
+      load();
       if (!phoneShown.matches) { return; }
-      if (frame.getAttribute('src') !== b.getAttribute('data-src')) {
-        frame.classList.add('is-loading');
-        frame.src = b.getAttribute('data-src');
-      }
       if (fromUser) { setRun(false); } else { restart(); }
     };
     var restart = function () {
-      clearTimeout(timer);
+      clearTimeout(tourTimer);
       started = performance.now();
-      if (running) { timer = setTimeout(function () { show(at + 1); }, STAY); }
+      if (running) { tourTimer = setTimeout(function () { show(at + 1); }, STAY); }
     };
     var setRun = function (on) {
-      running = on && !reduce;
+      running = on && !reduce && !still;
+      if (!playBtn) { return; }
       playBtn.setAttribute('aria-pressed', running ? 'false' : 'true');
       playLabel.textContent = running ? 'Pause tour' : 'Play tour';
-      if (running) { restart(); } else { clearTimeout(timer); bar.style.width = '0'; }
+      if (running) { restart(); } else { clearTimeout(tourTimer); bar.style.width = '0'; }
     };
     var grow = function () {
       if (running) { bar.style.width = Math.min(100, (performance.now() - started) / STAY * 100) + '%'; }
@@ -788,9 +481,12 @@
     });
     pv.querySelector('[data-pv-prev]').addEventListener('click', function () { show(at - 1, true); });
     pv.querySelector('[data-pv-next]').addEventListener('click', function () { show(at + 1, true); });
-    playBtn.addEventListener('click', function () { setRun(!running); });
-    /* A visitor who reaches into the phone is using it: stop the tour so it does not pull the page away. */
-    window.addEventListener('blur', function () { if (document.activeElement === frame) { setRun(false); } });
+    if (playBtn) {
+      playBtn.addEventListener('click', function () { setRun(!running); });
+      /* A visitor who reaches into the phone is using it: stop the tour so it does not pull the page away. */
+      window.addEventListener('blur', function () { if (document.activeElement === frame) { setRun(false); } });
+      if (reduce) { playBtn.hidden = true; }
+    }
     list('.sizes input', pv).forEach(function (r) {
       r.addEventListener('change', function () {
         var wh = r.value.split('x');
@@ -799,62 +495,111 @@
         fit();
       });
     });
-    window.addEventListener('resize', fit);
+    window.addEventListener('resize', function () { fit(); load(); });
     fit();
-    if (reduce) { playBtn.hidden = true; }
     show(0);
     setRun(running);
-    if (!reduce) { requestAnimationFrame(grow); }
+    if (running) { requestAnimationFrame(grow); }
+    if (still) {
+      var wake = function () { awake = true; load(); };
+      if ('IntersectionObserver' in window) {
+        var near = new IntersectionObserver(function (seen) {
+          if (seen.some(function (e) { return e.isIntersecting; })) { near.disconnect(); wake(); }
+        }, { rootMargin: '500px 0px' });
+        near.observe(pv);
+      } else { wake(); }
+    }
   }
 
-  /* Home hero: the campus film plays once, then the photos take turns. With reduced motion, the first photo stays. */
+  /* Home hero: the campus film plays once, then the photos take turns. The arrows, or a swipe, move through
+     the photos by hand. With reduced motion nothing moves by itself, and the arrows still work. */
   var media = document.querySelector('[data-hero-media]');
   if (media) {
     var film = media.querySelector('[data-hero-video]');
     var slides = list('.hero__slide', media);
-    var place = media.querySelector('[data-hero-place]');
+    var heroBox = media.parentNode;
+    var pick = heroBox.querySelector('[data-hero-pick]');
+    var place = heroBox.querySelector('[data-hero-place]');
+    var count = heroBox.querySelector('[data-hero-count]');
     var cur = 0;
+    var want = 0;
+    var onFilm = false;
+    var turn = null;
+    var safety = null;
     var label = function () {
-      if (!place) { return; }
-      place.textContent = slides[cur].getAttribute('data-label') || '';
-      place.classList.toggle('is-on', !!place.textContent);
+      if (place) { place.textContent = onFilm ? 'Campus film' : (slides[cur].getAttribute('data-label') || 'Campus'); }
+      if (count) { count.textContent = onFilm ? slides.length + ' campus photos follow' : (cur + 1) + ' of ' + slides.length; }
     };
-    var load = function (img) {
+    var fetchPhoto = function (img) {
       if (img.getAttribute('data-src') && !img.getAttribute('src')) {
         img.setAttribute('srcset', img.getAttribute('data-srcset'));
         img.setAttribute('src', img.getAttribute('data-src'));
       }
     };
-    var next = function () {
-      var n = (cur + 1) % slides.length;
-      load(slides[n]);
-      load(slides[(n + 1) % slides.length]);
-      var go = function () {
+    var go = function (n) {
+      want = (n + slides.length) % slides.length;
+      var to = want;
+      var img = slides[to];
+      fetchPhoto(img);
+      var swap = function () {
+        if (to !== want || to === cur) { return; }
         slides[cur].classList.remove('is-on');
-        cur = n;
+        cur = to;
         slides[cur].classList.add('is-on');
         label();
+        fetchPhoto(slides[(cur + 1) % slides.length]);
       };
-      if (slides[n].complete) { go(); } else { slides[n].addEventListener('load', go, { once: true }); }
+      if (img.complete && img.naturalWidth) { swap(); } else { img.addEventListener('load', swap, { once: true }); }
+    };
+    var auto = function () {
+      clearInterval(turn);
+      if (reduce || slides.length < 2) { return; }
+      turn = setInterval(function () { if (!document.hidden) { go(want + 1); } }, 6000);
     };
     var photos = function () {
+      clearTimeout(safety);
+      onFilm = false;
       media.classList.remove('is-film');
       media.classList.add('is-photos');
+      if (film) { film.pause(); }
       label();
-      if (reduce || slides.length < 2) { return; }
-      load(slides[1]);
-      setInterval(function () { if (!document.hidden) { next(); } }, 6000);
+      if (slides.length > 1) { fetchPhoto(slides[1]); }
+      auto();
     };
+    var turnTo = function (by) {
+      media.classList.add('is-hand');
+      if (onFilm) { photos(); if (by < 0) { go(slides.length - 1); } return; }
+      go(want + by);
+      auto();
+    };
+    if (pick && slides.length > 1) {
+      pick.hidden = false;
+      pick.querySelector('[data-hero-prev]').addEventListener('click', function () { turnTo(-1); });
+      pick.querySelector('[data-hero-next]').addEventListener('click', function () { turnTo(1); });
+      pick.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { turnTo(-1); } else if (e.key === 'ArrowRight') { turnTo(1); }
+      });
+      var sx = 0;
+      var sy = 0;
+      heroBox.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      heroBox.addEventListener('touchend', function (e) {
+        var t = e.changedTouches[0];
+        var dx = t.clientX - sx;
+        var dy = t.clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6 && !e.target.closest('input, button, a')) { turnTo(dx < 0 ? 1 : -1); }
+      }, { passive: true });
+    }
     if (film && !reduce) {
+      onFilm = true;
       media.classList.add('is-film');
-      var safety = setTimeout(photos, 30000);
-      var done = function () { clearTimeout(safety); photos(); };
-      film.addEventListener('ended', done, { once: true });
-      film.addEventListener('error', done, { once: true });
+      label();
+      safety = setTimeout(photos, 30000);
+      film.addEventListener('ended', photos, { once: true });
+      film.addEventListener('error', photos, { once: true });
       var p = film.play();
-      if (p && p.catch) { p.catch(done); }
+      if (p && p.catch) { p.catch(photos); }
     } else {
-      if (film) { film.remove(); }
+      if (film) { film.remove(); film = null; }
       photos();
     }
   }

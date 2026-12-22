@@ -4,60 +4,49 @@
 <main id="main">
 
   <section class="hero" aria-labelledby="hero-title">
-    <!-- A campus film plays once, then campus photos from across India take over, one after another. -->
+    <!-- A campus film plays once, then campus photos from across India take over. The arrows move through them by hand. -->
     <div class="hero__media" data-hero-media th:with="film=${@site.heroVideo}, poster=${@site.heroPoster}">
       <video class="hero__video" th:if="${!#strings.isEmpty(film) and param.embed == null}" th:src="@{${film}}" th:attr="poster=${#strings.isEmpty(poster)} ? null : @{${poster}}" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" data-hero-video></video>
       <img class="hero__img hero__slide is-on" th:with="p=${@photos.get('kahn_plaza')}" th:src="${p.src}" th:srcset="${p.srcset}" sizes="100vw" th:alt="${p.alt}" th:attr="data-label=${p.label}" width="2400" height="1350" fetchpriority="high">
-      <img class="hero__img hero__slide" th:each="k : ${ {'iit_kgp', 'iisc', 'bits_pilani', 'iim_bangalore', 'jadavpur', 'iit_kanpur', 'bhu', 'rajabai'} }" th:with="p=${@photos.get(k)}" th:attr="data-src=${p.src},data-srcset=${p.srcset},data-label=${p.label}" sizes="100vw" th:alt="${p.alt}" width="2400" height="1350" loading="lazy">
-      <span class="hero__place" aria-hidden="true" data-hero-place></span>
+      <img class="hero__img hero__slide" th:each="k : ${ {'iit_delhi', 'iit_kgp', 'madras_senate', 'iisc', 'osmania', 'bits_pilani', 'pune_university', 'iim_bangalore', 'jamia', 'jadavpur', 'iit_madras', 'iit_kanpur', 'bhu', 'mumbai_university', 'iim_indore', 'rajabai'} }" th:with="p=${@photos.get(k)}" th:attr="data-src=${p.src},data-srcset=${p.srcset},data-label=${p.label}" sizes="100vw" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" loading="lazy" decoding="async">
     </div>
     <div class="hero__shade"></div>
     <div class="wrap hero__body">
       <div class="hero__text">
         <span class="label label--backed hero-in">Alumni network of India</span>
         <h1 class="hero__title" id="hero-title" data-lines>Find your batchmates. Stay connected.</h1>
-        <p class="hero__lede hero-in">One website for everyone who studied here. Search the directory, join reunions, find jobs and mentors, and support student startups across India.</p>
+        <p class="hero__lede hero-in">One network for everyone who studied here: the directory, reunions, jobs and mentors.</p>
       </div>
-      <div class="hero__cta hero-in">
-        <a class="btn" th:href="@{/directory}">Find a batchmate</a>
-        <a class="btn btn--ghost" th:href="@{/tools}">See all 35 tools</a>
+      <form class="searchbar hero-in" th:action="@{/directory}" method="get" role="search" aria-label="Search the directory">
+        <label><span>Name</span><input type="search" name="name" placeholder="A batchmate's name" autocomplete="off"></label>
+        <label><span>Batch year</span><input type="text" name="year" inputmode="numeric" pattern="[0-9]{4}" placeholder="2012" autocomplete="off"></label>
+        <label><span>City</span><input type="text" name="city" placeholder="Bengaluru" autocomplete="off"></label>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="hero__foot hero-in">
+        <p class="hero__links">
+          <a th:href="@{/tools}">See all 35 tools <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a th:href="@{/register}">Register as alumni <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </p>
+        <div class="hero__pick" role="group" aria-label="Campus photos from across India" data-hero-pick hidden>
+          <button type="button" data-hero-prev aria-label="Previous campus photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+          <span class="hero__pick-text" aria-live="polite"><b data-hero-place></b><small data-hero-count></small></span>
+          <button type="button" data-hero-next aria-label="Next campus photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        </div>
       </div>
-      <div class="hero__row hero-in">
-        <form class="searchbar" th:action="@{/directory}" method="get" role="search" aria-label="Search the directory">
-          <label><span>Name</span><input type="search" name="name" placeholder="A batchmate's name" autocomplete="off"></label>
-          <label><span>Batch year</span><input type="text" name="year" inputmode="numeric" pattern="[0-9]{4}" placeholder="2012" autocomplete="off"></label>
-          <label><span>City</span><input type="text" name="city" placeholder="Bengaluru" autocomplete="off"></label>
-          <button class="btn" type="submit">Search</button>
-        </form>
-        <a class="feature" th:if="${heroReunion != null}" th:href="@{/reunions/{s}(s=${heroReunion.slug})}">
-          <span class="label">Next reunion on campus</span>
-          <strong th:text="${heroReunion.title}">Class of 2001, silver jubilee</strong>
-          <span th:text="${heroReunion.dateLabel + ', ' + @fmt.midSentence(heroReunion.place) + '.'}">23 and 24 January, old campus.</span>
-        </a>
-      </div>
-      <ul class="trust hero-in">
-        <li>Every member checked by the alumni office</li>
-        <li>You decide what others can see</li>
-        <li>Chapters in 14 Indian cities and 6 abroad</li>
-        <li>Works on any phone</li>
-      </ul>
-    </div>
-    <!-- A small live phone in the hero on wide screens. It is for looking at; the full one is further down. -->
-    <div class="hero__phone hero-in" th:if="${param.embed == null}">
-      <div class="phone" inert>
-        <span class="phone__keys" aria-hidden="true"></span>
-        <div class="phone__screen"><div th:replace="~{fragments/reel :: phonebar}"></div><iframe class="is-loading" title="The tools page as it looks on a phone" tabindex="-1" width="390" height="844" th:attr="data-hero-frame=@{/tools(embed=1)}"></iframe></div>
-      </div>
-      <a class="hero__phone-link" th:href="@{/phone}"><span class="hero__try"><i aria-hidden="true"></i><b>Try our phone app</b><small>Open the live preview</small></span></a>
     </div>
   </section>
 
   <div class="wrap onphone">
     <nav class="quick" aria-label="Quick actions">
-      <a th:href="@{/directory}"><b>Find</b>Directory</a>
-      <a th:href="@{/reunions}"><b>RSVP</b>Reunions</a>
-      <a th:href="@{/jobs}"><b>Jobs</b>Openings</a>
-      <a th:href="@{/giving}"><b>Give</b>Funds</a>
+      <a th:href="@{/directory}" style="--c:#1f6f5c;--n:0"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.5c.6-3.4 3.1-5.4 6.2-5.4s5.6 2 6.2 5.4"/><circle cx="17.2" cy="9.3" r="2.6"/><path d="M16.4 14.3c2.6.1 4.3 1.8 4.8 4.6"/></svg></span>Directory</a>
+      <a th:href="@{/reunions}" style="--c:#C8102E;--n:1"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.8h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="m9 15 2.2 2.2L15.4 13"/></svg></span>Reunions</a>
+      <a th:href="@{/jobs}" style="--c:#0f7aa8;--n:2"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.6"/><path d="M8.8 7V5.4c0-.9.7-1.6 1.6-1.6h3.2c.9 0 1.6.7 1.6 1.6V7"/><path d="M3 12.6h18"/><path d="M12 11.4v2.4"/></svg></span>Jobs</a>
+      <a th:href="@{/mentors}" style="--c:#7a3fb0;--n:3"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.2 12 4.6l9.5 4.6-9.5 4.6z"/><path d="M6.6 11.4v4.2c1.5 1.6 3.3 2.4 5.4 2.4s3.9-.8 5.4-2.4v-4.2"/><path d="M21.5 9.2v5"/></svg></span>Mentors</a>
+      <a th:href="@{/chapters}" style="--c:#3d5a20;--n:4"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.6-5.7-6.6-11.1a6.6 6.6 0 0 1 13.2 0C18.6 15.3 12 21 12 21z"/><circle cx="12" cy="9.9" r="2.5"/></svg></span>Chapters</a>
+      <a th:href="@{/giving}" style="--c:#b0234f;--n:5"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.7-4.7-7.7-10.5a4.4 4.4 0 0 1 7.7-2.9 4.4 4.4 0 0 1 7.7 2.9c0 5.8-7.7 10.5-7.7 10.5z"/></svg></span>Giving</a>
+      <a th:href="@{/magazine}" style="--c:#2b4c8c;--n:6"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10 5.3 7.4 4.8 4 5.1v13c3.4-.3 6 .2 8 1.5 2-1.3 4.6-1.8 8-1.5v-13c-3.4-.3-6 .2-8 1.5z"/><path d="M12 6.6v13"/></svg></span>Magazine</a>
+      <a th:href="@{/tools}" style="--c:#c26a00;--n:7"><span class="quick__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><circle cx="17" cy="17" r="3.6"/></svg></span>All tools</a>
     </nav>
     <a class="alert" th:if="${heroReunion != null}" th:href="@{/reunions/{s}(s=${heroReunion.slug})}"><b>Reunions</b><span th:text="${heroReunion.title + ': ' + heroReunion.dateLabel + '. Replies are open.'}">Class of 2001, silver jubilee: 23 and 24 January. Replies are open.</span></a>
   </div>
@@ -76,15 +65,6 @@
     <span class="sidetry__phone" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
     <span class="sidetry__text"><b>Try our phone app</b><small>Open the live preview</small></span>
   </a>
-
-  <!-- An invitation to the app preview. Not shown inside the phone itself, or on a phone. -->
-  <div class="wrap" th:if="${param.embed == null}">
-    <a class="tryapp" th:href="@{/phone}" data-reveal>
-      <span class="tryapp__bot"><svg th:replace="~{fragments/helper :: boticon}"></svg></span>
-      <span class="tryapp__text"><strong>Please try our phone app.</strong> See every screen running live inside a phone, pick a phone size, or scan the code to open it on your own.</span>
-      <span class="btn">Open the preview <span class="arrow" aria-hidden="true">&rarr;</span></span>
-    </a>
-  </div>
 
   <!-- Stories keep coming. Photographs wait in black and white on the left; the one that reaches the main place turns to colour and its story is told beside it. -->
   <section class="spot section" th:if="${!spotlight.isEmpty()}" aria-labelledby="spot-h" aria-roledescription="carousel" data-spot>
@@ -215,9 +195,52 @@
     </div>
   </section>
 
-  <!-- The same site, live, in a drawn phone. Scrolling moves through its screens.
+  <!-- The phone app, shown plainly: a live phone and a list that changes its screen. The full preview has its own page.
        Left out when this page is itself inside the phone. -->
-  <th:block th:if="${param.embed == null}"><section th:replace="~{fragments/reel :: reel(false)}"></section></th:block>
+  <section class="peek" id="on-your-phone" th:if="${param.embed == null}" aria-labelledby="peek-h" data-preview="still">
+    <div class="wrap peek__grid">
+      <div class="peek__info" data-reveal>
+        <span class="label">Phone app</span>
+        <h2 class="h2" id="peek-h">Please try our phone app</h2>
+        <p class="prose">The phone here is this website, running live. Pick a screen from the list, or tap inside the phone.</p>
+        <ul class="peek__points">
+          <li>Nothing to install</li>
+          <li>Works on Android and iPhone</li>
+          <li>The same sign-in as the website</li>
+        </ul>
+        <p><a class="btn" th:href="@{/phone}">Open the full preview <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <div class="peek__stage">
+        <div class="dev" data-dev style="--w:393;--h:852">
+          <div class="dev__frame">
+            <span class="dev__btn dev__btn--a" aria-hidden="true"></span><span class="dev__btn dev__btn--b" aria-hidden="true"></span><span class="dev__btn dev__btn--c" aria-hidden="true"></span>
+            <div class="dev__screen">
+              <div th:replace="~{fragments/parts :: phonebar}"></div>
+              <iframe class="is-loading" data-dev-frame title="This site as it appears on a phone" th:attr="data-src=@{/directory(embed=1)}" referrerpolicy="no-referrer"></iframe>
+              <span class="dev__home" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <div class="dev__ctl">
+          <button type="button" class="dev__round" data-pv-prev aria-label="Previous screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+          <p class="dev__now" aria-live="polite"><span data-pv-now>Alumni directory</span></p>
+          <button type="button" class="dev__round" data-pv-next aria-label="Next screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        </div>
+        <a class="text-link" data-pv-open th:href="@{/directory}">Open this page on the website</a>
+      </div>
+      <div class="peek__list" data-reveal>
+        <h3 class="preview__minor" id="peek-in">In the app</h3>
+        <ol class="appfeat" data-pv-list aria-labelledby="peek-in">
+          <li style="--c:#1f6f5c"><button type="button" th:attr="data-src=@{/directory(embed=1)},data-open=@{/directory}"><b>Alumni directory</b><span>Find a batchmate by name, batch, city or company.</span></button></li>
+          <li style="--c:#C8102E"><button type="button" th:attr="data-src=@{/reunions(embed=1)},data-open=@{/reunions}"><b>Reunions</b><span>See who is coming and send your reply.</span></button></li>
+          <li style="--c:#0f7aa8"><button type="button" th:attr="data-src=@{/jobs(embed=1)},data-open=@{/jobs}"><b>Jobs and referrals</b><span>Software and CS openings posted by alumni.</span></button></li>
+          <li style="--c:#7a3fb0"><button type="button" th:attr="data-src=@{/mentors(embed=1)},data-open=@{/mentors}"><b>Mentors</b><span>Seniors who give time to students and juniors.</span></button></li>
+          <li style="--c:#c26a00"><button type="button" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}"><b>All 35 tools</b><span>Polls, elections, alumni card, blood donors and more.</span></button></li>
+          <li style="--c:#b0234f"><button type="button" th:attr="data-src=@{/giving(embed=1)},data-open=@{/giving}"><b>Startup fund and giving</b><span>Back student founders; pledges only in this demo.</span></button></li>
+        </ol>
+      </div>
+    </div>
+  </section>
 
 </main>
 </body>

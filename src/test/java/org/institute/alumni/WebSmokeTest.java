@@ -39,7 +39,7 @@ class WebSmokeTest {
                 .andExpect(content().string(containsString("Find your batchmates. Stay connected.")))
                 .andExpect(content().string(containsString("41,300")))
                 .andExpect(content().string(containsString("10 Jan, Koramangala")))
-                .andExpect(content().string(containsString("The whole alumni network, in your pocket.")));
+                .andExpect(content().string(containsString("Please try our phone app")));
     }
 
     @Test
@@ -47,7 +47,7 @@ class WebSmokeTest {
         mvc.perform(get("/").param("embed", "1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("is-embed")))
-                .andExpect(content().string(not(containsString("The whole alumni network, in your pocket."))));
+                .andExpect(content().string(not(containsString("Please try our phone app"))));
     }
 
     @Test
