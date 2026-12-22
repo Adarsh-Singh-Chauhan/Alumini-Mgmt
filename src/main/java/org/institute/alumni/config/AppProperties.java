@@ -40,6 +40,26 @@ public class AppProperties {
         public void setRole(String role) { this.role = role; }
         public String getUrl() { return url; }
         public void setUrl(String url) { this.url = url; }
+
+        /** The first letters of the first and last name, for the round mark beside the name. */
+        public String getInitials() {
+            String[] words = name == null ? new String[0] : name.trim().split("\\s+");
+            if (words.length == 0 || words[0].isEmpty()) {
+                return "";
+            }
+            String first = words[0].substring(0, 1);
+            return (words.length == 1 ? first : first + words[words.length - 1].substring(0, 1)).toUpperCase(java.util.Locale.ROOT);
+        }
+
+        /** The address without its scheme, as it is read aloud: example.org. */
+        public String getHost() {
+            try {
+                String host = java.net.URI.create(url).getHost();
+                return host == null ? url : host;
+            } catch (RuntimeException e) {
+                return url;
+            }
+        }
     }
 
     public static class Institute {

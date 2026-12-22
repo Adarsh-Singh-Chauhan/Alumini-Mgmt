@@ -75,18 +75,24 @@ public class NewsDesk {
         return feed;
     }
 
+    /** Drops the kept reading, so the next reader gets the news as it stands. */
+    public void forget() {
+        kept = null;
+    }
+
     private Feed read() {
         LocalDateTime now = LocalDateTime.now();
         LocalDate today = LocalDate.now(INDIA);
         List<ToolEntry> latest = entries.findByToolAndApprovedTrueOrderByCreatedAtDescIdDesc("milestones").stream()
-                .filter(entry -> entry.getPhoto() != null).limit(MOST).toList();
+                .limit(MOST).toList();
         // One story is put first each day. It moves down the list by one every day, so the page opens differently each morning.
         int pick = latest.isEmpty() ? -1 : Math.floorMod(today.toEpochDay(), latest.size());
         List<Story> stories = new ArrayList<>();
         int newThisWeek = 0;
         for (int i = 0; i < latest.size(); i++) {
             ToolEntry e = latest.get(i);
-            PhotoLibrary.Photo photo = photos.get(e.getPhoto());
+            // A story posted from the site has no photograph of its own: it gets one of its city, or a general one.
+            PhotoLibrary.Photo photo = photos.get(e.getPhoto() != null ? e.getPhoto() : photos.forCity(e.getPlace()));
             long hours = Math.max(0, Duration.between(e.getCreatedAt(), now).toHours());
             if (hours < 24 * 7) {
                 newThisWeek++;

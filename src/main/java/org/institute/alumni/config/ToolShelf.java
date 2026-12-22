@@ -169,7 +169,7 @@ public class ToolShelf {
         board(g, "memoriam", "In memoriam", Kind.BOARD, "indigo", "flower", "Alumni we have lost, remembered by the association.")
             .office().noun("remembrance").photo("arch").fields("Name", "A few words", "Programme and batch", null, null);
         board(g, "milestones", "Milestones", Kind.BOARD, "green", "flag", "Awards, appointments and firsts. The home page shows the latest.")
-            .moderated().noun("milestone").photo("iim_indore").fields("Headline", "The story", "Programme and batch", null, null);
+            .moderated().noun("milestone").photo("iim_indore").fields("Headline", "The story", "Kind, such as chapters, giving or startups", "City", null);
         link(g, "albums", "Photo albums", "/tools/albums", "amber", "image", "Campuses and cities, in photographs.");
 
         g = "Records and help";

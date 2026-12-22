@@ -66,24 +66,35 @@
     <span class="sidetry__text"><b>Try our phone app</b><small>Open the live preview</small></span>
   </a>
 
-  <!-- Stories keep coming. Photographs wait in black and white on the left; the one that reaches the main place turns to colour and its story is told beside it. -->
-  <section class="spot section" th:if="${!spotlight.isEmpty()}" aria-labelledby="spot-h" aria-roledescription="carousel" data-spot>
+  <!-- The news. A line of figures read from the database as it stands, then the stories: photographs wait in black
+       and white on the left, the one in the main place is in colour and its story is told beside it. One story is put
+       first each day. The page asks the server again every minute, so a story the office passes shows without a reload. -->
+  <section class="spot section" th:if="${!news.stories.isEmpty()}" aria-labelledby="spot-h" aria-roledescription="carousel" data-spot th:attr="data-feed=@{/news/latest.json}">
     <div class="wrap sechead" data-reveal>
-      <h2 class="h2" id="spot-h">Alumni news from across India</h2>
+      <div class="spot__head">
+        <p class="livetag"><span class="livetag__dot" aria-hidden="true"></span><b>Live</b><span data-news-day th:text="${news.today}">Tuesday, 22 December</span><span class="livetag__at" data-news-at hidden></span></p>
+        <h2 class="h2" id="spot-h">Alumni news from across India</h2>
+      </div>
       <a class="under-link" th:href="@{/tools/milestones}">All milestones</a>
+    </div>
+    <div class="wrap" th:if="${!news.facts.isEmpty()}" data-reveal>
+      <ul class="ticker" aria-label="In the network today">
+        <th:block th:each="f : ${news.facts}"><li th:if="${@access.opens(f.href)}" th:attr="data-fact=${f.key}"><a th:href="@{${f.href}}"><b th:text="${f.value}">12</b><span th:text="${f.label}">jobs and referrals open</span></a></li></th:block>
+      </ul>
     </div>
     <div class="spot__view">
       <ul class="spot__track">
-        <li class="spot__card" th:each="e, s : ${spotlight}" th:with="p=${@photos.get(e.photo)}" th:classappend="${s.first} ? 'is-active'">
+        <li class="spot__card" th:each="e, s : ${news.stories}" th:classappend="${s.first} ? 'is-active'" th:attr="data-id=${e.id},data-ago=${e.ago},data-by=${e.by},data-flag=${e.flag}">
           <a th:href="@{/tools/milestones} + '#e' + ${e.id}">
             <span class="spot__img">
-              <img class="cover spot__grey" th:src="${p.small}" alt="" th:width="${p.width}" th:height="${p.height}" loading="lazy">
-              <img class="cover spot__colour" th:src="${p.small}" th:alt="${p.alt}" th:width="${p.width}" th:height="${p.height}" loading="lazy">
+              <img class="cover spot__grey" th:src="@{${e.img}}" alt="" th:width="${e.width}" th:height="${e.height}" loading="lazy">
+              <img class="cover spot__colour" th:src="@{${e.img}}" th:alt="${e.alt}" th:width="${e.width}" th:height="${e.height}" loading="lazy">
             </span>
             <span class="spot__text">
               <span class="label" th:text="${e.place + ' · ' + e.tag}">Indore · Chapters</span>
               <strong th:text="${e.title}">Indore gets its own alumni chapter</strong>
               <span class="spot__body" th:text="${e.body}">Ninety alumni came to the first meet.</span>
+              <span class="spot__when" th:text="${e.ago + ' · ' + e.by}">2 days ago · Alumni office</span>
               <span class="spot__more">Read more <span class="arrow" aria-hidden="true">&rarr;</span></span>
             </span>
           </a>
@@ -91,9 +102,10 @@
       </ul>
       <div class="spot__panel">
         <div class="spot__now" data-spot-now>
-          <span class="label" data-spot-label></span>
+          <span class="spot__kick"><span class="spot__flag" data-spot-flag hidden></span><span class="label" data-spot-label></span></span>
           <h3 data-spot-title></h3>
           <p data-spot-body></p>
+          <p class="spot__meta" data-spot-meta></p>
           <a class="btn btn--line" data-spot-link th:href="@{/tools/milestones}">Read more <span class="arrow" aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="spot__ctl" role="group" aria-label="Stories">
@@ -104,6 +116,19 @@
           <button type="button" class="spot__pause" data-spot-toggle aria-pressed="false">Pause</button>
         </div>
       </div>
+    </div>
+    <div class="wrap latest" data-reveal>
+      <h3 class="label label--muted" id="latest-h">Latest</h3>
+      <ol class="latest__list" aria-labelledby="latest-h" data-news-latest>
+        <li th:each="e, s : ${news.stories}" th:if="${s.index lt 4}">
+          <a th:href="@{/tools/milestones} + '#e' + ${e.id}" th:attr="data-story=${e.id}">
+            <span class="latest__when"><span data-l-ago th:text="${e.ago}">2 days ago</span><span data-l-place th:text="${e.place}">Indore</span></span>
+            <strong data-l-title th:text="${e.title}">Indore gets its own alumni chapter</strong>
+            <span class="latest__tag" data-l-tag th:text="${e.tag}">Chapters</span>
+          </a>
+        </li>
+      </ol>
+      <p class="latest__fresh" data-news-fresh role="status" hidden></p>
     </div>
   </section>
 
@@ -195,6 +220,29 @@
     </div>
   </section>
 
+  <!-- Alumni who keep a portfolio website. Only what each of them gave is shown: a name, what they do, and the link. -->
+  <section class="wrap section folios" th:if="${!@site.portfolios.isEmpty()}" aria-labelledby="folios-h">
+    <div class="sechead" data-reveal>
+      <h2 class="h2" id="folios-h">Alumni portfolios</h2>
+      <a class="under-link" th:href="@{/directory}">Alumni directory</a>
+    </div>
+    <ul class="folios__grid">
+      <li class="folio" th:each="one, st : ${@site.portfolios}" data-reveal>
+        <span class="folio__mark" aria-hidden="true" th:text="${one.initials}">AS</span>
+        <div class="folio__who">
+          <span class="label">Alum</span>
+          <strong th:text="${one.name}">Name</strong>
+          <span class="folio__role" th:text="${one.role}">Software Development Engineer</span>
+          <span class="folio__site" th:text="${one.host}">portfolio.example</span>
+        </div>
+        <p class="folio__acts">
+          <a class="btn btn--small" th:href="${one.url}" target="_blank" rel="noopener">Open portfolio <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn--line btn--small" th:if="${param.embed == null}" th:href="@{/phone(screen='portfolio-' + ${st.count})}">See it in the phone</a>
+        </p>
+      </li>
+    </ul>
+  </section>
+
   <!-- The phone app, shown plainly: a live phone and a list that changes its screen. The full preview has its own page.
        Left out when this page is itself inside the phone. -->
   <section class="peek" id="on-your-phone" th:if="${param.embed == null}" aria-labelledby="peek-h" data-preview="still">
@@ -237,7 +285,11 @@
           <li style="--c:#7a3fb0"><button type="button" th:attr="data-src=@{/mentors(embed=1)},data-open=@{/mentors}"><b>Mentors</b><span>Seniors who give time to students and juniors.</span></button></li>
           <li style="--c:#c26a00"><button type="button" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}"><b>All 35 tools</b><span>Polls, elections, alumni card, blood donors and more.</span></button></li>
           <li style="--c:#b0234f"><button type="button" th:attr="data-src=@{/giving(embed=1)},data-open=@{/giving}"><b>Startup fund and giving</b><span>Back student founders; pledges only in this demo.</span></button></li>
+          <li style="--c:#2b4c8c"><button type="button" th:attr="data-src=@{/tools/milestones(embed=1)},data-open=@{/tools/milestones}"><b>Alumni news</b><span>Milestones from chapters and batches across India.</span></button></li>
+          <li style="--c:#3d5a20"><button type="button" th:attr="data-src=@{/chapters(embed=1)},data-open=@{/chapters}"><b>City chapters</b><span>Meet alumni in your own city.</span></button></li>
+          <li style="--c:#5b4636"><button type="button" th:attr="data-src=@{/login(embed=1)},data-open=@{/login}"><b>Sign in</b><span>Email, a code on your mobile, or Google.</span></button></li>
         </ol>
+        <p class="peek__more"><a class="under-link" th:href="@{/phone}">See every screen in the full preview</a></p>
       </div>
     </div>
   </section>

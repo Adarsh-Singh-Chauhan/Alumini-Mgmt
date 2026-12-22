@@ -205,64 +205,91 @@
   });
   each('[data-print]', function (button) { button.addEventListener('click', function () { window.print(); }); });
 
-  /* Spotlight: stories keep coming. Photographs wait in black and white on the left; the one in the main
-     place is in colour and its story is told beside it. */
-  var spot = document.querySelector('[data-spot]');
-  if (spot) {
+  /* The news. Photographs wait in black and white on the left; the one in the main place is in colour and its
+     story is told beside it. One story is put first each day. Every minute the page asks the server for the news
+     again: the figures are brought up to date, and a story the office has passed since is put at the front.
+     This part has a function of its own, so its names cannot collide with the other parts of this file. */
+  (function () {
+    var spot = document.querySelector('[data-spot]');
+    if (!spot) { return; }
+    var track = spot.querySelector('.spot__track');
     var stories = list('.spot__card', spot);
     var counter = spot.querySelector('[data-spot-count]');
     var pauseBtn = spot.querySelector('[data-spot-toggle]');
     var now = spot.querySelector('[data-spot-now]');
+    var flagEl = spot.querySelector('[data-spot-flag]');
+    var metaEl = spot.querySelector('[data-spot-meta]');
     var total = stories.length;
-    if (total >= 6 && now) {
-      var at = 0;
-      var held = false;
-      var over = false;
-      var seen = false;
-      var tick = null;
-      var told = -1;
-      var tell = function () {
-        if (told === at) { return; }
-        told = at;
-        var card = stories[at];
-        now.querySelector('[data-spot-label]').textContent = card.querySelector('.label').textContent;
-        now.querySelector('[data-spot-title]').textContent = card.querySelector('strong').textContent;
-        now.querySelector('[data-spot-body]').textContent = card.querySelector('.spot__body').textContent;
-        now.querySelector('[data-spot-link]').setAttribute('href', card.querySelector('a').getAttribute('href'));
-        now.classList.remove('is-in');
-        void now.offsetWidth;
-        now.classList.add('is-in');
-      };
-      var place = function () {
-        stories.forEach(function (card, i) {
-          var k = (i - at + total) % total;
-          card.style.setProperty('--k', k);
-          card.classList.toggle('is-active', k === 0);
-          card.classList.toggle('is-gone', k === total - 1);
-          card.classList.toggle('is-far', k > 3 && k < total - 1);
-          card.setAttribute('aria-hidden', k === 0 ? 'false' : 'true');
-          card.querySelector('a').tabIndex = k === 0 ? 0 : -1;
-        });
-        spot.style.setProperty('--f', ((at + 1) / total).toFixed(4));
-        if (counter) { counter.textContent = (at + 1) + ' of ' + total; }
-        tell();
-      };
-      var queue = function () {
-        clearTimeout(tick);
-        if (reduce || held || over || !seen) { return; }
-        tick = setTimeout(function () { go(at + 1); }, 4800);
-      };
-      var go = function (to) {
-        at = (to + total) % total;
-        place();
-        queue();
-      };
-      spot.classList.add('is-live');
+    var live = total >= 6 && !!now;
+    var at = 0;
+    var held = false;
+    var over = false;
+    var seen = false;
+    var timer = null;
+    var told = null;
+    var DOT = ' \u00B7 ';
+
+    var fill = function () {
+      var card = stories[at];
+      var flag = card.getAttribute('data-flag') || '';
+      now.querySelector('[data-spot-label]').textContent = card.querySelector('.label').textContent;
+      now.querySelector('[data-spot-title]').textContent = card.querySelector('strong').textContent;
+      now.querySelector('[data-spot-body]').textContent = card.querySelector('.spot__body').textContent;
+      now.querySelector('[data-spot-link]').setAttribute('href', card.querySelector('a').getAttribute('href'));
+      if (flagEl) { flagEl.textContent = flag; flagEl.hidden = !flag; }
+      if (metaEl) { metaEl.textContent = card.getAttribute('data-ago') + DOT + card.getAttribute('data-by'); }
+    };
+    var tell = function () {
+      var card = stories[at];
+      fill();
+      if (told === card) { return; }
+      told = card;
+      now.classList.remove('is-in');
+      void now.offsetWidth;
+      now.classList.add('is-in');
+    };
+    var place = function () {
       stories.forEach(function (card, i) {
-        card.addEventListener('click', function (e) {
-          if (i !== at) { e.preventDefault(); go(i); }
-        });
+        var k = (i - at + total) % total;
+        card.style.setProperty('--k', k);
+        card.classList.toggle('is-active', k === 0);
+        card.classList.toggle('is-gone', k === total - 1);
+        card.classList.toggle('is-far', k > 3 && k < total - 1);
+        card.setAttribute('aria-hidden', k === 0 ? 'false' : 'true');
+        card.querySelector('a').tabIndex = k === 0 ? 0 : -1;
       });
+      spot.style.setProperty('--f', ((at + 1) / total).toFixed(4));
+      if (counter) { counter.textContent = (at + 1) + ' of ' + total; }
+      tell();
+    };
+    var queue = function () {
+      clearTimeout(timer);
+      if (reduce || held || over || !seen) { return; }
+      timer = setTimeout(function () { go(at + 1); }, 5200);
+    };
+    var go = function (to) {
+      at = (to + total) % total;
+      place();
+      queue();
+    };
+    var wire = function (card) {
+      card.addEventListener('click', function (e) {
+        var i = stories.indexOf(card);
+        if (live && i !== at) { e.preventDefault(); go(i); }
+      });
+    };
+    var find = function (id) {
+      for (var i = 0; i < stories.length; i++) {
+        if (stories[i].getAttribute('data-id') === String(id)) { return i; }
+      }
+      return -1;
+    };
+
+    if (live) {
+      /* The page opens on the story of the day. */
+      stories.forEach(function (card, i) { if (card.getAttribute('data-flag') === 'Story of the day') { at = i; } });
+      spot.classList.add('is-live');
+      stories.forEach(wire);
       spot.querySelector('[data-spot-prev]').addEventListener('click', function () { go(at - 1); });
       spot.querySelector('[data-spot-next]').addEventListener('click', function () { go(at + 1); });
       if (pauseBtn) {
@@ -281,7 +308,120 @@
       }
       place();
     }
-  }
+
+    /* The headlines under the stories: with the carousel on, one brings its story to the main place. */
+    var rail = list('[data-news-latest] a', spot);
+    rail.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var i = find(a.getAttribute('data-story'));
+        if (live && i >= 0) { e.preventDefault(); go(i); }
+      });
+    });
+
+    /* Keeping up to date. */
+    var feedUrl = spot.getAttribute('data-feed');
+    var dayEl = spot.querySelector('[data-news-day]');
+    var atEl = spot.querySelector('[data-news-at]');
+    var freshEl = spot.querySelector('[data-news-fresh]');
+    var asked = Date.now();
+    var stamp = function () {
+      if (!atEl) { return; }
+      atEl.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      atEl.hidden = false;
+    };
+    var make = function (s) {
+      var card = stories[0].cloneNode(true);
+      var link = card.querySelector('a');
+      card.className = 'spot__card';
+      card.removeAttribute('style');
+      card.setAttribute('data-id', s.id);
+      link.setAttribute('href', link.getAttribute('href').replace(/#e\d+$/, '#e' + s.id));
+      each('img', function (img) {
+        img.setAttribute('src', s.img);
+        img.setAttribute('width', s.width);
+        img.setAttribute('height', s.height);
+      }, card);
+      card.querySelector('.spot__colour').setAttribute('alt', s.alt);
+      card.querySelector('strong').textContent = s.title;
+      card.querySelector('.spot__body').textContent = s.body;
+      return card;
+    };
+    /* The parts of a story that change as time passes. */
+    var dress = function (card, s) {
+      card.setAttribute('data-ago', s.ago);
+      card.setAttribute('data-by', s.by);
+      card.setAttribute('data-flag', s.flag || '');
+      card.querySelector('.label').textContent = s.place + DOT + s.tag;
+      var when = card.querySelector('.spot__when');
+      if (when) { when.textContent = s.ago + DOT + s.by; }
+    };
+    var take = function (feed) {
+      if (!feed || !feed.stories || !feed.stories.length) { return; }
+      if (dayEl && feed.today) { dayEl.textContent = feed.today; }
+      (feed.facts || []).forEach(function (f) {
+        if (!/^[a-z]+$/.test(f.key)) { return; }
+        var li = spot.querySelector('[data-fact="' + f.key + '"]');
+        if (!li) { return; }
+        var b = li.querySelector('b');
+        if (b.textContent !== f.value) {
+          b.textContent = f.value;
+          li.classList.remove('is-changed');
+          void li.offsetWidth;
+          li.classList.add('is-changed');
+        }
+        li.querySelector('span').textContent = f.label;
+        if (/^\/[A-Za-z0-9\/-]*$/.test(f.href)) { li.querySelector('a').setAttribute('href', f.href); }
+      });
+      var added = 0;
+      for (var i = feed.stories.length - 1; i >= 0; i--) {
+        var s = feed.stories[i];
+        var n = find(s.id);
+        var card = n >= 0 ? stories[n] : null;
+        if (!card) {
+          card = make(s);
+          track.insertBefore(card, track.firstChild);
+          stories.unshift(card);
+          wire(card);
+          added++;
+        }
+        dress(card, s);
+      }
+      rail.forEach(function (a, n) {
+        var s = feed.stories[n];
+        if (!s) { return; }
+        a.setAttribute('data-story', s.id);
+        a.setAttribute('href', a.getAttribute('href').replace(/#e\d+$/, '#e' + s.id));
+        a.querySelector('[data-l-ago]').textContent = s.ago;
+        a.querySelector('[data-l-place]').textContent = s.place;
+        a.querySelector('[data-l-title]').textContent = s.title;
+        a.querySelector('[data-l-tag]').textContent = s.tag;
+      });
+      if (added) {
+        total = stories.length;
+        if (freshEl) {
+          freshEl.textContent = added === 1 ? 'A new story has just come in.' : added + ' new stories have just come in.';
+          freshEl.hidden = false;
+        }
+        if (live) { told = null; go(0); }
+      } else if (live) {
+        fill();
+      }
+      stamp();
+    };
+    var refresh = function () {
+      if (!feedUrl || !window.fetch || document.hidden) { return; }
+      asked = Date.now();
+      fetch(feedUrl, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(take)
+        .catch(function () { /* offline for a moment: the next minute tries again */ });
+    };
+    stamp();
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - asked > 20000) { refresh(); }
+    });
+  })();
 
   /* The helper in the corner. With the AI switched on, a typed question goes to this site's server, which asks
      Gemini and sends back only the answer; the key never reaches the browser. Without it, or if the call fails,
@@ -452,6 +592,8 @@
       items.forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
       nowName.textContent = b.querySelector('b').textContent;
       openLink.href = b.getAttribute('data-open');
+      var group = b.closest ? b.closest('details') : null;
+      if (group && !group.open) { group.open = true; }
       load();
       if (!phoneShown.matches) { return; }
       if (fromUser) { setRun(false); } else { restart(); }
@@ -497,8 +639,13 @@
     });
     window.addEventListener('resize', function () { fit(); load(); });
     fit();
-    show(0);
-    setRun(running);
+    var startAt = 0;
+    var screenAsked = /[?&]screen=([a-z0-9-]+)/.exec(window.location.search);
+    if (screenAsked) { items.forEach(function (b, n) { if (b.getAttribute('data-key') === screenAsked[1]) { startAt = n; } }); }
+    var howMany = pv.querySelector('[data-pv-n]');
+    if (howMany) { howMany.textContent = items.length + ' screens'; }
+    show(startAt);
+    setRun(running && startAt === 0);
     if (running) { requestAnimationFrame(grow); }
     if (still) {
       var wake = function () { awake = true; load(); };

@@ -56,20 +56,66 @@
       <span class="dev__bar" aria-hidden="true"><span data-pv-bar></span></span>
     </section>
 
-    <!-- Right: what is in the app; each line switches the phone -->
+    <!-- Right: what is in the app, in groups; each line switches the phone. A section switched off for the
+         signed-in person's institution is left out. -->
     <section class="preview__list" aria-labelledby="pv-in">
-      <h2 class="preview__minor" id="pv-in">In the app</h2>
-      <ol class="appfeat" data-pv-list>
-        <li style="--c:#C8102E"><button type="button" th:attr="data-src=@{/(embed=1)},data-open=@{/}"><b>Home</b><span>News, reunions and chapters at a glance.</span></button></li>
-        <li style="--c:#1f6f5c"><button type="button" th:attr="data-src=@{/directory(embed=1)},data-open=@{/directory}"><b>Alumni directory</b><span>Find any batchmate by name, batch, city or company.</span></button></li>
-        <li style="--c:#2b4c8c"><button type="button" th:attr="data-src=@{/register(embed=1)},data-open=@{/register}"><b>Register with your college</b><span>Pick your college or school; its office approves you.</span></button></li>
-        <li style="--c:#0f7aa8"><button type="button" th:attr="data-src=@{/jobs(embed=1)},data-open=@{/jobs}"><b>Jobs and referrals</b><span>Software and CS openings posted by alumni.</span></button></li>
-        <li style="--c:#7a3fb0"><button type="button" th:attr="data-src=@{/mentors(embed=1)},data-open=@{/mentors}"><b>Mentors</b><span>Seniors who give time to students and juniors.</span></button></li>
-        <li style="--c:#c26a00"><button type="button" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}"><b th:text="'All ' + ${toolCount} + ' tools'">All 35 tools</b><span>Polls, elections, alumni card, blood donors and more.</span></button></li>
-        <li style="--c:#b0234f"><button type="button" th:attr="data-src=@{/giving(embed=1)},data-open=@{/giving}"><b>Startup fund and giving</b><span>Back student founders; pledges only in this demo.</span></button></li>
-        <li style="--c:#3d5a20"><button type="button" th:attr="data-src=@{/chapters(embed=1)},data-open=@{/chapters}"><b>City chapters</b><span>Meet alumni in your own city, in India and abroad.</span></button></li>
-        <li th:each="one, st : ${@site.portfolios}" th:style="'--c:' + (${st.even} ? '#17110E' : '#5b4636')"><button type="button" data-external th:attr="data-src=${one.url},data-open=${one.url}"><b th:text="${one.name}">Name</b><span th:text="'Alumni portfolio · ' + ${one.role}">Portfolio</span></button></li>
-      </ol>
+      <h2 class="preview__minor" id="pv-in">In the app <span class="preview__n" data-pv-n></span></h2>
+      <div class="appgroups" data-pv-list>
+        <details class="appgroup" name="pv-group" open>
+          <summary>Start here</summary>
+          <ol class="appfeat">
+            <li style="--c:#C8102E"><button type="button" data-key="home" th:attr="data-src=@{/(embed=1)},data-open=@{/}"><b>Home</b><span>Live news, reunions and chapters at a glance.</span></button></li>
+            <li style="--c:#2b4c8c"><button type="button" data-key="register" th:attr="data-src=@{/register(embed=1)},data-open=@{/register}"><b>Register with your college</b><span>Pick your college or school; its office approves you.</span></button></li>
+            <li style="--c:#1f6f5c"><button type="button" data-key="sign-in" th:attr="data-src=@{/login(embed=1)},data-open=@{/login}"><b>Sign in</b><span>Email and password, a code on your mobile, or Google.</span></button></li>
+            <li style="--c:#5b4636"><button type="button" data-key="guide" th:attr="data-src=@{/guide(embed=1)},data-open=@{/guide}"><b>User guide</b><span>How each part works, step by step.</span></button></li>
+          </ol>
+        </details>
+        <details class="appgroup" name="pv-group">
+          <summary>People</summary>
+          <ol class="appfeat">
+            <li style="--c:#1f6f5c" th:if="${@access.opens('/directory')}"><button type="button" data-key="directory" th:attr="data-src=@{/directory(embed=1)},data-open=@{/directory}"><b>Alumni directory</b><span>Find any batchmate by name, batch, city or company.</span></button></li>
+            <li style="--c:#c26a00" th:if="${@access.opens('/class-notes')}"><button type="button" data-key="batch-news" th:attr="data-src=@{/class-notes(embed=1)},data-open=@{/class-notes}"><b>Batch news</b><span>What batchmates have been doing, batch by batch.</span></button></li>
+            <li style="--c:#2b4c8c" th:if="${@access.opens('/tools/batches')}"><button type="button" data-key="batches" th:attr="data-src=@{/tools/batches(embed=1)},data-open=@{/tools/batches}"><b>Batch directory</b><span>Every batch, with its members.</span></button></li>
+            <li style="--c:#7a3fb0" th:if="${@access.opens('/mentors')}"><button type="button" data-key="mentors" th:attr="data-src=@{/mentors(embed=1)},data-open=@{/mentors}"><b>Mentors</b><span>Seniors who give time to students and juniors.</span></button></li>
+            <li style="--c:#3d5a20" th:if="${@access.opens('/chapters')}"><button type="button" data-key="chapters" th:attr="data-src=@{/chapters(embed=1)},data-open=@{/chapters}"><b>City chapters</b><span>Meet alumni in your own city, in India and abroad.</span></button></li>
+            <li style="--c:#0f7aa8" th:if="${@access.opens('/tools/ask')}"><button type="button" data-key="ask" th:attr="data-src=@{/tools/ask(embed=1)},data-open=@{/tools/ask}"><b>Ask the alumni</b><span>Ask a question; someone who has been there answers.</span></button></li>
+          </ol>
+        </details>
+        <details class="appgroup" name="pv-group">
+          <summary>News and events</summary>
+          <ol class="appfeat">
+            <li style="--c:#C8102E" th:if="${@access.opens('/reunions')}"><button type="button" data-key="reunions" th:attr="data-src=@{/reunions(embed=1)},data-open=@{/reunions}"><b>Reunions</b><span>See who is coming and send your reply.</span></button></li>
+            <li style="--c:#1f6f5c" th:if="${@access.opens('/tools/milestones')}"><button type="button" data-key="news" th:attr="data-src=@{/tools/milestones(embed=1)},data-open=@{/tools/milestones}"><b>Alumni news</b><span>Milestones from chapters and batches across India.</span></button></li>
+            <li style="--c:#7a3fb0" th:if="${@access.opens('/magazine')}"><button type="button" data-key="magazine" th:attr="data-src=@{/magazine(embed=1)},data-open=@{/magazine}"><b>Magazine</b><span>Every issue of the alumni magazine.</span></button></li>
+            <li style="--c:#c26a00" th:if="${@access.opens('/tools/albums')}"><button type="button" data-key="albums" th:attr="data-src=@{/tools/albums(embed=1)},data-open=@{/tools/albums}"><b>Photo albums</b><span>Campuses and cities, in photographs.</span></button></li>
+          </ol>
+        </details>
+        <details class="appgroup" name="pv-group">
+          <summary>Work and giving</summary>
+          <ol class="appfeat">
+            <li style="--c:#0f7aa8" th:if="${@access.opens('/jobs')}"><button type="button" data-key="jobs" th:attr="data-src=@{/jobs(embed=1)},data-open=@{/jobs}"><b>Jobs and referrals</b><span>Software and CS openings posted by alumni.</span></button></li>
+            <li style="--c:#3d5a20" th:if="${@access.opens('/tools/businesses')}"><button type="button" data-key="businesses" th:attr="data-src=@{/tools/businesses(embed=1)},data-open=@{/tools/businesses}"><b>Alumni businesses</b><span>Businesses run by alumni, by sector and city.</span></button></li>
+            <li style="--c:#b0234f" th:if="${@access.opens('/giving')}"><button type="button" data-key="giving" th:attr="data-src=@{/giving(embed=1)},data-open=@{/giving}"><b>Startup fund and giving</b><span>Back student founders; pledges only in this demo.</span></button></li>
+            <li style="--c:#2b4c8c" th:if="${@access.opens('/tools/expense-ledger')}"><button type="button" data-key="ledger" th:attr="data-src=@{/tools/expense-ledger(embed=1)},data-open=@{/tools/expense-ledger}"><b>Expense ledger</b><span>Every rupee in and out, in the open.</span></button></li>
+          </ol>
+        </details>
+        <details class="appgroup" name="pv-group">
+          <summary>Community tools</summary>
+          <ol class="appfeat">
+            <li style="--c:#c26a00"><button type="button" data-key="tools" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}"><b th:text="'All ' + ${toolCount} + ' tools'">All 35 tools</b><span>Everything on the shelf, with a search.</span></button></li>
+            <li style="--c:#5b4636" th:if="${@access.opens('/tools/polls')}"><button type="button" data-key="polls" th:attr="data-src=@{/tools/polls(embed=1)},data-open=@{/tools/polls}"><b>Polls</b><span>Quick questions from the office. One vote each.</span></button></li>
+            <li style="--c:#b0234f" th:if="${@access.opens('/tools/elections')}"><button type="button" data-key="elections" th:attr="data-src=@{/tools/elections(embed=1)},data-open=@{/tools/elections}"><b>Elections</b><span>Posts that members elect, by secret vote.</span></button></li>
+            <li style="--c:#1f6f5c" th:if="${@access.opens('/tools/local-issues')}"><button type="button" data-key="local-issues" th:attr="data-src=@{/tools/local-issues(embed=1)},data-open=@{/tools/local-issues}"><b>Local issues</b><span>Notices and calls for help in your city.</span></button></li>
+            <li style="--c:#7a3fb0" th:if="${@access.opens('/tools/give-back')}"><button type="button" data-key="give-back" th:attr="data-src=@{/tools/give-back(embed=1)},data-open=@{/tools/give-back}"><b>Give back</b><span>Offers of time and help to students.</span></button></li>
+          </ol>
+        </details>
+        <details class="appgroup" name="pv-group" th:if="${!@site.portfolios.isEmpty()}">
+          <summary>Alumni portfolios</summary>
+          <ol class="appfeat">
+            <li th:each="one, st : ${@site.portfolios}" th:style="'--c:' + (${st.even} ? '#17110E' : '#5b4636')"><button type="button" data-external th:attr="data-key='portfolio-' + ${st.count},data-src=${one.url},data-open=${one.url}"><b th:text="${one.name}">Name</b><span th:text="${one.role} + ', alumni portfolio'">Role, alumni portfolio</span></button></li>
+          </ol>
+        </details>
+      </div>
     </section>
   </div>
 </main>

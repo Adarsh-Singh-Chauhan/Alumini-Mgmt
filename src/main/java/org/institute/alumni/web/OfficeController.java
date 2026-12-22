@@ -31,6 +31,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin")
 public class OfficeController {
 
+    /** The home page news is read again at once when a story is published. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.NewsDesk news;
+
     @org.springframework.beans.factory.annotation.Autowired
     private org.institute.alumni.service.CustomFields extras;
 
@@ -168,6 +172,7 @@ public class OfficeController {
         ToolEntry entry = entryInScope(id);
         entry.setApproved(true);
         entries.save(entry);
+        news.forget();
         log.record("Published in " + toolName(entry), entry.getTitle());
         redirect.addFlashAttribute("notice", "Published.");
         return "redirect:/admin/tools";

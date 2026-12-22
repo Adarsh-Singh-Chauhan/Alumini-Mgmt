@@ -53,6 +53,9 @@ public class ToolsController {
     private final AlumnusRepository alumni;
     private final PledgeRepository pledges;
     private final OfficeLog log;
+    /** The home page news is read again at once when a story is added. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.institute.alumni.service.NewsDesk news;
 
     public ToolsController(ToolShelf shelf, ToolEntryRepository entries, ToolVoteRepository votes, CurrentAlumnus current,
             Site site, AlumnusRepository alumni, PledgeRepository pledges, OfficeLog log) {
@@ -193,6 +196,7 @@ public class ToolsController {
             choices.forEach(choice -> entry.getOptions().add(new ToolOption(entry, choice, 0)));
         }
         entries.save(entry);
+        news.forget();
         if (site.isAdmin()) {
             log.record("Added to " + tool.name, entry.getTitle());
         }
