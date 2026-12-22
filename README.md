@@ -29,6 +29,7 @@ The super admin is the top of the platform, and it is yours. Every other login i
 |---|---|---|
 | **Logins** | `/super/logins` | See every login on the platform. Make one of any kind (your own team, an institution's head of office, office staff, events desk, accounts desk, editor, or an alumnus), and the email and password are shown once for you to hand over. Make a new password for anyone, suspend a login, switch it on again |
 | **Sign-in set-up** | `/super/signin` | Choose how the mobile code works (demo code `123456`, real SMS, or off), save the Fast2SMS key and test it, save the Google client, and decide whether new people are let in at once |
+| **Dashboard and analysis** | `/super`, then **Analysis** | The console opens on a dashboard: six headline figures and five charts for every institution together. **Analysis** has all seventeen charts, for all institutions or one |
 | **Institutions** | `/super` | Add a college or school with its first admin; open or close it to new registrations |
 | **Set-up** | `/super/institutions/{id}/setup` | Change an institution's name, kind, place and its line for alumni. Switch sections and tools on or off for it. Add the questions only that institution asks its alumni |
 | **Tools and features** | `/super/features` | Make a new tool (a list, a discussion or a poll) for every institution or for one |
@@ -51,11 +52,12 @@ It is a **demo**: the institutions (the main one is "Your Institute of Technolog
 | **Stack** | Java 25, Spring Boot 4.2, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security, H2 (PostgreSQL profile included) |
 | **Front end** | Hand-written CSS and plain JavaScript (two small files and a service worker). No framework, no build step |
 | **Look** | Poppins, crimson `#C8102E`, rounded panels and pill buttons, photographs from all over India |
-| **Roles** | Super admin (platform team), institution desks with seven separate privileges, alumni. The super admin makes and manages every login |
+| **Roles** | Super admin (platform team), institution desks with seven separate privileges, alumni. The super admin makes and manages every login; an institution's admin hands out logins inside its own institution |
+| **Analysis** | A dashboard on the first page for the super admin and for each admin, and a full analysis page: 17 charts of six kinds (figures with a trend, lines, a split bar, columns, ranked bars, meters), each with a table view |
 | **Sign-in** | Email with a password, any mobile number with a 6-digit code (`123456` in the demo), or Google. Register with the form, a mobile number or Google |
 | **On a phone** | Installs from the browser and opens full screen like an app, with a back button and a tab bar. An offline page. No app store |
 | **AI** | The helper answers through Google Gemini, called from the server only; the key stays in a local file that is not in the repository |
-| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 80 automated tests |
+| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 87 automated tests |
 
 <p align="center">
   <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a campus photograph, a search bar, a small live phone with a 'Try our phone app' button, and a clear header" width="100%">
@@ -295,9 +297,21 @@ The platform team keeps this login. Nobody registers as an admin: the super admi
 | One institution | `/super/institutions/{id}` (press its card) | Its admins and their privileges, another admin, the registrations waiting, close it to new registrations |
 | Set-up | `/super/institutions/{id}/setup` | **Details** (name, short name, kind, city, state, a line for its alumni), **Sections** (tick what its people get), **Fields** (its own questions) |
 | Tools and features | `/super/features` | Make a tool and choose who it is for; change it; take it off the shelf |
-| Analytics | `/super/analytics` | The reports page for all institutions, with a filter for one |
+| Analysis | `/super/analytics` | Every chart, for all institutions together or the one picked in the filter. The console's own first page opens on a dashboard of five of them |
 | Every admin login | `/super/admins` | All admins across the platform, by institution, and what each privilege allows |
 | An institution's desk | `/admin` | The super admin can also do everything an admin can, for every institution |
+
+### An institution admin's Logins and Dashboard
+
+The college or school you gave an admin login to can hand out logins itself, so the platform team does not have to make every one.
+
+| Page | Address | Who | What it does |
+|---|---|---|---|
+| Dashboard | `/admin` | An admin with **Reports** | The first page of the desk: members joining (line), how the membership divides by programme (split bar), by decade (columns), top cities (ranked bars), and logins (meters), for its own institution only |
+| Analysis | `/admin/insights` | An admin with **Reports** | All fifteen charts for its institution, each with a table view |
+| Logins | `/admin/logins` | An admin with **Members** | The logins of its own institution. **Make a login** for a member; a head of office (who also holds **Settings**) can make desks under it: office staff, events desk, accounts desk, editor. **Make a new password** and **Suspend** work on members and on desks below its own |
+
+The password is shown once, to hand over; the same login works on the website and in the phone app. What an admin cannot do from here: make a head of office or a platform login, reach another institution, or change a login that holds as much as its own. Those stay with the super admin.
 
 **Kinds of login.** Platform team (everything). Head of the alumni office (all seven privileges for one institution). Office staff (Members, Posts). Events desk (Reunions and chapters, Posts). Accounts desk (Funds and money, Reports and exports). Editor (Magazine and home page, Posts). Alumnus (a member, approved at once). The privileges of an office login can be changed afterwards, one by one.
 
@@ -491,7 +505,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-80 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
+87 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
 
 | Test | What it proves |
 |---|---|
@@ -501,6 +515,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 | `SignInOptionsTest` | A mobile number reads the same however it is typed; a member signs in with a one-time code and no password; a wrong, used or expired code is refused, and so are too many tries; a code is no use in another browser; admins cannot sign in by code; registering with a number makes it a sign-in; the profile phone cannot be someone else's; Google stays off without a client |
 | `RsvpTest` | A reply is saved with guests and a room, a second reply changes the first, a past reunion takes none |
 | `LoginsTest` | Only the super admin sees and makes logins; a login of each kind is made and its shown password works; a desk gets the privileges of its kind and no more; a refused request changes nothing and never echoes the password; a password is replaced; a login is suspended and switched on; the platform cannot lock itself out |
+| `OfficeLoginsTest` | An institution's admin sees only its own institution's logins; a head of office hands out a member login that works and stays in its institution whatever the form sends; it hands out desks below its own and is refused a head of office or a platform login; a desk without Settings hands out member logins only, and one without Members none; an admin cannot replace the password of, or suspend, the platform team, another institution's login, a peer or itself; inside its institution it can; the dashboard is on the first page of the console and of the desk, and a desk without Reports gets no charts |
 | `OpenDemoTest` | A new number uses the demo code, registers and is signed in at once, and the form cannot swap in another number; a wrong code is still refused; a plain form still waits for the office; a new Google email registers and is signed in; a number on an office login never signs in by code; only the platform team opens Sign-in set-up and its choices take effect at once; a saved key or secret is never shown again; Google is off until a client is saved and then the button leads to Google |
 | `NewsTest` | The home page carries the news and says where to ask for more; anyone can read the feed and it is never cached by the browser; one story a day is put first; a story the office passes leads the feed and one still waiting is left out; many readers at once are served from one reading |
 | `PhoneAppTest` | The manifest says the app opens full screen and its icons exist; the service worker is served from the top of the site, asks the server for every page and keeps only stylesheets, scripts and pictures; the offline page stands alone and shows nothing of the signed-in person; every page offers to install; a page inside the phone preview does not |
@@ -518,6 +533,7 @@ The running site was also checked by script and in a headless browser at 1440px,
 - A mobile number is another way into the same account: numbers are kept in one form and no two accounts share one. With real SMS the code is six random digits, lasts five minutes, allows five tries, is kept only as a salted hash, works only in the browser that asked for it, and sending is rationed by number, by network address and across the site. The demo code `123456` has none of that safety and is for a demo only.
 - The Fast2SMS key and the Google client secret are saved from the console into the database, never into the repository; they are not shown again and not written to the log.
 - The installed app keeps only public files on the phone (the offline page, stylesheets, scripts, pictures). Pages are never kept, so a shared or lost phone holds no member data once the person has signed out.
+- An institution's admin hands out logins only inside its own institution, and only downwards: member logins with the Members privilege, and (with Settings as well) desks that hold fewer privileges than its own. It cannot make a head of office or a platform login, and cannot replace the password of, or suspend, the platform team, a peer, itself or anyone in another institution. The rule is checked on the server on every request, from the database, and the institution is never read from the form.
 - The super admin makes and manages every login. A password is shown once and stored only as a hash; the acting login and the last platform login cannot be suspended; every such action is in the activity log.
 - A section switched off for an institution is refused by the server for its people, not only hidden from the menus.
 - Google only confirms who a visitor is. The site signs them in as their own account, and only when Google has verified the email and the account is active; the super admin login is closed to it. A member who registers with Google gets a random password that nobody knows.
@@ -553,7 +569,7 @@ src/main/resources/templates/         layout, fragments (header, footer, reel, h
 src/main/resources/static/            css/site.css, js/site.js, js/app.js, sw.js, offline.html, manifest.json, img/, video/
 src/main/resources/application.yml    identity, portfolios, demo sign-ins, AI model, hero film, database, postgres profile
 secrets.yml                           yours, not in the repository: the AI key, the Google client
-src/test/                             thirteen test classes
+src/test/                             fourteen test classes
 Dockerfile, .dockerignore             the image the live demo runs
 docs/                                 the banner and screenshots used on this page
 ```

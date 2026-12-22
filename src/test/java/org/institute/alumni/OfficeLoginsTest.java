@@ -256,15 +256,30 @@ class OfficeLoginsTest {
 
     @Test
     void theDashboardIsOnTheFirstPageOfTheConsoleAndOfTheDesk() throws Exception {
+        // Five kinds of chart on the first page: a line, a split, columns, ranked bars and meters.
         mvc.perform(get("/super").with(as(SUPER))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"dash-h\"")))
                 .andExpect(content().string(containsString("Members joining")))
-                .andExpect(content().string(containsString("Members by institution")))
+                .andExpect(content().string(containsString("Share of members by institution")))
+                .andExpect(content().string(containsString("class=\"segbar\"")))
+                .andExpect(content().string(containsString("Office activity")))
+                .andExpect(content().string(containsString("Top cities")))
+                .andExpect(content().string(containsString("Approved members who have a login")))
                 .andExpect(content().string(containsString("Open the full analysis")));
         mvc.perform(get("/admin").with(as(YIT_HEAD))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"dash-h\"")))
-                .andExpect(content().string(containsString("By programme")))
-                .andExpect(content().string(not(containsString("Members by institution"))));
+                .andExpect(content().string(containsString("Share of members by programme")))
+                .andExpect(content().string(containsString("By decade of graduation")))
+                .andExpect(content().string(containsString("Office desks switched on")))
+                .andExpect(content().string(not(containsString("Share of members by institution"))));
+        // The full analysis has the rest, for both.
+        mvc.perform(get("/admin/insights").with(as(YIT_HEAD))).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Posts each week")))
+                .andExpect(content().string(containsString("Replies by reunion")))
+                .andExpect(content().string(containsString("Pledges by fund")))
+                .andExpect(content().string(containsString("Share of members by programme")));
+        mvc.perform(get("/admin/insights").with(as(SUPER))).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Share of members by institution")));
         // A desk without Reports gets the desk without the charts.
         mvc.perform(desk(YIT_HEAD, "STAFF", "desk@yit.example")).andExpect(status().is3xxRedirection());
         mvc.perform(get("/admin").with(as("desk@yit.example"))).andExpect(status().isOk())

@@ -124,25 +124,54 @@
   </ul>
 </figure>
 
-<!-- The dashboard on the first page of the console and of the admin desk: the headline figures and three charts,
-     with the way to the full analysis. It shows what the signed-in person may see: one institution, or all of them. -->
+<!-- One whole split into a few parts: a single segmented bar. Each part prints its share where the block is wide
+     enough, the legend names the parts in the same order, and the table under it has every figure. -->
+<figure class="viz" th:fragment="split(title, note, chart, unit)" data-reveal>
+  <figcaption>
+    <h3 class="viz__title" th:text="${title}">Share of members by programme</h3>
+    <p class="viz__note" th:if="${note != null}" th:text="${note}">How the approved members divide</p>
+  </figcaption>
+  <p class="viz__empty" th:if="${chart.isEmpty()}">Nothing to show yet.</p>
+  <th:block th:unless="${chart.isEmpty()}">
+    <p class="viz__whole"><b th:text="${chart.totalShown}">304</b> <span th:text="${unit + ' in all'}">members in all</span></p>
+    <div class="segbar" data-viz="marks" tabindex="0" role="group" th:attr="aria-label=${title + ': ' + chart.said + '. Use the arrow keys to read each part.'}">
+      <span class="segbar__part" th:each="p : ${chart.parts}" data-mark th:classappend="'key--' + ${p.slot}" th:style="'flex-grow:' + ${p.value}"
+            th:attr="data-name=${p.label},data-value=${p.shown + ' ' + unit},data-note=${p.share + '% of the total'}"><span th:if="${p.lettered}" th:text="${p.share + '%'}">46%</span></span>
+    </div>
+    <ul class="viz__legend viz__legend--under">
+      <li th:each="p : ${chart.parts}"><i class="key" th:classappend="'key--' + ${p.slot}"></i><span th:text="${p.label}">B.Tech</span><small th:unless="${p.lettered}" th:text="${p.share + '%'}">4%</small></li>
+    </ul>
+    <details class="viz__table">
+      <summary>Show as a table</summary>
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col" class="num" th:text="${#strings.capitalize(unit)}">Members</th><th scope="col" class="num">Share</th></tr></thead>
+        <tbody><tr th:each="p : ${chart.parts}"><th scope="row" th:text="${p.label}">B.Tech</th><td class="num" th:text="${p.shown}">120</td><td class="num" th:text="${p.share + '%'}">40%</td></tr></tbody>
+      </table>
+    </details>
+  </th:block>
+</figure>
+
+<!-- The dashboard on the first page of the console and of the admin desk: the headline figures and five charts of
+     five kinds (a line, a split, columns, ranked bars, meters), with the way to the full analysis. It shows what the
+     signed-in person may see: one institution, or all of them. -->
 <section class="dash stack-s" th:fragment="dashboard(report, tiles)" aria-labelledby="dash-h">
   <div class="sechead"><h2 class="h2" id="dash-h">Dashboard</h2>
     <a class="btn btn--small" th:href="@{/admin/insights}">Open the full analysis</a></div>
-  <p class="vizscope">Showing <strong th:text="${report.scope}">Your Institute of Technology</strong>. Figures are counted when the page opens.</p>
+  <p class="vizscope">Showing <strong th:text="${report.scope}">Your Institute of Technology</strong>. Figures are counted when the page opens. The full analysis has every chart.</p>
   <div class="stats" th:if="${tiles}" role="group" aria-label="Headline figures">
     <th:block th:each="s : ${report.stats}"><div th:replace="~{fragments/charts :: stat(${s})}"></div></th:block>
   </div>
   <div class="vizgrid">
     <figure th:replace="~{fragments/charts :: lines('Members joining', ${report.platform} ? 'Approved members by the month they joined, last 12 months, for each institution' : 'Approved members by the month they joined, last 12 months', ${report.joining}, 'members')}"></figure>
+    <figure th:replace="~{fragments/charts :: split(${report.splitTitle}, ${report.splitNote}, ${report.split}, 'members')}"></figure>
     <th:block th:if="${report.platform}">
-      <figure th:replace="~{fragments/charts :: ranked('Members by institution', 'Approved members', ${report.byInstitution}, 'members')}"></figure>
       <figure th:replace="~{fragments/charts :: columns('Office activity', 'Entries in the activity log each day, last 14 days', ${report.activity}, 'entries')}"></figure>
     </th:block>
     <th:block th:unless="${report.platform}">
-      <figure th:replace="~{fragments/charts :: ranked('By programme', 'Approved members', ${report.byProgramme}, 'members')}"></figure>
-      <figure th:replace="~{fragments/charts :: ratios('How complete the records are', 'Share of approved members with each detail on record', ${report.completeness})}"></figure>
+      <figure th:replace="~{fragments/charts :: columns('By decade of graduation', 'Approved members', ${report.byDecade}, 'members')}"></figure>
     </th:block>
+    <figure th:replace="~{fragments/charts :: ranked('Top cities', 'Where members live now', ${report.byCity}, 'members')}"></figure>
+    <figure th:replace="~{fragments/charts :: ratios('Logins', 'Members who have been given a login, and who can sign in with a code on their mobile', ${report.logins})}"></figure>
   </div>
 </section>
 

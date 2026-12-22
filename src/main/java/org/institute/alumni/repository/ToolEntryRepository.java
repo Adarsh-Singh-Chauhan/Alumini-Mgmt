@@ -14,4 +14,8 @@ public interface ToolEntryRepository extends JpaRepository<ToolEntry, Long> {
 
     @Query("select e.tool, count(e) from ToolEntry e where e.approved = true group by e.tool")
     List<Object[]> countsByTool();
+
+    /** When each post of the last weeks was made, for the posts-each-week chart. */
+    @org.springframework.data.jpa.repository.Query("select e.createdAt from ToolEntry e where e.createdAt >= :since")
+    List<java.time.LocalDateTime> postedSince(@org.springframework.data.repository.query.Param("since") java.time.LocalDateTime since);
 }

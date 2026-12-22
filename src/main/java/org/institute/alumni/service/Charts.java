@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.function.LongFunction;
 
 /**
- * The shapes the reports pages draw: stat tiles, ranked bars, columns, lines and meters. Each one holds its
+ * The shapes the reports pages draw: stat tiles, ranked bars, columns, lines, meters and one whole split into parts. Each one holds its
  * numbers and where its marks go (as percentages of the plot), so the page only has to place them.
  */
 public final class Charts {
@@ -168,6 +168,75 @@ public final class Charts {
         public boolean isSingle() {
             return series.size() == 1;
         }
+    }
+
+    /** One part of a whole. Its colour slot follows the thing it stands for, not its size; slot 0 is the grey "other" part. */
+    public static final class Part {
+        public final String label;
+        public final long value;
+        public final String shown;
+        public final int share;
+        public final int slot;
+        /** Whether the block is wide enough to carry its share in print. A narrow one leaves it to the legend. */
+        public final boolean lettered;
+
+        Part(String label, long value, String shown, int share, int slot, boolean lettered) {
+            this.label = label;
+            this.value = value;
+            this.shown = shown;
+            this.share = share;
+            this.slot = slot;
+            this.lettered = lettered;
+        }
+    }
+
+    /** One whole split into a few parts, drawn as a single segmented bar. */
+    public static final class Split {
+        public final List<Part> parts;
+        public final long total;
+        public final String totalShown;
+        /** The whole chart in one sentence, for a screen reader. */
+        public final String said;
+
+        Split(List<Part> parts, long total, String totalShown, String said) {
+            this.parts = parts;
+            this.total = total;
+            this.totalShown = totalShown;
+            this.said = said;
+        }
+
+        public boolean isEmpty() {
+            return total == 0;
+        }
+    }
+
+    /** What goes into a split: a name, its amount and its colour slot. */
+    public record Share(String name, long value, int slot) {
+    }
+
+    /**
+     * One whole split into its parts, in the order given. A part at zero is left out; a part under an eighth
+     * of the whole is too narrow to print its share on, so the legend carries it.
+     */
+    public static Split split(List<Share> shares, LongFunction<String> format, String unit) {
+        long total = 0;
+        for (Share s : shares) {
+            total += Math.max(0, s.value());
+        }
+        List<Part> parts = new ArrayList<>();
+        StringBuilder said = new StringBuilder();
+        for (Share s : shares) {
+            if (s.value() <= 0) {
+                continue;
+            }
+            int share = (int) Math.round(s.value() * 100.0 / total);
+            parts.add(new Part(s.name(), s.value(), format.apply(s.value()), share, s.slot(), share >= 12));
+            if (said.length() > 0) {
+                said.append("; ");
+            }
+            said.append(s.name()).append(' ').append(format.apply(s.value())).append(' ').append(unit).append(", ").append(share).append('%');
+        }
+        return new Split(parts, total, format.apply(total), said.toString());
     }
 
     /** What goes into a line chart: a name, a colour slot and one number per place along the bottom. */

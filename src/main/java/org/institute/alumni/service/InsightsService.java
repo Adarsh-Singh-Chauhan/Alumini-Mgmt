@@ -45,6 +45,8 @@ public class InsightsService {
     static final int DAYS = 14;
     /** Lines beyond this many institutions are folded into one grey "other" line. */
     static final int LINES = 6;
+    /** How many weeks the posts chart goes back. */
+    static final int WEEKS = 8;
 
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH);
     private static final DateTimeFormatter MONTH_YEAR = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
@@ -94,6 +96,14 @@ public class InsightsService {
         public List<Charts.Bar> byJobArea = List.of();
         public List<Charts.Bar> byInstitution = List.of();
         public List<Charts.Meter> completeness = List.of();
+        /** The membership as one whole: split by institution for the platform team, by programme for one institution. */
+        public Charts.Split split;
+        public String splitTitle;
+        public String splitNote;
+        public List<Charts.Meter> logins = List.of();
+        public Charts.ColumnChart posting;
+        public List<Charts.Bar> byReunion = List.of();
+        public List<Charts.Bar> byFund = List.of();
         public List<Charts.Meter> funds = List.of();
         public List<InstitutionRow> institutions = List.of();
         public long members;
@@ -212,21 +222,25 @@ public class InsightsService {
             monthFull.add(m.format(MONTH_FULL));
         }
         List<Institution> everyInstitution = institutions.findAllByOrderByNameAsc();
+        // Colour follows the institution (by the order it was added), not how big it is: the same in every chart.
+        List<Institution> byAge = new ArrayList<>(everyInstitution);
+        byAge.sort(Comparator.comparing(Institution::getId));
+        Map<Long, Integer> colourOf = new LinkedHashMap<>();
+        for (Institution i : byAge) {
+            colourOf.put(i.getId(), colourOf.size() < LINES ? colourOf.size() + 1 : 0);
+        }
         List<Charts.Input> inputs = new ArrayList<>();
         if (r.platform && monthly.size() > 1) {
-            // Colour follows the institution (by the order it was added), not how big it is this month.
-            List<Institution> byAge = new ArrayList<>(everyInstitution);
-            byAge.sort(Comparator.comparing(Institution::getId));
             long[] other = new long[MONTHS];
             boolean anyOther = false;
-            int slot = 0;
             for (Institution i : byAge) {
                 long[] mine = monthly.get(i.getId());
                 if (mine == null) {
                     continue;
                 }
-                if (slot < LINES) {
-                    inputs.add(new Charts.Input(i.getShortName(), ++slot, toList(mine)));
+                int slot = colourOf.get(i.getId());
+                if (slot > 0) {
+                    inputs.add(new Charts.Input(i.getShortName(), slot, toList(mine)));
                 } else {
                     anyOther = true;
                     for (int k = 0; k < MONTHS; k++) {
@@ -243,7 +257,47 @@ public class InsightsService {
         r.joining = Charts.lines(monthLabels, monthFull, inputs, fmt::group);
 
         // Who the members are
-        r.byProgramme = Charts.bars(merged(alumni.programmeCounts(), only), 8, fmt::group);
+        List<Object[]> programmeRows = merged(alumni.programmeCounts(), only);
+        r.byProgramme = Charts.bars(programmeRows, 8, fmt::group);
+
+        // The membership as one whole. The platform team sees it split by institution; one institution, by programme.
+        List<Charts.Share> shares = new ArrayList<>();
+        if (r.platform) {
+            long rest = 0;
+            for (Institution i : byAge) {
+                long n = perInstitution.getOrDefault(i.getId(), new long[5])[0];
+                if (colourOf.get(i.getId()) > 0) {
+                    shares.add(new Charts.Share(i.getShortName(), n, colourOf.get(i.getId())));
+                } else {
+                    rest += n;
+                }
+            }
+            shares.sort((a, b) -> Long.compare(b.value(), a.value()));
+            shares.add(new Charts.Share("Other institutions", rest, 0));
+            r.splitTitle = "Share of members by institution";
+            r.splitNote = "How the approved members divide between the institutions";
+        } else {
+            // A programme keeps its colour by its place in the alphabet, whatever its size this month.
+            List<String> names = new ArrayList<>();
+            for (Object[] row : programmeRows) {
+                names.add(String.valueOf(row[0]));
+            }
+            names.sort(String.CASE_INSENSITIVE_ORDER);
+            long rest = 0;
+            for (Object[] row : programmeRows) {
+                int place = names.indexOf(String.valueOf(row[0]));
+                long n = ((Number) row[1]).longValue();
+                if (place < 5) {
+                    shares.add(new Charts.Share(String.valueOf(row[0]), n, place + 1));
+                } else {
+                    rest += n;
+                }
+            }
+            shares.add(new Charts.Share("Other programmes", rest, 0));
+            r.splitTitle = "Share of members by programme";
+            r.splitNote = "How the approved members divide between the programmes";
+        }
+        r.split = Charts.split(shares, fmt::group, "members");
         r.byCity = Charts.bars(merged(alumni.cityCounts(), only), 8, fmt::group);
         r.byCountry = Charts.bars(merged(alumni.countryCounts(), only), 8, fmt::group);
         r.byEmployer = Charts.bars(merged(alumni.companyCounts(), only), 8, fmt::group);
@@ -263,21 +317,60 @@ public class InsightsService {
 
         // Money and replies, kept to the institution in scope
         long pledged = 0;
+        Map<String, Long> perFund = new LinkedHashMap<>();
         for (Pledge p : pledges.findAll()) {
             if (inScope(p.getFund().getInstitution(), only)) {
                 pledged += p.getAmountRupees();
+                perFund.merge(p.getFund().getName(), p.getAmountRupees(), Long::sum);
             }
         }
+        List<Object[]> fundRows = new ArrayList<>();
+        perFund.forEach((fund, rupees) -> fundRows.add(new Object[] {fund, rupees}));
+        fundRows.sort(BIGGEST_FIRST);
+        r.byFund = Charts.bars(fundRows, 8, fmt::inr);
         long replies = 0;
         long coming = 0;
+        Map<String, Long> perReunion = new LinkedHashMap<>();
         for (Rsvp reply : rsvps.findAll()) {
             if (inScope(reply.getReunion().getInstitution(), only)) {
                 replies++;
+                perReunion.merge(reply.getReunion().getTitle(), 1L, Long::sum);
                 if (reply.isAttending()) {
                     coming++;
                 }
             }
         }
+        List<Object[]> reunionRows = new ArrayList<>();
+        perReunion.forEach((reunion, n) -> reunionRows.add(new Object[] {reunion, n}));
+        reunionRows.sort(BIGGEST_FIRST);
+        r.byReunion = Charts.bars(reunionRows, 8, fmt::group);
+
+        // Logins: how many members have one that works, how many of those can use a mobile code, and the desks
+        long memberLogins = scope == null ? accounts.countByRole(Role.ALUMNUS) : accounts.countByRoleAndInstitution(Role.ALUMNUS, scope);
+        long membersOn = scope == null ? accounts.countByRoleAndEnabledTrue(Role.ALUMNUS) : accounts.countByRoleAndEnabledTrueAndInstitution(Role.ALUMNUS, scope);
+        long membersMobile = scope == null ? accounts.countByRoleAndMobileIsNotNull(Role.ALUMNUS) : accounts.countByRoleAndMobileIsNotNullAndInstitution(Role.ALUMNUS, scope);
+        long desks = scope == null ? accounts.countByRole(Role.ADMIN) : accounts.countByRoleAndInstitution(Role.ADMIN, scope);
+        long desksOn = scope == null ? accounts.countByRoleAndEnabledTrue(Role.ADMIN) : accounts.countByRoleAndEnabledTrueAndInstitution(Role.ADMIN, scope);
+        r.logins = List.of(
+                meter("Approved members who have a login", membersOn, members),
+                meter("Member logins with a mobile number for the sign-in code", membersMobile, memberLogins),
+                meter("Office desks switched on", desksOn, desks));
+
+        // Posts in the tools, week by week. The tools are shared by every institution.
+        LocalDate thisWeek = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        LocalDate firstWeek = thisWeek.minusWeeks(WEEKS - 1);
+        long[] perWeek = new long[WEEKS];
+        for (LocalDateTime at : toolEntries.postedSince(firstWeek.atStartOfDay())) {
+            int slot = (int) java.time.temporal.ChronoUnit.WEEKS.between(firstWeek, at.toLocalDate());
+            if (slot >= 0 && slot < WEEKS) {
+                perWeek[slot]++;
+            }
+        }
+        List<String> weekLabels = new ArrayList<>();
+        for (int i = 0; i < WEEKS; i++) {
+            weekLabels.add(firstWeek.plusWeeks(i).format(DAY));
+        }
+        r.posting = Charts.columns(weekLabels, toList(perWeek), fmt::group);
         List<Charts.Meter> fundMeters = new ArrayList<>();
         for (Fund f : funds.findAllByOrderByFeaturedDescNameAsc()) {
             if (inScope(f.getInstitution(), only) && f.getGoalRupees() > 0) {

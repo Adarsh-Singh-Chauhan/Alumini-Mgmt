@@ -1413,3 +1413,20 @@ html.is-app .sidetry, html.is-app .foot__cta a[href$="/phone"] { display: none; 
   .table th, .table td { padding-right: 10px; overflow-wrap: anywhere; }
   .table thead th { padding-right: 10px; font-size: 11px; letter-spacing: .03em; overflow-wrap: normal; }
 }
+
+/* One whole split into parts: a single bar 28px tall, a 2px gap between the parts, the share printed on a part
+   where it fits (white, or near-black on the yellow and the grey), and a legend of names under it. */
+.viz__whole { margin: -6px 0 12px; font-size: 14px; color: var(--muted); }
+.viz__whole b { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+.segbar { display: flex; gap: 2px; height: 28px; margin: 0 0 14px; border-radius: 6px; }
+.segbar:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.segbar__part { flex: 1 0 0; min-width: 4px; display: flex; align-items: center; padding: 0 8px; overflow: hidden; border-radius: 4px; background: var(--k); color: #fff; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; transition: filter .2s; }
+.segbar__part.key--0, .segbar__part.key--4 { color: #0b0b0b; }
+.segbar__part.is-hot { filter: brightness(.84); }
+.viz__legend--under { margin: 0 0 2px; }
+.viz__legend small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.dash { margin-top: 34px; }
+.dash .sechead { padding-bottom: 6px; }
+.dash .stats, .dash .vizgrid { margin-top: 18px; }
+.dash + section, .dash + .stack-s { margin-top: 44px; }
+@media (max-width: 899px) { .dash .vizgrid { grid-template-columns: minmax(0, 1fr); } }

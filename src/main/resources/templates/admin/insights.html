@@ -24,6 +24,8 @@
     <div class="vizgrid">
       <figure th:replace="~{fragments/charts :: lines('Members joining', ${report.platform} ? 'Approved members by the month they joined, last 12 months, for each institution' : 'Approved members by the month they joined, last 12 months', ${report.joining}, 'members')}"></figure>
 
+      <figure th:replace="~{fragments/charts :: split(${report.splitTitle}, ${report.splitNote}, ${report.split}, 'members')}"></figure>
+      <figure th:replace="~{fragments/charts :: ratios('Logins', 'Members who have been given a login, and who can sign in with a code on their mobile', ${report.logins})}"></figure>
       <th:block th:if="${report.platform}">
         <figure th:replace="~{fragments/charts :: ranked('Members by institution', 'Approved members', ${report.byInstitution}, 'members')}"></figure>
         <figure th:replace="~{fragments/charts :: columns('Office activity', 'Entries in the activity log each day, last 14 days', ${report.activity}, 'entries')}"></figure>
@@ -37,6 +39,9 @@
       <figure th:replace="~{fragments/charts :: ratios('How complete the records are', 'Share of approved members with each detail on record', ${report.completeness})}"></figure>
       <figure th:replace="~{fragments/charts :: ratios('Funds against their goals', 'Raised so far, as recorded by the office', ${report.funds})}"></figure>
       <figure th:replace="~{fragments/charts :: ranked('Most used tools', 'Posts in each tool, across the whole network', ${report.byTool}, 'posts')}"></figure>
+      <figure th:replace="~{fragments/charts :: columns('Posts each week', 'Posts in the tools, last 8 weeks, across the whole network. Each week is named by its Monday', ${report.posting}, 'posts')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Replies by reunion', 'Replies sent to each reunion, coming or not', ${report.byReunion}, 'replies')}"></figure>
+      <figure th:replace="~{fragments/charts :: ranked('Pledges by fund', 'Recorded only; no payment is taken', ${report.byFund}, 'pledged')}"></figure>
       <figure th:replace="~{fragments/charts :: ranked('Jobs by area', 'Openings posted by alumni, across the whole network', ${report.byJobArea}, 'openings')}"></figure>
     </div>
 
