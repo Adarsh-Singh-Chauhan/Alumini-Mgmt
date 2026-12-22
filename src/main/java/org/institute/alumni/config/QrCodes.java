@@ -53,6 +53,12 @@ public final class QrCodes {
         String host = request.getServerName();
         int port = request.getServerPort();
         String scheme = request.getScheme();
+        // Behind a hosting proxy the visitor's scheme arrives in a header; use it so the code says https.
+        String forwarded = request.getHeader("X-Forwarded-Proto");
+        if ("https".equals(forwarded) || "http".equals(forwarded)) {
+            scheme = forwarded;
+            port = "https".equals(forwarded) ? 443 : 80;
+        }
         if ("localhost".equalsIgnoreCase(host) || host.startsWith("127.") || "[::1]".equals(host) || "0:0:0:0:0:0:0:1".equals(host)) {
             String lan = lanAddress();
             if (lan != null) {

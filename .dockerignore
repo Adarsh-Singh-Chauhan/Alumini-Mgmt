@@ -1,0 +1,7 @@
+# Never send local secrets, the demo database or build output into a Docker build.
+secrets.yml
+data/
+target/
+.git/
+.vscode/
+*.log

@@ -177,7 +177,7 @@ app:
     key: your-key-here
 ```
 
-or set the environment variable `GEMINI_API_KEY` before starting. `GEMINI_MODEL` changes the model (default `gemini-3.5-flash-lite`). Without a key the helper still works, from its fixed list.
+or set the environment variable `GEMINI_API_KEY` before starting (on a host such as Render, add it under the service's environment variables; the demo passwords can be set the same way). `GEMINI_MODEL` changes the model (default `gemini-3.5-flash-lite`). Without a key the helper still works, from its fixed list.
 
 **Use your own campus film.** The hero plays `static/video/campus.webm` once, then the photographs. Put your own file in `src/main/resources/static/video/` and set `app.hero-video` and `app.hero-poster` in `application.yml`; leave `app.hero-video` empty for photographs only.
 
