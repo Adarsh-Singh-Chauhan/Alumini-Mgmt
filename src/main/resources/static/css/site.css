@@ -1299,13 +1299,13 @@ button.text-link { background: none; border: 0; padding: 0; min-height: 44px; fo
 .signstate { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .signstate li { display: grid; gap: 4px; padding: 16px 18px; background: #fff; border: 1px solid var(--rule); border-radius: var(--r-sm); }
 .signstate strong { font-size: 18px; letter-spacing: var(--dls); }
-.choices { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.choice { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; transition: border-color .2s var(--ease), background .2s var(--ease); }
-.choice:hover { border-color: var(--muted); }
-.choice:has(input:checked) { border-color: var(--accent); background: #fff7f8; }
-.choice:has(input:disabled) { cursor: not-allowed; opacity: .7; }
-.choice input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
-.choice > span { display: grid; gap: 4px; min-width: 0; }
+.waypick { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.way { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; transition: border-color .2s var(--ease), background .2s var(--ease); }
+.way:hover { border-color: var(--muted); }
+.way:has(input:checked) { border-color: var(--accent); background: #fff7f8; }
+.way:has(input:disabled) { cursor: not-allowed; opacity: .7; }
+.way input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); }
+.way > span { display: grid; gap: 4px; min-width: 0; }
 .trial { margin: 0; padding: 13px 16px; border-radius: var(--r-sm); font-weight: 500; overflow-wrap: anywhere; }
 .trial--ok { background: #e6f5ec; color: #0c4a26; }
 .trial--no { background: #fdecef; color: #7a0e20; }
@@ -1313,7 +1313,8 @@ button.text-link { background: none; border: 0; padding: 0; min-height: 44px; fo
 .trials form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .trials input { flex: 0 1 220px; min-width: 0; min-height: 44px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: #fff; }
 .trials .btn:disabled { opacity: .5; cursor: not-allowed; }
-.howto { margin: 0; padding-left: 22px; display: grid; gap: 10px; max-width: 760px; }
+.howto { margin: 0; padding-left: 24px; display: grid; gap: 10px; max-width: 760px; list-style: decimal; }
+.howto li::marker { font-weight: 700; color: var(--accent); }
 .copyline { display: block; margin-top: 6px; padding: 10px 14px; border: 1px dashed var(--muted); border-radius: var(--r-sm); background: var(--surface); font-size: 14.5px; overflow-wrap: anywhere; cursor: copy; }
 /* Sign-in pages: the demo code, and the ways to start registering. */
 .demo-code { margin: 0; padding: 12px 16px; border-radius: var(--r-sm); background: #FFF4D6; font-size: 15px; }

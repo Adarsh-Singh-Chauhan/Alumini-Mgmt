@@ -411,9 +411,11 @@ class SignInOptionsTest {
         // No Google client has been given to the app in tests: the button says so, and there is nothing to call.
         mvc.perform(get("/login").param("google", "off")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("not switched on for this site yet")));
-        mvc.perform(get("/oauth2/authorization/google")).andExpect(status().isNotFound());
+        // The address the button would use leads back to that message, not to Google and not to an error.
+        mvc.perform(get("/oauth2/authorization/google")).andExpect(redirectedUrl("/login?google=off"));
         mvc.perform(get("/register")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Register faster with Google")))
+                .andExpect(content().string(containsString("Register faster")))
+                .andExpect(content().string(containsString("The alumni office still checks every registration")))
                 .andExpect(content().string(containsString("name=\"mobile\"")));
     }
 }

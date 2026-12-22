@@ -264,7 +264,7 @@ class OpenDemoTest {
         var platform = user(new AccountPrincipal(accounts.findByEmailIgnoreCase(SUPER).orElseThrow()));
         mvc.perform(get("/oauth2/authorization/google")).andExpect(redirectedUrl("/login?google=off"));
 
-        String secret = "GOCSPX-test-secret-not-a-real-one";
+        String secret = "test-secret-not-a-real-one";
         mvc.perform(post("/super/signin/google").with(csrf()).with(platform)
                         .param("clientId", "not-a-google-client-id").param("clientSecret", secret))
                 .andExpect(redirectedUrl("/super/signin#google"));

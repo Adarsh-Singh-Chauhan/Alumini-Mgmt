@@ -27,21 +27,21 @@
       <h2 class="h2" id="code-h">Mobile code</h2>
       <p class="muted">A member types a mobile number and then a 6-digit code. No password is asked. Office and platform logins never sign in this way.</p>
       <form class="stack-s" th:action="@{/super/signin/code}" method="post">
-        <fieldset class="choices">
+        <fieldset class="waypick">
           <legend class="sr">How the code is delivered</legend>
-          <label class="choice">
+          <label class="way">
             <input type="radio" name="mode" value="DEMO" th:checked="${mode == 'DEMO'}" th:disabled="${!demoAllowed}">
             <span><strong>Demo code <span th:text="${demoCode}">123456</span></strong>
               <span class="small muted">Nothing is sent. Every number uses the same code, and the page says what it is. Good for showing the site. Anyone who knows a member&rsquo;s number can sign in as them, so do not use it with real members.</span>
               <span class="small muted" th:if="${!demoAllowed}">Locked off on this site by <code>APP_DEMO_OTP_ON_SCREEN=false</code>.</span></span>
           </label>
-          <label class="choice">
+          <label class="way">
             <input type="radio" name="mode" value="SMS" th:checked="${mode == 'SMS'}" th:disabled="${!smsReady}">
             <span><strong>Real SMS</strong>
               <span class="small muted">A new random code goes to the phone each time and is never shown on the page. It works for 5 minutes and 5 tries.</span>
               <span class="small muted" th:if="${!smsReady}">Needs the Fast2SMS key first: save it in the next part.</span></span>
           </label>
-          <label class="choice">
+          <label class="way">
             <input type="radio" name="mode" value="OFF" th:checked="${mode == 'OFF'}">
             <span><strong>Off</strong>
               <span class="small muted">Nobody signs in with a code. Email with a password, and Google, still work.</span></span>

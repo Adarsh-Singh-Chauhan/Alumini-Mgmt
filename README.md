@@ -28,6 +28,7 @@ The super admin is the top of the platform, and it is yours. Every other login i
 | In the console | Address | What you do there |
 |---|---|---|
 | **Logins** | `/super/logins` | See every login on the platform. Make one of any kind (your own team, an institution's head of office, office staff, events desk, accounts desk, editor, or an alumnus), and the email and password are shown once for you to hand over. Make a new password for anyone, suspend a login, switch it on again |
+| **Sign-in set-up** | `/super/signin` | Choose how the mobile code works (demo code `123456`, real SMS, or off), save the Fast2SMS key and test it, save the Google client, and decide whether new people are let in at once |
 | **Institutions** | `/super` | Add a college or school with its first admin; open or close it to new registrations |
 | **Set-up** | `/super/institutions/{id}/setup` | Change an institution's name, kind, place and its line for alumni. Switch sections and tools on or off for it. Add the questions only that institution asks its alumni |
 | **Tools and features** | `/super/features` | Make a new tool (a list, a discussion or a poll) for every institution or for one |
@@ -51,9 +52,9 @@ It is a **demo**: the institutions (the main one is "Your Institute of Technolog
 | **Front end** | Hand-written CSS and one plain JavaScript file. No framework, no build step |
 | **Look** | Poppins, crimson `#C8102E`, rounded panels and pill buttons, photographs from all over India |
 | **Roles** | Super admin (platform team), institution desks with seven separate privileges, alumni. The super admin makes and manages every login |
-| **Sign-in** | Email with a password, a mobile number with a one-time code, or Google. Register with the form or with Google |
+| **Sign-in** | Email with a password, any mobile number with a 6-digit code (`123456` in the demo), or Google. Register with the form, a mobile number or Google |
 | **AI** | The helper answers through Google Gemini, called from the server only; the key stays in a local file that is not in the repository |
-| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 62 automated tests |
+| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 75 automated tests |
 
 <p align="center">
   <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a campus photograph, a search bar, a small live phone with a 'Try our phone app' button, and a clear header" width="100%">
@@ -229,14 +230,18 @@ Sign in at `/login`: **http://localhost:8080/login** on your own machine, **http
 | Way | What you do | Who can use it |
 |---|---|---|
 | Email | Type the email and the password | Everyone |
-| Mobile number | Press **Mobile number**, type the number on the account, and type the six-digit code that is sent. No password is asked. The demo alumna's number is `55501 02012` (invented) | A member who gave a number when registering or on the Account page |
+| Mobile number | Press **Mobile number**, type any mobile number, then the six-digit code. In the demo the code is `123456` for every number and nothing is sent. No password is asked. A number that is new goes on to the registration form | Any member; in the open demo, anyone |
 | Google | Press **Continue with Google** | Alumni and institution admins whose registered email is that Google account. The super admin signs in with its password only |
 
 A number can be typed as `55501 02012`, `+91 55501 02012` or `05550102012`; without a country code it is read as an Indian number.
 
-**The code.** Six digits, good for five minutes and five tries, kept only as a salted hash, tied to the browser that asked for it, with a 30 second gap between sends and five sends an hour. Only alumni sign in this way; admins and the super admin use a password. With an SMS service set up (`FAST2SMS_API_KEY` and `FAST2SMS_OTP_ID`, or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM`) the code goes to the phone and is never shown. With none, the demo shows the code on the next screen so the flow can be tried; that is not safe for real members, so set `APP_DEMO_OTP_ON_SCREEN=false` or set up SMS before real use. Neither SMS service was tried with a real account while building this.
+**The code, in the demo.** The code is `123456` for every number and the page says so. A number that is on no account is not turned away: after the code its owner fills in the registration form, with the number kept, and is signed in at once. That makes the site easy to show, and it also means anyone who knows a member's number can sign in as them. It is for a demo only.
 
-**Google** needs a Google client first (see [Put it online](#put-it-online)); until then the button says it is not switched on.
+**The code, for real.** The super admin opens **Sign-in set-up** (`/super/signin`), saves a Fast2SMS API key, presses **Check the key** and **Send a test message**, then chooses **Real SMS**. From then on a new random code goes to the phone each time and is never shown. It is six digits, good for five minutes and five tries, kept only as a salted hash and tied to the browser that asked for it. A number gets one code in 30 seconds and five an hour; one network address gets eight in ten minutes; numbers that are on no account share sixty an hour across the site, so the site cannot be used to send messages to strangers. Only alumni sign in this way: admins and the super admin use a password. Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) sends outside India. Neither service was tried with a real account while building this; the Fast2SMS calls follow its documentation.
+
+**New people.** With **Let new people in at once** ticked (the demo's setting), someone whose mobile number or Google email has just been confirmed is approved and signed in as soon as the form is filled in. A plain form with an email and password still waits for the office. Untick it, or start the site with `APP_DEMO_OPEN_JOIN=false`, and the institution's office approves every registration, which is right for a real institution.
+
+**Google** needs a Google client first. The super admin makes one in Google Cloud and saves its ID and secret on **Sign-in set-up**, which shows the exact return address to give Google; no restart is needed. Until then the button says it is not switched on. This was checked up to the hand-over to Google, not with a real Google account.
 
 **Registering.** `/register` has the form, with an optional mobile number. **Continue with Google** on that page fills in the name and the email Google confirmed and asks for no password; that member then signs in with Google. Either way the registration waits for the institution's office.
 
@@ -248,6 +253,7 @@ The platform team keeps this login. Nobody registers as an admin: the super admi
 |---|---|---|
 | Console | `/super` | See every college and school with its alumni, waiting registrations, admin logins and their privileges |
 | Logins | `/super/logins` | Everyone who can sign in, with filters and search. **Make a login** of any kind and hand over the email and password shown once; **Make a new password**; **Suspend** or **Switch on** |
+| Sign-in set-up | `/super/signin` | **Mobile code**: demo code `123456`, real SMS, or off; let new people in at once or not. **Fast2SMS**: save the API key, choose how it sends (Quick SMS, an OTP template or a DLT template), check the key, send a test message. **Google**: the steps, the return address to copy, the client ID and secret. A key or secret is never shown again |
 | Add a college or school | `/super/institutions/new` | Give its name, kind and place, and make its first admin login |
 | One institution | `/super/institutions/{id}` (press its card) | Its admins and their privileges, another admin, the registrations waiting, close it to new registrations |
 | Set-up | `/super/institutions/{id}/setup` | **Details** (name, short name, kind, city, state, a line for its alumni), **Sections** (tick what its people get), **Fields** (its own questions) |
@@ -280,8 +286,8 @@ These accounts are created on the first start only. They are demo values, kept i
 8. Register as an alumnus of Sunrise Public School. The school admin sees the request; the YIT admin does not.
 9. Ask the helper "mujhe software ki job chahiye" (with a key set, the answer comes from the AI).
 10. Open `/phone`, change the phone size, and scan the code with your phone on the same Wi-Fi.
-11. On `/login`, press **Mobile number**, type `55501 02012`, and sign in as the alumna with the code shown on the next screen.
-12. Register with a mobile number of your own and no password, approve it as the admin, and sign in with a code.
+11. On `/login`, press **Mobile number**, type `55501 02012` and the code `123456`: you are the alumna.
+12. Type a mobile number of your own and `123456`. It is new, so the registration form opens with the number kept; fill it in and you are signed in at once.
 13. As the super admin: open `/super/logins`, make an **Office staff** login for Deccan College, and sign in with it in another browser. It opens the admin desk but not Funds.
 14. On the same page press **Suspend** on that login, then reload the other browser: the admin desk is closed to it.
 15. Open **Set-up** for YIT, untick **Jobs and referrals** and save. As the alumna, Jobs is gone from the menus; signed out, it is still there.
@@ -305,7 +311,8 @@ The repository has a `Dockerfile` (it builds the jar with JDK 25 and listens on 
 | `GEMINI_API_KEY` | Switches the AI helper on. Without it the helper answers from its fixed list |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Switch **Continue with Google** on (steps below) |
 | `FAST2SMS_API_KEY` and `FAST2SMS_OTP_ID`, or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` | Send the mobile sign-in code by SMS |
-| `APP_DEMO_OTP_ON_SCREEN=false` | Stops the demo from showing the sign-in code on the screen. Set this on any site with real members |
+| `APP_DEMO_OTP_ON_SCREEN=false` | Locks the demo code `123456` off for good. Set this on any site with real members |
+| `APP_DEMO_OPEN_JOIN=false` | The office approves every registration; a new number or Google email is no longer let in at once. Set this on any site with real members |
 | `SPRING_PROFILES_ACTIVE=postgres`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | Keep the data in PostgreSQL. `DATABASE_URL` is the JDBC form, `jdbc:postgresql://host:5432/name` |
 
 Good to know:
@@ -445,7 +452,7 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-62 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
+75 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service or Google (the test settings give them no key).
 
 | Test | What it proves |
 |---|---|
@@ -455,6 +462,8 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 | `SignInOptionsTest` | A mobile number reads the same however it is typed; a member signs in with a one-time code and no password; a wrong, used or expired code is refused, and so are too many tries; a code is no use in another browser; admins cannot sign in by code; registering with a number makes it a sign-in; the profile phone cannot be someone else's; Google stays off without a client |
 | `RsvpTest` | A reply is saved with guests and a room, a second reply changes the first, a past reunion takes none |
 | `LoginsTest` | Only the super admin sees and makes logins; a login of each kind is made and its shown password works; a desk gets the privileges of its kind and no more; a refused request changes nothing and never echoes the password; a password is replaced; a login is suspended and switched on; the platform cannot lock itself out |
+| `OpenDemoTest` | A new number uses the demo code, registers and is signed in at once, and the form cannot swap in another number; a wrong code is still refused; a plain form still waits for the office; a new Google email registers and is signed in; a number on an office login never signs in by code; only the platform team opens Sign-in set-up and its choices take effect at once; a saved key or secret is never shown again; Google is off until a client is saved and then the button leads to Google |
+| `NewsTest` | The home page carries the news and says where to ask for more; anyone can read the feed and it is never cached by the browser; one story a day is put first; a story the office passes leads the feed and one still waiting is left out; many readers at once are served from one reading |
 | `SetupTest` | Only the super admin sets an institution up; details change and a taken short name is refused; a section switched off is gone for that institution's people and nobody else; an institution's own question is asked, checked, shown to the office and exported; a member's answers show only to those meant to see them; a tool made in the console works like the built-in ones and one made for a single institution is for its people only |
 | `InsightsTest` | A report counts only the institution it is for; an admin gets their own institution whatever the address says; chart scales end on a round number above the data |
 | `ToolsTest` | Visitors see 30 tools (the 5 office tools stay hidden), office-only lists refuse alumni posts, "Sign in" brings you back, redirects inside the phone keep the phone layout, `/phone` has the live phone, the code to scan and three sizes (and no hand or RSVP button), the helper is on every page but not inside the phone |
@@ -466,7 +475,8 @@ The running site was also checked by script and in a headless browser at 1440px,
 
 - Passwords are BCrypt hashes; CSRF protection is on for every form; everything typed is escaped by Thymeleaf.
 - `/super/**` needs the super admin role and `/admin/**` an admin role; each admin page also needs its privilege, and each record must belong to the admin's institution, or the answer is 403. Posting in office-only lists needs the Posts privilege; posting, replying and voting need a signed-in member.
-- A mobile number is another way into the same account, with the same approval: numbers are kept in one form and no two accounts share one. The sign-in code is six digits, lasts five minutes, allows five tries, is kept only as a salted hash and works only in the browser that asked for it.
+- A mobile number is another way into the same account: numbers are kept in one form and no two accounts share one. With real SMS the code is six random digits, lasts five minutes, allows five tries, is kept only as a salted hash, works only in the browser that asked for it, and sending is rationed by number, by network address and across the site. The demo code `123456` has none of that safety and is for a demo only.
+- The Fast2SMS key and the Google client secret are saved from the console into the database, never into the repository; they are not shown again and not written to the log.
 - The super admin makes and manages every login. A password is shown once and stored only as a hash; the acting login and the last platform login cannot be suspended; every such action is in the activity log.
 - A section switched off for an institution is refused by the server for its people, not only hidden from the menus.
 - Google only confirms who a visitor is. The site signs them in as their own account, and only when Google has verified the email and the account is active; the super admin login is closed to it. A member who registers with Google gets a random password that nobody knows.
