@@ -7,10 +7,21 @@
     <div class="split split--even">
       <section class="panel stack-s" aria-labelledby="login-h">
         <h2 class="h3" id="login-h">Sign in</h2>
-        <p class="form-error" th:if="${param.error != null}" role="alert">That email and password do not match our records. Please try again.</p>
+        <p class="form-error" th:if="${param.error != null}" role="alert">That email or mobile number and password do not match our records. Please try again.</p>
         <p class="notice" th:if="${param.pending != null}" role="status">This login is not active. If you registered as alumni, your college or school office has not approved it yet. If you are an institution admin, the platform team has suspended the login: ask them to switch it on.</p>
+        <p class="notice" th:if="${googleNote != null}" role="status" th:text="${googleNote}">About Google sign-in</p>
+        <p><a th:replace="~{fragments/parts :: googlebtn('Continue with Google')}"></a></p>
+        <p class="or"><span>or with your password</span></p>
+        <div class="seg" role="group" aria-label="Sign in with" data-signin-switch hidden>
+          <button type="button" class="seg__b is-on" data-kind="email" aria-pressed="true">Email</button>
+          <button type="button" class="seg__b" data-kind="mobile" aria-pressed="false">Mobile number</button>
+        </div>
         <form th:action="@{/login}" method="post" class="stack-s">
-          <div class="field"><label class="field__label" for="email">Email</label><input type="email" id="email" name="email" autocomplete="username" required></div>
+          <div class="field">
+            <label class="field__label" for="email" data-signin-label>Email or mobile number</label>
+            <input type="text" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            <span class="field__hint" data-signin-hint>The email you registered with, or the mobile number on your profile.</span>
+          </div>
           <div class="field"><label class="field__label" for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
           <button class="btn" type="submit">Sign in</button>
         </form>
@@ -19,6 +30,12 @@
         <h2 class="h2 h2--italic" id="new-h">Not registered yet?</h2>
         <p class="prose">Registration takes two minutes. The alumni office checks each one against the institute&rsquo;s records, so the directory holds only real classmates.</p>
         <p><a class="btn btn--line" th:href="@{/register}">Register as alumni</a></p>
+        <h3 class="h3">Three ways to sign in</h3>
+        <ol class="steps">
+          <li><strong>Email</strong><span>The email you registered with, and your password.</span></li>
+          <li><strong>Mobile number</strong><span>The number on your profile, with the same password.</span></li>
+          <li><strong>Google</strong><span>The Google account that has your registered email.</span></li>
+        </ol>
       </section>
     </div>
   </div></div>

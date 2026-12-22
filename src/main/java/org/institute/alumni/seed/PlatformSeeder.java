@@ -65,6 +65,14 @@ public class PlatformSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        // A member's phone number is also a way to sign in. A database made before that existed is filled in here.
+        for (UserAccount account : accounts.findByMobileIsNullAndAlumnusIsNotNull()) {
+            String mobile = org.institute.alumni.config.Phones.normalise(account.getAlumnus().getPhone());
+            if (mobile != null && !accounts.existsByMobile(mobile)) {
+                account.setMobile(mobile);
+                accounts.saveAndFlush(account);
+            }
+        }
         if (accounts.countByRole(Role.SUPER_ADMIN) > 0) {
             return;
         }

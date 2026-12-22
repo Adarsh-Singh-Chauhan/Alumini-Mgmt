@@ -42,6 +42,10 @@ public class RegistrationService {
         return email != null && accounts.existsByEmailIgnoreCase(email.trim());
     }
 
+    public boolean mobileTaken(String mobile) {
+        return mobile != null && accounts.existsByMobile(mobile);
+    }
+
     public boolean yearAllowed(Integer year) {
         return year != null && year >= 1960 && year <= Year.now().getValue();
     }
@@ -70,18 +74,29 @@ public class RegistrationService {
         a.setEmail(form.getEmail().trim().toLowerCase());
         a.setCity(form.getCity().trim());
         a.setCountry(form.getCountry().trim());
+        String mobile = org.institute.alumni.config.Phones.normalise(form.getMobile());
+        a.setPhone(org.institute.alumni.config.Phones.pretty(mobile));
         a.setApproved(false);
         alumni.save(a);
 
         UserAccount account = new UserAccount();
         account.setEmail(a.getEmail());
-        account.setPasswordHash(encoder.encode(form.getPassword()));
+        account.setMobile(mobile);
+        // No password was chosen (the member registered with Google): store one that nobody knows.
+        String password = form.getPassword() == null || form.getPassword().isBlank() ? unknowable() : form.getPassword();
+        account.setPasswordHash(encoder.encode(password));
         account.setRole(Role.ALUMNUS);
         account.setEnabled(false);
         account.setAlumnus(a);
         account.setInstitution(institution);
         accounts.save(account);
         return a;
+    }
+
+    private static String unknowable() {
+        byte[] bytes = new byte[32];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     @Transactional

@@ -33,6 +33,10 @@ public class RegistrationForm {
     @Size(max = 160)
     private String email;
 
+    /** Optional. A member who gives one can sign in with it in place of the email. */
+    @Size(max = 20, message = "That number is too long")
+    private String mobile;
+
     @NotBlank(message = "Which city do you live in?")
     @Size(max = 80)
     private String city;
@@ -41,8 +45,7 @@ public class RegistrationForm {
     @Size(max = 80)
     private String country;
 
-    @NotBlank(message = "Choose a password")
-    @Size(min = 10, max = 72, message = "Use at least 10 characters")
+    /** Checked by the controller: a visitor who registers with Google has no password to choose. */
     private String password;
 
     public Long getInstitutionId() { return institutionId; }
@@ -57,6 +60,8 @@ public class RegistrationForm {
     public void setRollNumber(String rollNumber) { this.rollNumber = rollNumber; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getMobile() { return mobile; }
+    public void setMobile(String mobile) { this.mobile = mobile; }
     public String getCity() { return city; }
     public void setCity(String city) { this.city = city; }
     public String getCountry() { return country; }

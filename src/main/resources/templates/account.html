@@ -19,7 +19,13 @@
         <div th:replace="~{fragments/parts :: field('Current role', 'roleTitle', 'text')}"></div>
         <div th:replace="~{fragments/parts :: field('Company or organisation', 'company', 'text')}"></div>
         <div th:replace="~{fragments/parts :: field('Hostel or section', 'hostel', 'text')}"></div>
-        <div th:replace="~{fragments/parts :: field('Phone', 'phone', 'tel')}"></div>
+        <div class="field">
+          <label class="field__label" for="phone">Mobile number</label>
+          <input type="tel" id="phone" name="phone" th:value="*{phone}" autocomplete="tel" inputmode="tel"
+                 th:attr="aria-describedby=${#fields.hasErrors('phone')} ? 'phone-error' : 'phone-hint', aria-invalid=${#fields.hasErrors('phone')} ? 'true'">
+          <span class="field__hint" id="phone-hint">You can sign in with this number in place of your email.</span>
+          <span class="field__error" id="phone-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</span>
+        </div>
         <div th:replace="~{fragments/parts :: area('A few lines about you', 'bio', 4)}"></div>
         <fieldset class="field field--wide" style="border:0;padding:0;margin:0">
           <legend class="field__label">Privacy</legend>

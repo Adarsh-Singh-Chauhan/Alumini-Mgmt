@@ -1117,3 +1117,17 @@ body:has(.preview) .site-actions a:not(.glass), body:has(.preview) .site-header 
 .dev__home { bottom: 7px; }
 .foot__cols a { min-height: 44px; }
 .preview__back .btn { gap: 8px; }
+
+/* Sign-in choices: Google, or a password with an email or a mobile number */
+.btn--google, .btn--google:hover { background: #fff; color: #1F1F1F; border-color: #747775; gap: 10px; }
+.btn--google:hover { background: #F2F2F2; }
+.btn--google svg { flex: none; }
+.or { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #F1EEE8; justify-self: start; }
+.seg[hidden] { display: none; }
+.seg__b { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg__b.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+.gstart { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-bottom: 28px; }
+.gstart > div, .gstart > p { flex: 1 1 320px; }
+button.text-link { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; cursor: pointer; }

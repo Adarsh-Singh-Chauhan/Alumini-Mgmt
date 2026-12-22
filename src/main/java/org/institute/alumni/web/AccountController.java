@@ -2,7 +2,10 @@ package org.institute.alumni.web;
 
 import jakarta.validation.Valid;
 import org.institute.alumni.domain.Alumnus;
+import org.institute.alumni.config.Phones;
+import org.institute.alumni.domain.UserAccount;
 import org.institute.alumni.repository.AlumnusRepository;
+import org.institute.alumni.repository.UserAccountRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,10 +19,12 @@ public class AccountController {
 
     private final CurrentAlumnus current;
     private final AlumnusRepository alumni;
+    private final UserAccountRepository accounts;
 
-    public AccountController(CurrentAlumnus current, AlumnusRepository alumni) {
+    public AccountController(CurrentAlumnus current, AlumnusRepository alumni, UserAccountRepository accounts) {
         this.current = current;
         this.alumni = alumni;
+        this.accounts = accounts;
     }
 
     private static String blankToNull(String s) {
@@ -53,6 +58,20 @@ public class AccountController {
         if (a == null) {
             return "redirect:/account";
         }
+        // The phone number is also a way to sign in, so it must be a real number and nobody else's.
+        UserAccount account = accounts.findByAlumnus(a).orElse(null);
+        String mobile = null;
+        if (form.getPhone() != null && !form.getPhone().isBlank() && !errors.hasFieldErrors("phone")) {
+            mobile = Phones.normalise(form.getPhone());
+            if (mobile == null) {
+                errors.rejectValue("phone", "format", "Give a 10-digit mobile number, or start with + and your country code");
+            } else {
+                Long mine = account == null ? null : account.getId();
+                if (accounts.findByMobile(mobile).filter(other -> !other.getId().equals(mine)).isPresent()) {
+                    errors.rejectValue("phone", "taken", "Another member already signs in with this number");
+                }
+            }
+        }
         if (errors.hasErrors()) {
             model.addAttribute("a", a);
             return "account";
@@ -62,7 +81,11 @@ public class AccountController {
         a.setRoleTitle(blankToNull(form.getRoleTitle()));
         a.setCompany(blankToNull(form.getCompany()));
         a.setHostel(blankToNull(form.getHostel()));
-        a.setPhone(blankToNull(form.getPhone()));
+        a.setPhone(Phones.pretty(mobile));
+        if (account != null) {
+            account.setMobile(mobile);
+            accounts.save(account);
+        }
         a.setBio(blankToNull(form.getBio()));
         a.setShowEmail(form.isShowEmail());
         a.setShowPhone(form.isShowPhone());

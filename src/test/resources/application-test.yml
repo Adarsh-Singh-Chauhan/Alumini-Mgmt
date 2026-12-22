@@ -11,3 +11,7 @@ logging:
 app:
   ai:
     key: ""
+  # Google sign-in stays off in tests, whatever a local secrets.yml holds.
+  google:
+    client-id: ""
+    client-secret: ""

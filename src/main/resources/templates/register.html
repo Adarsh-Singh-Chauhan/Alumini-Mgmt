@@ -6,8 +6,21 @@
   <div class="page"><div class="wrap">
     <section class="panel stack-s" th:if="${registered != null}" role="status">
       <h2 class="h3">Thank you. Your registration is with the alumni office.</h2>
-      <p class="prose">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved you can sign in with the email and password you chose.</p>
+      <p class="prose" th:if="${registeredWithGoogle != true}">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved you can sign in with your email or mobile number and the password you chose.</p>
+      <p class="prose" th:if="${registeredWithGoogle == true}">We check each one against the institute&rsquo;s records, usually within two working days. Once it is approved, press Continue with Google on the sign-in page; there is no password to remember.</p>
       <p><a class="text-link" th:href="@{/}">Back to the home page</a></p>
+    </section>
+
+    <section class="panel gstart" th:if="${registered == null and fromGoogle == null}">
+      <div class="stack-s">
+        <h2 class="h3">Register faster with Google</h2>
+        <p class="small muted">Google fills in your name and email, and you sign in without a password. The alumni office still checks every registration.</p>
+      </div>
+      <a th:replace="~{fragments/parts :: googlebtn('Continue with Google')}"></a>
+    </section>
+    <section class="notice gstart" th:if="${registered == null and fromGoogle != null}" role="status">
+      <p>Google confirmed <strong th:text="${fromGoogle.email}">you@example.com</strong>. Fill in the rest. You will sign in with Google, so there is no password to choose.</p>
+      <form th:action="@{/register/plain}" method="post"><button class="text-link" type="submit">Use a different email</button></form>
     </section>
 
     <div class="split" th:if="${registered == null}">
@@ -32,10 +45,21 @@
         </div>
         <div th:replace="~{fragments/parts :: field('Batch year (year of graduation)', 'batchYear', 'number')}"></div>
         <div th:replace="~{fragments/parts :: field('Roll number or membership number', 'rollNumber', 'text')}"></div>
-        <div th:replace="~{fragments/parts :: field('Email', 'email', 'email')}"></div>
+        <th:block th:if="${fromGoogle == null}"><div th:replace="~{fragments/parts :: field('Email', 'email', 'email')}"></div></th:block>
+        <div class="field" th:if="${fromGoogle != null}">
+          <label class="field__label" for="email">Email (from Google)</label>
+          <input type="email" id="email" name="email" th:value="${fromGoogle.email}" readonly>
+        </div>
+        <div class="field">
+          <label class="field__label" for="mobile">Mobile number (optional)</label>
+          <input type="tel" id="mobile" name="mobile" th:value="*{mobile}" autocomplete="tel" inputmode="tel"
+                 th:attr="aria-describedby=${#fields.hasErrors('mobile')} ? 'mobile-error' : 'mobile-hint', aria-invalid=${#fields.hasErrors('mobile')} ? 'true'">
+          <span class="field__hint small muted" id="mobile-hint">You can then sign in with this number too. Outside India, start with + and your country code.</span>
+          <span class="field__error" id="mobile-error" th:if="${#fields.hasErrors('mobile')}" th:errors="*{mobile}">Error</span>
+        </div>
         <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
         <div th:replace="~{fragments/parts :: field('Country', 'country', 'text')}"></div>
-        <div th:replace="~{fragments/parts :: field('Choose a password (10 characters or more)', 'password', 'password')}"></div>
+        <th:block th:if="${fromGoogle == null}"><div th:replace="~{fragments/parts :: field('Choose a password (10 characters or more)', 'password', 'password')}"></div></th:block>
         <div class="form__actions">
           <button class="btn" type="submit">Send my registration</button>
           <a class="text-link" th:href="@{/login}">I am already registered</a>

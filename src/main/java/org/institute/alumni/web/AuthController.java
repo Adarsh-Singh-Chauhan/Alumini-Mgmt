@@ -1,58 +1,111 @@
 package org.institute.alumni.web;
 
-import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import java.util.Map;
+import org.institute.alumni.config.GoogleSignIn;
+import org.institute.alumni.config.Phones;
 import org.institute.alumni.config.Site;
+import org.institute.alumni.repository.InstitutionRepository;
 import org.institute.alumni.repository.ProgrammeRepository;
 import org.institute.alumni.service.RegistrationForm;
 import org.institute.alumni.service.RegistrationService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.Validator;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AuthController {
 
+    /** What to say on the sign-in page when a Google sign-in did not end in a sign-in. */
+    private static final Map<String, String> GOOGLE_NOTES = Map.of(
+            "off", "Google sign-in is not switched on for this site yet. Please sign in with your email or mobile number.",
+            "unverified", "Google did not confirm an email address for that account, so it cannot be used to sign in here.",
+            "password", "This login signs in with its password only.",
+            "failed", "The Google sign-in did not finish. Please try again.");
+
     private final RegistrationService registration;
     private final ProgrammeRepository programmes;
+    private final InstitutionRepository institutions;
     private final Site site;
-    private org.institute.alumni.repository.InstitutionRepository institutions;
+    private final GoogleSignIn google;
+    private final Validator validator;
 
-    @org.springframework.beans.factory.annotation.Autowired
-    void setInstitutions(org.institute.alumni.repository.InstitutionRepository institutions) {
-        this.institutions = institutions;
-    }
-
-    public AuthController(RegistrationService registration, ProgrammeRepository programmes, Site site) {
+    public AuthController(RegistrationService registration, ProgrammeRepository programmes,
+            InstitutionRepository institutions, Site site, GoogleSignIn google, Validator validator) {
         this.registration = registration;
         this.programmes = programmes;
+        this.institutions = institutions;
         this.site = site;
+        this.google = google;
+        this.validator = validator;
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(@RequestParam(name = "google", required = false) String googleNote, Model model) {
         if (site.isSignedIn()) {
             return site.isSuper() ? "redirect:/super" : site.isAdmin() ? "redirect:/admin" : "redirect:/account";
         }
+        model.addAttribute("googleOn", google.isOn());
+        model.addAttribute("googleNote", googleNote == null ? null : GOOGLE_NOTES.get(googleNote));
         return "login";
     }
 
-    @GetMapping("/register")
-    public String registerForm(Model model) {
-        if (!model.containsAttribute("form")) {
-            model.addAttribute("form", new RegistrationForm());
-        }
+    /** The visitor Google has confirmed and who is filling in the rest of the form, if there is one. */
+    private static GoogleSignIn.Signup fromGoogle(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        return session != null && session.getAttribute(GoogleSignIn.SIGNUP) instanceof GoogleSignIn.Signup s ? s : null;
+    }
+
+    private void lists(Model model, GoogleSignIn.Signup fromGoogle) {
         model.addAttribute("programmes", programmes.findAllByOrderByCodeAsc());
         model.addAttribute("institutions", institutions.findByActiveTrueOrderByNameAsc());
+        model.addAttribute("googleOn", google.isOn());
+        model.addAttribute("fromGoogle", fromGoogle);
+    }
+
+    @GetMapping("/register")
+    public String registerForm(Model model, HttpServletRequest request) {
+        GoogleSignIn.Signup fromGoogle = fromGoogle(request);
+        if (!model.containsAttribute("form")) {
+            RegistrationForm form = new RegistrationForm();
+            if (fromGoogle != null) {
+                form.setFullName(fromGoogle.name());
+                form.setEmail(fromGoogle.email());
+            }
+            model.addAttribute("form", form);
+        }
+        lists(model, fromGoogle);
         return "register";
     }
 
+    /** "Use a different email": forget the Google account and show the plain form. */
+    @PostMapping("/register/plain")
+    public String withoutGoogle(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.removeAttribute(GoogleSignIn.SIGNUP);
+        }
+        return "redirect:/register";
+    }
+
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("form") RegistrationForm form, BindingResult errors, Model model,
-            RedirectAttributes redirect) {
+    public String register(@ModelAttribute("form") RegistrationForm form, BindingResult errors, Model model,
+            HttpServletRequest request, RedirectAttributes redirect) {
+        GoogleSignIn.Signup fromGoogle = fromGoogle(request);
+        if (fromGoogle != null) {
+            // The email Google confirmed, whatever the form sent; and no password, because Google is the sign-in.
+            form.setEmail(fromGoogle.email());
+            form.setPassword(null);
+        }
+        validator.validate(form, errors);
+
         if (!errors.hasFieldErrors("batchYear") && !registration.yearAllowed(form.getBatchYear())) {
             errors.rejectValue("batchYear", "year", "That batch has not graduated yet");
         }
@@ -62,13 +115,32 @@ public class AuthController {
         if (!errors.hasFieldErrors("institutionId") && institutions.findById(form.getInstitutionId()).filter(i -> i.isActive()).isEmpty()) {
             errors.rejectValue("institutionId", "unknown", "Choose a college or school from the list");
         }
+        if (form.getMobile() != null && !form.getMobile().isBlank() && !errors.hasFieldErrors("mobile")) {
+            String mobile = Phones.normalise(form.getMobile());
+            if (mobile == null) {
+                errors.rejectValue("mobile", "format", "Give a 10-digit mobile number, or start with + and your country code");
+            } else if (registration.mobileTaken(mobile)) {
+                errors.rejectValue("mobile", "taken", "There is already a registration with this mobile number. Try signing in.");
+            }
+        }
+        if (fromGoogle == null) {
+            String password = form.getPassword();
+            if (password == null || password.isBlank()) {
+                errors.rejectValue("password", "blank", "Choose a password");
+            } else if (password.length() < 10 || password.length() > 72) {
+                errors.rejectValue("password", "size", "Use at least 10 characters");
+            }
+        }
         if (errors.hasErrors()) {
-            model.addAttribute("programmes", programmes.findAllByOrderByCodeAsc());
-            model.addAttribute("institutions", institutions.findByActiveTrueOrderByNameAsc());
+            lists(model, fromGoogle);
             return "register";
         }
         registration.register(form);
+        if (fromGoogle != null) {
+            request.getSession().removeAttribute(GoogleSignIn.SIGNUP);
+        }
         redirect.addFlashAttribute("registered", true);
+        redirect.addFlashAttribute("registeredWithGoogle", fromGoogle != null);
         return "redirect:/register";
     }
 }

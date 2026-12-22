@@ -859,3 +859,34 @@
     }
   }
 })();
+
+/* Sign-in page: one field takes an email or a mobile number. The switch sets the label and the right keyboard. */
+(function () {
+  var sw = document.querySelector('[data-signin-switch]');
+  var input = document.getElementById('email');
+  if (!sw || !input) { return; }
+  var label = document.querySelector('[data-signin-label]');
+  var hint = document.querySelector('[data-signin-hint]');
+  var kinds = {
+    email: { label: 'Email', type: 'email', mode: 'email', auto: 'username', hint: 'The email you registered with.' },
+    mobile: { label: 'Mobile number', type: 'tel', mode: 'tel', auto: 'tel', hint: '10 digits. Outside India, start with + and your country code.' }
+  };
+  var set = function (kind) {
+    var k = kinds[kind];
+    input.type = k.type;
+    input.setAttribute('inputmode', k.mode);
+    input.setAttribute('autocomplete', k.auto);
+    if (label) { label.textContent = k.label; }
+    if (hint) { hint.textContent = k.hint; }
+    sw.querySelectorAll('.seg__b').forEach(function (b) {
+      var on = b.getAttribute('data-kind') === kind;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  };
+  sw.querySelectorAll('.seg__b').forEach(function (b) {
+    b.addEventListener('click', function () { set(b.getAttribute('data-kind')); input.value = ''; input.focus(); });
+  });
+  sw.hidden = false;
+  set('email');
+})();

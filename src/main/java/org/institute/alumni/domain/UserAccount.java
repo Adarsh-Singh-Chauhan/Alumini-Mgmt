@@ -13,6 +13,10 @@ public class UserAccount {
     @Column(nullable = false, unique = true, length = 160)
     private String email;
 
+    /** A second way to sign in: the member's mobile number, stored as +919876543210. Empty when none was given. */
+    @Column(unique = true, length = 20)
+    private String mobile;
+
     @Column(nullable = false, length = 100)
     private String passwordHash;
 
@@ -44,6 +48,8 @@ public class UserAccount {
     public void setId(Long id) { this.id = id; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public String getMobile() { return mobile; }
+    public void setMobile(String mobile) { this.mobile = mobile; }
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public Role getRole() { return role; }

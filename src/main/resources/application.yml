@@ -14,7 +14,7 @@ app:
     alumnus-email: ananya.rao@alumni.example
     alumnus-password: ${APP_DEMO_ALUMNUS_PASSWORD:plaza-alumna-2012}
     # The platform team (super admin): creates colleges and schools, their admin logins, and their privileges.
-    super-email: super@teambytes.example
+    super-email: ${APP_DEMO_SUPER_EMAIL:super@teambytes.example}
     super-password: ${APP_DEMO_SUPER_PASSWORD:teambytes-super-2026}
     # A school's admin, with fewer privileges, to show the hierarchy.
     school-admin-email: school.admin@alumni.example
@@ -37,6 +37,11 @@ app:
     key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
     questions-per-hour: 30
+  # "Continue with Google". Make an OAuth client in Google Cloud (see README, "Put it online") and give its id and
+  # secret here through ./secrets.yml or these environment variables. Empty means the button says it is not set up.
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
   # Optional: the hero plays this campus film first, then the photos. Put your own file in static/video to change it.
   hero-video: /video/campus.webm
   hero-poster: /video/campus-poster.jpg
@@ -75,6 +80,9 @@ spring:
 
 server:
   port: 8080
+  # Behind a host's proxy (Render and the like) the visitor's https address arrives in forwarded headers.
+  # Reading them keeps redirects and the Google sign-in return address on https.
+  forward-headers-strategy: framework
   error:
     whitelabel:
       enabled: false

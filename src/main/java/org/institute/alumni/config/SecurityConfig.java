@@ -1,5 +1,7 @@
 package org.institute.alumni.config;
 
+import java.util.Optional;
+import org.institute.alumni.domain.UserAccount;
 import org.institute.alumni.repository.UserAccountRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,15 +22,25 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /** A person signs in with their email or with the mobile number on their account; the password is the same. */
     @Bean
     UserDetailsService userDetailsService(UserAccountRepository accounts) {
-        return email -> accounts.findByEmailIgnoreCase(email == null ? "" : email.trim())
-                .map(AccountPrincipal::new)
-                .orElseThrow(() -> new UsernameNotFoundException("No account for that email"));
+        return typed -> {
+            String id = typed == null ? "" : typed.trim();
+            Optional<UserAccount> found;
+            if (id.contains("@")) {
+                found = accounts.findByEmailIgnoreCase(id);
+            } else {
+                String mobile = Phones.normalise(id);
+                found = mobile == null ? Optional.empty() : accounts.findByMobile(mobile);
+            }
+            return found.map(account -> new AccountPrincipal(account))
+                    .orElseThrow(() -> new UsernameNotFoundException("No account for that email or mobile number"));
+        };
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, GoogleSignIn google) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/super", "/super/**").hasRole("SUPER_ADMIN")
@@ -41,19 +53,7 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")
-                // Back to the page that asked for a sign-in; otherwise to the right desk for the role.
-                .successHandler(new org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler() {
-                    @Override
-                    protected String determineTargetUrl(jakarta.servlet.http.HttpServletRequest request,
-                            jakarta.servlet.http.HttpServletResponse response,
-                            org.springframework.security.core.Authentication authentication) {
-                        if (authentication.getPrincipal() instanceof AccountPrincipal p) {
-                            if (p.isSuper()) { return "/super"; }
-                            if (p.isAdmin()) { return "/admin"; }
-                        }
-                        return "/account";
-                    }
-                })
+                .successHandler(new SignInTarget())
                 // An account that is waiting for approval gets its own message.
                 .failureHandler((request, response, ex) -> response.sendRedirect(
                         request.getContextPath() + (ex instanceof DisabledException ? "/login?pending" : "/login?error")))
@@ -61,6 +61,16 @@ public class SecurityConfig {
             .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/"))
             // The phone preview on the home page frames this same site.
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+
+        // "Continue with Google" exists only when the app has been given a Google client id and secret.
+        if (google.isOn()) {
+            http.oauth2Login(oauth -> oauth
+                .loginPage("/login")
+                .clientRegistrationRepository(google.registrations())
+                .successHandler(google)
+                .failureHandler((request, response, ex) -> response.sendRedirect(
+                        request.getContextPath() + "/login?google=failed")));
+        }
         return http.build();
     }
 }

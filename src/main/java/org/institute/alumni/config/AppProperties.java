@@ -16,11 +16,13 @@ public class AppProperties {
     private final Institute institute = new Institute();
     private final Demo demo = new Demo();
     private final Giving giving = new Giving();
+    private final Google google = new Google();
     private List<Portfolio> portfolios = new ArrayList<>();
 
     public Institute getInstitute() { return institute; }
     public Demo getDemo() { return demo; }
     public Giving getGiving() { return giving; }
+    public Google getGoogle() { return google; }
     public List<Portfolio> getPortfolios() { return portfolios; }
     public void setPortfolios(List<Portfolio> portfolios) { this.portfolios = portfolios; }
 
@@ -91,6 +93,17 @@ public class AppProperties {
         public void setAlumnusEmail(String alumnusEmail) { this.alumnusEmail = alumnusEmail; }
         public String getAlumnusPassword() { return alumnusPassword; }
         public void setAlumnusPassword(String alumnusPassword) { this.alumnusPassword = alumnusPassword; }
+    }
+
+    /** "Continue with Google": the OAuth client the institute made in Google Cloud. Empty means switched off. */
+    public static class Google {
+        private String clientId;
+        private String clientSecret;
+
+        public String getClientId() { return clientId; }
+        public void setClientId(String clientId) { this.clientId = clientId; }
+        public String getClientSecret() { return clientSecret; }
+        public void setClientSecret(String clientSecret) { this.clientSecret = clientSecret; }
     }
 
     public static class Giving {
