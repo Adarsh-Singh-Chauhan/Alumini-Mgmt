@@ -4,7 +4,13 @@
 <main id="main">
 
   <section class="hero" aria-labelledby="hero-title">
-    <img class="hero__img" th:with="p=${@photos.get('kahn_plaza')}" th:src="${p.src}" th:srcset="${p.srcset}" sizes="100vw" th:alt="${p.alt}" width="2400" height="1350" fetchpriority="high">
+    <!-- A campus film plays once, then campus photos from across India take over, one after another. -->
+    <div class="hero__media" data-hero-media th:with="film=${@site.heroVideo}, poster=${@site.heroPoster}">
+      <video class="hero__video" th:if="${!#strings.isEmpty(film) and param.embed == null}" th:src="@{${film}}" th:attr="poster=${#strings.isEmpty(poster)} ? null : @{${poster}}" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" data-hero-video></video>
+      <img class="hero__img hero__slide is-on" th:with="p=${@photos.get('kahn_plaza')}" th:src="${p.src}" th:srcset="${p.srcset}" sizes="100vw" th:alt="${p.alt}" th:attr="data-label=${p.label}" width="2400" height="1350" fetchpriority="high">
+      <img class="hero__img hero__slide" th:each="k : ${ {'iit_kgp', 'iisc', 'bits_pilani', 'iim_bangalore', 'jadavpur', 'iit_kanpur', 'bhu', 'rajabai'} }" th:with="p=${@photos.get(k)}" th:attr="data-src=${p.src},data-srcset=${p.srcset},data-label=${p.label}" sizes="100vw" th:alt="${p.alt}" width="2400" height="1350" loading="lazy">
+      <span class="hero__place" aria-hidden="true" data-hero-place></span>
+    </div>
     <div class="hero__shade"></div>
     <div class="wrap hero__body">
       <div class="hero__text">
@@ -40,9 +46,9 @@
     <div class="hero__phone hero-in" th:if="${param.embed == null}">
       <div class="phone" inert>
         <span class="phone__keys" aria-hidden="true"></span>
-        <div class="phone__screen"><iframe class="is-loading" title="The tools page as it looks on a phone" tabindex="-1" width="390" height="844" th:attr="data-hero-frame=@{/tools(embed=1)}"></iframe></div>
+        <div class="phone__screen"><div th:replace="~{fragments/reel :: phonebar}"></div><iframe class="is-loading" title="The tools page as it looks on a phone" tabindex="-1" width="390" height="844" th:attr="data-hero-frame=@{/tools(embed=1)}"></iframe></div>
       </div>
-      <a class="hero__phone-link" th:href="@{/phone}"><span class="hero__try"><i aria-hidden="true"></i><b>Try our phone app</b><small>Watch the full demo</small></span></a>
+      <a class="hero__phone-link" th:href="@{/phone}"><span class="hero__try"><i aria-hidden="true"></i><b>Try our phone app</b><small>Open the live preview</small></span></a>
     </div>
   </section>
 
@@ -65,18 +71,18 @@
     </div>
   </section>
 
-  <!-- A tab on the right edge of the home page, always within reach: it opens the phone demo. -->
+  <!-- A tab on the right edge of the home page, always within reach: it opens the app preview. -->
   <a class="sidetry" th:if="${param.embed == null}" th:href="@{/phone}">
     <span class="sidetry__phone" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
-    <span class="sidetry__text"><b>Try our phone app</b><small>Watch the full demo</small></span>
+    <span class="sidetry__text"><b>Try our phone app</b><small>Open the live preview</small></span>
   </a>
 
-  <!-- An invitation to the phone demo. Not shown inside the phone itself, or on a phone. -->
+  <!-- An invitation to the app preview. Not shown inside the phone itself, or on a phone. -->
   <div class="wrap" th:if="${param.embed == null}">
     <a class="tryapp" th:href="@{/phone}" data-reveal>
       <span class="tryapp__bot"><svg th:replace="~{fragments/helper :: boticon}"></svg></span>
-      <span class="tryapp__text"><strong>Please try our phone app.</strong> Watch the whole site run inside a phone, every screen, in about a minute and a half.</span>
-      <span class="btn">Watch the demo <span class="arrow" aria-hidden="true">&rarr;</span></span>
+      <span class="tryapp__text"><strong>Please try our phone app.</strong> See every screen running live inside a phone, pick a phone size, or scan the code to open it on your own.</span>
+      <span class="btn">Open the preview <span class="arrow" aria-hidden="true">&rarr;</span></span>
     </a>
   </div>
 

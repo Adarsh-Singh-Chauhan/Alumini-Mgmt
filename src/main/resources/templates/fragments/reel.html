@@ -2,9 +2,9 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- The same site, live, in a drawn phone held in a drawn hand.
-     On the home page scrolling moves the phone through its screens. On the phone demo page (auto) it
-     plays by itself with a Pause button. With reduced motion, or on a small screen, it is a plain phone with buttons. -->
+<!-- The same site, live, in a drawn phone.
+     On the home page scrolling moves the phone through its screens. With reduced motion, or on a small
+     screen, it is a plain phone with buttons. The full preview, with sizes and a code to scan, is at /phone. -->
 <section class="reel" id="on-your-phone" th:fragment="reel(auto)" aria-labelledby="reel-h" data-reel th:attr="data-reel-auto=${auto} ? 'yes'">
   <div class="reel__stage">
     <div class="reel__bg reel__bg--b" aria-hidden="true"></div>
@@ -19,12 +19,12 @@
     </div>
 
     <ul class="reel__cards" aria-hidden="true">
-      <li style="--x:9%;--y:16%;--d:1.5"><img th:src="@{/img/rajwada-sm.jpg}" alt="" loading="lazy"><b class="tool--amber" th:with="ic=${@tools.find('events').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-      <li style="--x:74%;--y:10%;--d:.8"><img th:src="@{/img/hawa_mahal-sm.jpg}" alt="" loading="lazy"><b class="tool--indigo" th:with="ic=${@tools.find('mentorship').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-      <li style="--x:4%;--y:52%;--d:.7"><img th:src="@{/img/india_gate-sm.jpg}" alt="" loading="lazy"><b class="tool--green" th:with="ic=${@tools.find('chats').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-      <li style="--x:80%;--y:50%;--d:1.3"><img th:src="@{/img/mysore-sm.jpg}" alt="" loading="lazy"><b class="tool--pink" th:with="ic=${@tools.find('elections').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-      <li style="--x:23%;--y:38%;--d:1.9"><img th:src="@{/img/backwaters-sm.jpg}" alt="" loading="lazy"><b class="tool--sky" th:with="ic=${@tools.find('jobs').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
-      <li style="--x:64%;--y:74%;--d:1.6"><img th:src="@{/img/golden_temple-sm.jpg}" alt="" loading="lazy"><b class="tool--violet" th:with="ic=${@tools.find('fundraising').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      <li style="--x:9%;--y:16%;--d:1.5"><img th:src="@{/img/iim_indore-sm.jpg}" alt="" loading="lazy"><b class="tool--amber" th:with="ic=${@tools.find('events').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      <li style="--x:74%;--y:10%;--d:.8"><img th:src="@{/img/bits_pilani-sm.jpg}" alt="" loading="lazy"><b class="tool--indigo" th:with="ic=${@tools.find('mentorship').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      <li style="--x:4%;--y:52%;--d:.7"><img th:src="@{/img/iit_kgp-sm.jpg}" alt="" loading="lazy"><b class="tool--green" th:with="ic=${@tools.find('chats').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      <li style="--x:80%;--y:50%;--d:1.3"><img th:src="@{/img/iit_kanpur-sm.jpg}" alt="" loading="lazy"><b class="tool--pink" th:with="ic=${@tools.find('elections').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      <li style="--x:23%;--y:38%;--d:1.9"><img th:src="@{/img/iim_bangalore-sm.jpg}" alt="" loading="lazy"><b class="tool--sky" th:with="ic=${@tools.find('jobs').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
+      <li style="--x:64%;--y:74%;--d:1.6"><img th:src="@{/img/caps-sm.jpg}" alt="" loading="lazy"><b class="tool--violet" th:with="ic=${@tools.find('fundraising').get()}"><span class="tool__icon" th:utext="${ic.svg}"></span></b></li>
     </ul>
 
     <p class="reel__say" data-reel-say>From your first day as an alumnus to your silver jubilee, in three simple steps.</p>
@@ -39,9 +39,9 @@
       <li data-kind="c" th:attr="data-src=@{/register(embed=1)},data-open=@{/register}" data-name="Register" data-cta="Register as alumni"
           data-tip="Step one. Register with your roll number; the alumni office checks every request.">
         <h3>Register with your roll number</h3><p>Fill in one short form. The alumni office checks it and opens your sign-in.</p></li>
-      <li data-kind="c" th:attr="data-src=@{/reunions(embed=1)},data-open=@{/reunions}" data-name="Reunions" data-cta="See the reunions"
-          data-tip="Step two. Reply to your batch reunion in about a minute.">
-        <h3>Meet your batch again</h3><p>Reply to your reunion in a minute, and ask for a hostel room if you need one.</p></li>
+      <li data-kind="c" th:attr="data-src=@{/jobs(embed=1)},data-open=@{/jobs}" data-name="Jobs" data-cta="See the jobs"
+          data-tip="Step two. Jobs and internships in software and computer science, posted by alumni.">
+        <h3>Find work through your seniors</h3><p>Software, data and product jobs, posted by alumni who can refer you.</p></li>
       <li data-kind="c" th:attr="data-src=@{/tools(embed=1)},data-open=@{/tools}" data-name="Tools" data-cta="Open all tools"
           data-tip="Step three. All thirty-five tools are on one page: jobs, mentors, polls and more.">
         <h3>Use every tool you need</h3><p>Jobs, mentors, polls, elections, blood donors, the startup fund and your alumni card.</p></li>
@@ -51,31 +51,13 @@
 
     <div class="reel__phone">
       <div class="reel__hold">
-        <!-- The hand is drawn for this site: palm and arm behind the phone, thumb and fingertips in front. -->
-        <svg class="hand hand--back" viewBox="-100 0 520 900" aria-hidden="true" focusable="false">
-          <path class="hand__skin" d="M118 668 L336 588 L520 900 L250 900 Z"/>
-          <path class="hand__shade" d="M300 601 L336 588 L520 900 L468 900 Z"/>
-          <path class="hand__skin" d="M-30 396 C-40 338 -10 300 24 300 L286 300 C328 300 346 340 342 400 L334 568 C328 654 278 704 226 710 L150 710 C60 710 -12 648 -24 548 Z"/>
-        </svg>
         <div class="phone">
           <span class="phone__keys" aria-hidden="true"></span>
           <div class="phone__screen">
+            <div th:replace="~{fragments/reel :: phonebar}"></div>
             <iframe class="is-loading" title="This site as it appears on a phone" width="390" height="844" loading="lazy" referrerpolicy="no-referrer"></iframe>
           </div>
         </div>
-        <svg class="hand hand--front" viewBox="-100 0 520 900" aria-hidden="true" focusable="false">
-          <g class="hand__thumb">
-            <g transform="rotate(-9 -8 410)">
-              <rect class="hand__skin" x="-40" y="330" width="58" height="164" rx="29"/>
-              <rect class="hand__nail" x="-27" y="341" width="29" height="34" rx="13"/>
-            </g>
-          </g>
-          <rect class="hand__skin" x="287" y="304" width="50" height="56" rx="25"/>
-          <rect class="hand__skin" x="289" y="366" width="52" height="56" rx="25"/>
-          <rect class="hand__skin" x="289" y="428" width="50" height="56" rx="25"/>
-          <rect class="hand__skin" x="287" y="490" width="44" height="52" rx="22"/>
-          <path class="hand__line" d="M300 363h32M302 425h34M300 487h32"/>
-        </svg>
       </div>
     </div>
 
@@ -93,7 +75,7 @@
           <button type="button" data-reel-again>Start again</button>
           <span class="reel__clock" data-reel-clock aria-hidden="true">0:00</span>
         </div>
-        <a class="under-link reel__watch" th:unless="${auto}" th:href="@{/phone}">Watch it play by itself</a>
+        <a class="under-link reel__watch" th:unless="${auto}" th:href="@{/phone}">Open the full app preview</a>
         <a class="btn reel__open" data-reel-open th:href="@{/}">Open this page</a>
       </div>
       <span class="reel__line" aria-hidden="true"><span></span></span>
@@ -101,6 +83,17 @@
     <p class="wrap reel__mobile">You are already holding it. This is the same site, at full strength.</p>
   </div>
 </section>
+
+<!-- The phone's status bar: time, the camera island, signal, Wi-Fi and battery. Drawn, not a picture. -->
+<div class="sbar" th:fragment="phonebar" aria-hidden="true">
+  <span class="sbar__time" data-clock>9:41</span>
+  <span class="sbar__island"></span>
+  <span class="sbar__icons">
+    <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 11.5 5.6 8.9a3.4 3.4 0 0 1 4.8 0z"/><path d="M3.4 6.7a6.6 6.6 0 0 1 9.2 0l-1.3 1.4a4.7 4.7 0 0 0-6.6 0z"/><path d="M1.2 4.4a9.7 9.7 0 0 1 13.6 0l-1.3 1.4a7.8 7.8 0 0 0-11 0z"/></svg>
+    <svg viewBox="0 0 27 12" width="25" height="12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.8"/><path d="M24.3 4v4a2.1 2.1 0 0 0 0-4z" opacity=".5"/></svg>
+  </span>
+</div>
 
 </body>
 </html>

@@ -45,7 +45,48 @@ public abstract class AdminCrud<T> {
     /** Extra model values a form needs. */
     protected void decorate(Model model, T item) {}
 
+    /** True for records that belong to the whole platform (such as the home page figures): only the super admin edits them. */
+    protected boolean platformWide() { return false; }
+
     private OfficeLog officeLog;
+    private org.institute.alumni.config.Access access;
+
+    @Autowired
+    public void setAccess(org.institute.alumni.config.Access access) {
+        this.access = access;
+    }
+
+    /**
+     * A form sets only a record's own plain fields (text, numbers, dates, yes or no). Its id, its institution
+     * and the people or issues it links to are never taken from a request, so one office cannot move a record
+     * or reach into another's. The list is worked out from the record's class, so a new field is covered too.
+     */
+    @org.springframework.web.bind.annotation.InitBinder("item")
+    public void guard(org.springframework.web.bind.WebDataBinder binder) {
+        Object target = binder.getTarget();
+        if (target == null) {
+            return;
+        }
+        java.util.List<String> plain = new java.util.ArrayList<>();
+        for (java.beans.PropertyDescriptor d : org.springframework.beans.BeanUtils.getPropertyDescriptors(target.getClass())) {
+            if (d.getWriteMethod() != null && !"id".equals(d.getName())
+                    && org.springframework.beans.BeanUtils.isSimpleValueType(d.getPropertyType())) {
+                plain.add(d.getName());
+            }
+        }
+        binder.setAllowedFields(plain.toArray(String[]::new));
+    }
+
+    /** May the signed-in admin edit this record? The super admin: always. Others: only their own institution's. */
+    private boolean mine(T item) {
+        if (access.isSuper()) {
+            return true;
+        }
+        if (platformWide() || !(item instanceof org.institute.alumni.domain.Owned owned) || owned.getInstitution() == null) {
+            return false;
+        }
+        return access.scope().map(i -> i.getId().equals(owned.getInstitution().getId())).orElse(false);
+    }
 
     @Autowired
     public void setOfficeLog(OfficeLog officeLog) {
@@ -58,8 +99,17 @@ public abstract class AdminCrud<T> {
      */
     @ModelAttribute("item")
     public T item(@RequestParam(name = "id", required = false) Long id) {
-        return id == null ? blank()
-                : repo().findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (platformWide() && !access.isSuper()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        if (id == null) {
+            return blank();
+        }
+        T found = repo().findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!mine(found)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return found;
     }
 
     @ModelAttribute
@@ -70,8 +120,9 @@ public abstract class AdminCrud<T> {
 
     @GetMapping
     public String list(Model model) {
-        List<Row> rows = repo().findAll().stream().map(this::row).toList();
+        List<Row> rows = repo().findAll().stream().filter(this::mine).map(this::row).toList();
         model.addAttribute("rows", rows);
+        model.addAttribute("scopeName", access.institutionName());
         return "admin/list";
     }
 
@@ -87,6 +138,10 @@ public abstract class AdminCrud<T> {
         if (errors.hasErrors()) {
             decorate(model, item);
             return "admin/form-" + slug();
+        }
+        if (item instanceof org.institute.alumni.domain.Owned owned && owned.getInstitution() == null) {
+            // A new record belongs to the office that made it. The super admin's stay platform-wide.
+            access.scope().ifPresent(owned::setInstitution);
         }
         beforeSave(item);
         T saved = repo().save(item);

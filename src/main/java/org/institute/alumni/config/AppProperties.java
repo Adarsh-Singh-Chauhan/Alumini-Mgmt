@@ -62,6 +62,26 @@ public class AppProperties {
         private String adminPassword;
         private String alumnusEmail;
         private String alumnusPassword;
+        private String superEmail = "super@teambytes.example";
+        private String superPassword;
+        private String schoolAdminEmail = "school.admin@alumni.example";
+        private String schoolAdminPassword;
+        private String collegeAdminEmail = "dce.admin@alumni.example";
+        private String collegeAdminPassword;
+
+        public String getCollegeAdminEmail() { return collegeAdminEmail; }
+        public void setCollegeAdminEmail(String collegeAdminEmail) { this.collegeAdminEmail = collegeAdminEmail; }
+        public String getCollegeAdminPassword() { return collegeAdminPassword; }
+        public void setCollegeAdminPassword(String collegeAdminPassword) { this.collegeAdminPassword = collegeAdminPassword; }
+
+        public String getSuperEmail() { return superEmail; }
+        public void setSuperEmail(String superEmail) { this.superEmail = superEmail; }
+        public String getSuperPassword() { return superPassword; }
+        public void setSuperPassword(String superPassword) { this.superPassword = superPassword; }
+        public String getSchoolAdminEmail() { return schoolAdminEmail; }
+        public void setSchoolAdminEmail(String schoolAdminEmail) { this.schoolAdminEmail = schoolAdminEmail; }
+        public String getSchoolAdminPassword() { return schoolAdminPassword; }
+        public void setSchoolAdminPassword(String schoolAdminPassword) { this.schoolAdminPassword = schoolAdminPassword; }
 
         public String getAdminEmail() { return adminEmail; }
         public void setAdminEmail(String adminEmail) { this.adminEmail = adminEmail; }

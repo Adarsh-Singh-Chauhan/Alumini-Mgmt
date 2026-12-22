@@ -41,14 +41,11 @@ public class PhotoLibrary {
         add(new Photo("mumbai_university", "Mumbai: the university", "A stone university building with a clock tower rising behind it", 1920, 1440, 960));
         add(new Photo("bhu", "Varanasi: the campus from the air", "A wide green university campus seen from the air, with the city around it", 1920, 751, 960));
         add(new Photo("rajabai", "Mumbai: the clock tower at night", "A lit clock tower and court building across a dark maidan at night", 1920, 1384, 960));
+        add(new Photo("iit_kgp", "Kharagpur: the main building", "A long white main building with a tall tower behind a green lawn and a fountain", 1920, 1440, 960));
+        add(new Photo("jadavpur", "Kolkata: the university campus", "Students walking under tall trees along a path on a university campus", 1920, 1440, 960));
+        add(new Photo("bits_pilani", "Pilani: the clock tower", "A white clock tower seen through red flowers on a branch", 1920, 1079, 960));
+        add(new Photo("iit_kanpur", "Kanpur: the institute wall", "A long red brick wall with the institute's name in metal letters, under old trees", 1920, 1440, 960));
         add(new Photo("iim_bangalore", "Bengaluru: the amphitheatre", "A grassed amphitheatre ringed by trees on a campus", 1920, 1080, 960));
-        add(new Photo("hawa_mahal", "Jaipur: Hawa Mahal", "The pink sandstone front of Hawa Mahal with its rows of small windows", 1920, 1440, 960));
-        add(new Photo("howrah", "Kolkata: Howrah Bridge", "Howrah Bridge across the Hooghly on a foggy morning, with birds over the water", 1920, 1248, 960));
-        add(new Photo("golden_temple", "Amritsar: the Golden Temple", "The Golden Temple seen across its pool of water", 1920, 1280, 960));
-        add(new Photo("backwaters", "Kerala: the backwaters", "Houseboats on a wide backwater lined with coconut palms", 1920, 1280, 960));
-        add(new Photo("rajwada", "Indore: Rajwada", "The seven-storey front of Rajwada palace above a busy square", 1920, 1322, 960));
-        add(new Photo("india_gate", "New Delhi: India Gate", "India Gate seen from below against a sky of small clouds", 1920, 1280, 960));
-        add(new Photo("mysore", "Mysuru: the palace at dusk", "Mysore Palace lit in gold against a deep blue evening sky", 1920, 1158, 960));
     }
 
     private void add(Photo photo) {
@@ -65,10 +62,12 @@ public class PhotoLibrary {
 
     private static final java.util.Map<String, String> CITY = java.util.Map.ofEntries(
             java.util.Map.entry("Mumbai", "rajabai"), java.util.Map.entry("Bengaluru", "iisc"),
-            java.util.Map.entry("New Delhi", "india_gate"), java.util.Map.entry("Gurugram", "india_gate"),
-            java.util.Map.entry("Noida", "india_gate"), java.util.Map.entry("Jaipur", "hawa_mahal"),
-            java.util.Map.entry("Kolkata", "howrah"), java.util.Map.entry("Kochi", "backwaters"),
-            java.util.Map.entry("Indore", "rajwada"), java.util.Map.entry("Ahmedabad", "kahn_plaza"));
+            java.util.Map.entry("New Delhi", "conv2"), java.util.Map.entry("Gurugram", "caps"),
+            java.util.Map.entry("Noida", "caps"), java.util.Map.entry("Jaipur", "bits_pilani"),
+            java.util.Map.entry("Kolkata", "jadavpur"), java.util.Map.entry("Kochi", "iim_bangalore"),
+            java.util.Map.entry("Indore", "iim_indore"), java.util.Map.entry("Ahmedabad", "kahn_plaza"),
+            java.util.Map.entry("Kanpur", "iit_kanpur"), java.util.Map.entry("Lucknow", "iit_kanpur"),
+            java.util.Map.entry("Varanasi", "bhu"), java.util.Map.entry("Kharagpur", "iit_kgp"));
 
     /** The key of a photograph taken in that city, or a general one when there is none. */
     public String forCity(String city) {
@@ -92,13 +91,10 @@ public class PhotoLibrary {
             java.util.Map.entry("bhu", "Rosehubwiki, CC BY 4.0"),
             java.util.Map.entry("rajabai", "Ronakshah1990, CC BY-SA 4.0"),
             java.util.Map.entry("iim_bangalore", "Apb2693, CC BY-SA 4.0"),
-            java.util.Map.entry("hawa_mahal", "Chainwit., CC BY-SA 4.0"),
-            java.util.Map.entry("howrah", "Dey.sandip, CC BY-SA 3.0"),
-            java.util.Map.entry("golden_temple", "Oleg Yunakov, CC BY-SA 3.0"),
-            java.util.Map.entry("backwaters", "Vyacheslav Argenberg, CC BY 4.0"),
-            java.util.Map.entry("rajwada", "Bernard Gagnon, CC BY-SA 3.0"),
-            java.util.Map.entry("india_gate", "Mike_fleming, CC BY-SA 2.0"),
-            java.util.Map.entry("mysore", "Shivamallika, CC BY-SA 4.0"));
+            java.util.Map.entry("iit_kgp", "Shashwata Saha, CC BY-SA 4.0"),
+            java.util.Map.entry("jadavpur", "Biswarup Ganguly, CC BY-SA 3.0"),
+            java.util.Map.entry("bits_pilani", "Sankhyac, CC BY-SA 4.0"),
+            java.util.Map.entry("iit_kanpur", "Ravi Dwivedi, CC BY-SA 4.0"));
 
     /** Who took the photograph and the licence it is shared under, as listed on Wikimedia Commons. */
     public String credit(String key) {

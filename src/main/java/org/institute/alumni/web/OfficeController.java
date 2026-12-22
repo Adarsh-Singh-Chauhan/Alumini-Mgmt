@@ -45,8 +45,9 @@ public class OfficeController {
     private final ToolShelf shelf;
     private final OfficeLog log;
     private final Site site;
+    private final org.institute.alumni.config.Access access;
 
-    public OfficeController(InsightsService insights, AlumnusRepository alumni, ChapterRepository chapters, RsvpRepository rsvps,
+    public OfficeController(org.institute.alumni.config.Access access, InsightsService insights, AlumnusRepository alumni, ChapterRepository chapters, RsvpRepository rsvps,
             PledgeRepository pledges, ToolEntryRepository entries, SiteFigureRepository figures,
             RegistrationService registration, ToolShelf shelf, OfficeLog log, Site site) {
         this.insights = insights;
@@ -60,6 +61,13 @@ public class OfficeController {
         this.shelf = shelf;
         this.log = log;
         this.site = site;
+        this.access = access;
+    }
+
+    /** The approved members the signed-in admin looks after: their own institution, or everyone for the super admin. */
+    private List<Alumnus> approvedInScope() {
+        return access.scope().map(alumni::findByApprovedTrueAndInstitutionOrderByFullNameAsc)
+                .orElseGet(alumni::findByApprovedTrueOrderByFullNameAsc);
     }
 
     @GetMapping("/insights")
@@ -82,10 +90,10 @@ public class OfficeController {
     @GetMapping("/export/alumni.csv")
     public ResponseEntity<byte[]> export() {
         StringBuilder csv = new StringBuilder("\uFEFF");
-        csv.append("Name,Programme,Batch,Roll number,Role,Employer,City,Country,Email,Phone\r\n");
-        List<Alumnus> all = alumni.findByApprovedTrueOrderByFullNameAsc();
+        csv.append("Name,Institution,Programme,Batch,Roll number,Role,Employer,City,Country,Email,Phone\r\n");
+        List<Alumnus> all = approvedInScope();
         for (Alumnus a : all) {
-            csv.append(String.join(",", cell(a.getFullName()), cell(a.getProgramme().getCode()),
+            csv.append(String.join(",", cell(a.getFullName()), cell(a.getInstitution() == null ? "" : a.getInstitution().getShortName()), cell(a.getProgramme().getCode()),
                     cell(String.valueOf(a.getBatch().getYear())), cell(a.getRollNumber()), cell(a.getRoleTitle()),
                     cell(a.getCompany()), cell(a.getCity()), cell(a.getCountry()), cell(a.getEmail()), cell(a.getPhone())));
             csv.append("\r\n");
@@ -108,7 +116,8 @@ public class OfficeController {
 
     @PostMapping("/registrations/approve-all")
     public String approveAll(RedirectAttributes redirect) {
-        List<Alumnus> waiting = alumni.findByApprovedFalseOrderByCreatedAtDesc();
+        List<Alumnus> waiting = access.scope().map(alumni::findByApprovedFalseAndInstitutionOrderByCreatedAtDesc)
+                .orElseGet(alumni::findByApprovedFalseOrderByCreatedAtDesc);
         waiting.forEach(a -> registration.approve(a.getId()));
         if (!waiting.isEmpty()) {
             log.record("Approved every waiting registration", waiting.size() + " in one go");
@@ -124,15 +133,28 @@ public class OfficeController {
         for (Object[] row : entries.countsByTool()) {
             counts.put((String) row[0], ((Number) row[1]).longValue());
         }
-        List<ToolEntry> waiting = new ArrayList<>(entries.findByApprovedFalseOrderByCreatedAtAsc());
+        List<ToolEntry> waiting = new ArrayList<>(entries.findByApprovedFalseOrderByCreatedAtAsc().stream().filter(e -> covers(e.getAuthor())).toList());
         model.addAttribute("waiting", waiting);
         model.addAttribute("counts", counts);
         return "admin/tools";
     }
 
+    private boolean covers(Alumnus author) {
+        return access.isSuper() || (author != null && access.covers(author));
+    }
+
+    private ToolEntry entryInScope(Long id) {
+        ToolEntry entry = entries.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        if (!covers(entry.getAuthor())) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        }
+        return entry;
+    }
+
     @PostMapping("/tools/{id}/approve")
     public String approveEntry(@PathVariable("id") Long id, RedirectAttributes redirect) {
-        ToolEntry entry = entries.findById(id).orElseThrow();
+        ToolEntry entry = entryInScope(id);
         entry.setApproved(true);
         entries.save(entry);
         log.record("Published in " + toolName(entry), entry.getTitle());
@@ -142,7 +164,7 @@ public class OfficeController {
 
     @PostMapping("/tools/{id}/remove")
     public String removeEntry(@PathVariable("id") Long id, RedirectAttributes redirect) {
-        ToolEntry entry = entries.findById(id).orElseThrow();
+        ToolEntry entry = entryInScope(id);
         entries.delete(entry);
         log.record("Removed from " + toolName(entry), entry.getTitle());
         redirect.addFlashAttribute("notice", "Removed.");

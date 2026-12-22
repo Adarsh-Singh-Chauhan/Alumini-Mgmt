@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- A new or reset password, shown once. It is not stored in plain text anywhere, so it cannot be shown again. -->
+<section class="cred" th:fragment="credentials" th:if="${credentials != null}" role="status" aria-labelledby="cred-h">
+  <h2 class="h3" id="cred-h">Login ready. Copy it now: it is shown only once.</h2>
+  <p class="small muted" th:text="'For ' + ${credentials['for']}">For institution</p>
+  <dl class="cred__pair">
+    <div><dt>Email</dt><dd><code th:text="${credentials['email']}">email</code></dd></div>
+    <div><dt>Password</dt><dd><code data-copy th:text="${credentials['password']}">password</code></dd></div>
+  </dl>
+  <p class="small">Give this to the institution&rsquo;s alumni office by a safe route (in person or by phone). They can sign in at <code th:text="@{/login}">/login</code>.</p>
+</section>
+
+<!-- Privilege checkboxes for one admin, saved on their own. -->
+<form class="privform" th:fragment="privform(a, back)" th:action="@{/super/admins/{id}/privileges(id=${a.id})}" method="post">
+  <input type="hidden" name="back" th:value="${back}">
+  <fieldset>
+    <legend class="sr" th:text="'Privileges of ' + ${a.email}">Privileges</legend>
+    <label class="privbox" th:each="pr : ${privileges}" th:title="${pr.detail}">
+      <input type="checkbox" name="privileges" th:value="${pr.name()}" th:checked="${a.privileges.contains(pr)}">
+      <span th:text="${pr.label}">Members</span>
+    </label>
+  </fieldset>
+  <button class="btn btn--small" type="submit">Save privileges</button>
+</form>
+</body>
+</html>

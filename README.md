@@ -11,9 +11,11 @@
 
 Built by **Team Bytes**. The Team Bytes mark is the site's crest, browser icon and footer logo (`static/img/teambytes*.png`).
 
-**One website for everyone who studied at an Indian institute.** Find a batchmate, reply to a reunion, post or find a software job, talk to a senior, back the student startup seed fund, vote in the association's election, and carry an alumni card. The alumni office approves members, reads posts before they appear, and keeps a public ledger. It runs on a laptop with one command, and it works the same on a phone.
+**One alumni platform for Indian colleges and schools.** Find a batchmate, reply to a reunion, post or find a software job, talk to a senior, back the student startup seed fund, vote in the association's election, and carry an alumni card. It runs on a laptop with one command, and it works the same on a phone.
 
-It is a **demo**: the institute ("Your Institute of Technology", YIT), its alumni and the figures are invented. One settings file gives it a real institute's name.
+It has **three tiers**. The **platform team** (super admin) adds colleges and schools, gives each one an admin login, and decides what that admin may do. Each **institution's admin** approves its own alumni and runs its own records, and sees no other institution's. **Alumni** register with their own college or school and sign in once it approves them.
+
+It is a **demo**: the institutions (the main one is "Your Institute of Technology", YIT), their alumni and the figures are invented. One settings file gives it a real institute's name.
 
 | | |
 |---|---|
@@ -21,10 +23,12 @@ It is a **demo**: the institute ("Your Institute of Technology", YIT), its alumn
 | **Stack** | Java 25, Spring Boot 4.2, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security, H2 (PostgreSQL profile included) |
 | **Front end** | Hand-written CSS and one plain JavaScript file. No framework, no build step |
 | **Look** | Poppins, crimson `#C8102E`, rounded panels and pill buttons, photographs from all over India |
-| **Size** | 35 tools, 304 invented alumni, 20 chapters, 6 reunions, 5 funds, 28 automated tests |
+| **Roles** | Super admin (platform team), institution admins with seven separate privileges, alumni |
+| **AI** | The helper answers through Google Gemini, called from the server only; the key stays in a local file that is not in the repository |
+| **Size** | 35 tools, 3 institutions, 312 invented alumni, 20 chapters, 6 reunions, 5 funds, 36 automated tests |
 
 <p align="center">
-  <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a brick campus, a search bar, and a small live phone with a 'Try our phone app' button" width="100%">
+  <img src="docs/home.jpg" alt="The home page: the headline 'Find your batchmates. Stay connected.' over a campus photograph, a search bar, a small live phone with a 'Try our phone app' button, and a clear header" width="100%">
 </p>
 
 ## Contents
@@ -32,17 +36,18 @@ It is a **demo**: the institute ("Your Institute of Technology", YIT), its alumn
 1. [The problem](#the-problem)
 2. [Who it is for, and why it helps](#who-it-is-for-and-why-it-helps)
 3. [What is in it](#what-is-in-it)
-4. [The phone demo and the portfolios](#the-phone-demo-and-the-portfolios)
-5. [Run it](#run-it)
-6. [Demo sign-in](#demo-sign-in)
-7. [How it is built](#how-it-is-built)
-8. [How the main flows work](#how-the-main-flows-work)
-9. [Design and motion](#design-and-motion)
-10. [Make it yours](#make-it-yours)
-11. [Tests and checks](#tests-and-checks)
-12. [Security](#security)
-13. [Before it is used for real](#before-it-is-used-for-real)
-14. [Project map and credits](#project-map-and-credits)
+4. [The three tiers](#the-three-tiers)
+5. [The app preview and the portfolios](#the-app-preview-and-the-portfolios)
+6. [Run it](#run-it)
+7. [Demo sign-in](#demo-sign-in)
+8. [How it is built](#how-it-is-built)
+9. [How the main flows work](#how-the-main-flows-work)
+10. [Design and motion](#design-and-motion)
+11. [Make it yours](#make-it-yours)
+12. [Tests and checks](#tests-and-checks)
+13. [Security](#security)
+14. [Before it is used for real](#before-it-is-used-for-real)
+15. [Project map and credits](#project-map-and-credits)
 
 ## The problem
 
@@ -62,7 +67,8 @@ This project puts all of it on one site that the alumni office controls, in plai
 |---|---|---|
 | **Alumni** | Directory search, reunion replies, jobs and referrals, mentors, Ask the alumni, batch and city chats, polls, elections, an alumni card | One place instead of forty groups; you choose what others see about you |
 | **Students** | Computer science jobs and internships posted by alumni, mentors, the startup seed fund | A direct line to seniors who are hiring or can guide |
-| **The alumni office** | One desk: approve members and posts, publish all at once, reports, a CSV export, an activity log, settings, the tool shelf | Every decision is recorded, nothing appears without the office |
+| **The platform team** | A console: add a college or school, make its admin login, tick its privileges, suspend a login, make a new password | One place to run many institutions, with every action in the log |
+| **An institution's alumni office** | One desk for its own institution: approve members and posts, publish all at once, reports, a CSV export, an activity log, the tool shelf | It sees only its own people and records; nothing appears without the office |
 | **Chapter and batch volunteers** | A page for each reunion and city chapter, meetings with minutes, the expense ledger | The phone calls and spreadsheets stop |
 | **The institute** | Funds with visible progress, a public ledger, a demo of what a government-grade alumni platform can be | Trust: every rupee in and out is in the open |
 | **A developer** | A small Spring Boot codebase with no front-end build, seed data, tests, and a rebrand in one file | Easy to read, change and host |
@@ -84,39 +90,62 @@ This project puts all of it on one site that the alumni office controls, in plai
 
 | Page | Address | What it does |
 |---|---|---|
-| Home | `/` | Hero with search, a small live phone, "Please try our phone app", alumni news carousel, tools, batch news, reunions, city chapters, the startup seed fund, and the phone that scrolls with you |
-| Phone demo | `/phone` | The whole site and two alumni portfolios playing inside a phone held in a hand, about 1 minute 45 seconds, with Pause and Start again |
+| Home | `/` | A campus film plays once in the hero, then campus photographs take turns; search, a small live phone, "Please try our phone app", alumni news carousel, tools, batch news, reunions, city chapters, the startup seed fund, and the phone that scrolls with you |
+| App preview | `/phone` | The live site in a phone frame with a status bar; a code to scan, three phone sizes, and a list of screens (and two alumni portfolios) that switches the phone and can tour by itself |
+| Super admin | `/super` | The platform team's console: institutions, admin logins and privileges |
 | Directory | `/directory` | Filters by name, programme, year, city, country. Signed-out visitors see name, programme, year and city only |
 | Chapters | `/chapters` | 14 Indian cities and 6 abroad; the next meet in the chapter's time and yours |
 | Reunions | `/reunions` | Reply with attending, guests and a hostel room |
 | Giving | `/giving` | The alumni startup seed fund and four more. A pledge is recorded; no money is taken |
 | Jobs, Mentors | `/jobs`, `/mentors` | Software, data, product and startup roles and internships; seniors who give an hour |
 | Guide | `/guide` | Short user guide and feature list inside the site |
-| Admin | `/admin` | Requests, Reports, Tool shelf, Activity log, Settings |
+| Admin | `/admin` | An institution's own desk: Requests, Reports, Tool shelf, Activity log, Records. Each needs its privilege |
+| Register | `/register` | Choose your college or school; the registration goes to that institution's office |
 
-**The helper.** A small robot in the corner of every page answers common questions (register, sign in, find a batchmate, reunions, jobs, mentors, startup fund, chapters, alumni card, voting, privacy, all tools) and links to the right page. It understands a few Hindi words too ("naukri", "dost", "paisa"). It is a fixed list in `config/HelpDesk.java`, not an AI, and nothing typed into it leaves the page.
+**The helper (AI).** A small robot in the corner of every page. Type a question in English, Hindi or Hinglish and it answers in the same language, in a few lines, with a link to the right page. The question goes to this site's own server (`POST /helper/ask`), which asks Google Gemini and sends back only the answer, so the API key never reaches a browser. It is told what the site is and which pages exist, and a link is kept only if it names one of those pages. It keeps the last six turns of the conversation, takes at most 300 characters and 30 questions an hour from one visitor, and is told never to ask for a password or OTP. With no key, or if the call fails, it answers from the fixed list in `config/HelpDesk.java` instead, as before. Setting the key is under [Run it](#run-it).
 
 <p align="center">
   <img src="docs/news.jpg" alt="Alumni news from across India: a black and white photo waits on the left, the main photo in colour, its story beside it with arrows, a progress line and Pause" width="49%">
-  <img src="docs/helper.jpg" alt="The alumni helper open in the corner, answering a question about jobs with a link to the jobs page" width="49%">
+  <img src="docs/helper.jpg" alt="The alumni helper open in the corner, labelled 'AI by Google Gemini', answering a Hinglish question about software jobs in Hinglish, with a link to the jobs page" width="49%">
 </p>
 
-## The phone demo and the portfolios
+## The three tiers
 
-The phone is not a picture or a video. It is this site, loaded live in a frame 390 by 844 and drawn inside a phone held in a hand, so every button inside it works.
+```mermaid
+flowchart TB
+  S["Platform team (super admin)<br/>/super"] -->|"adds the institution,<br/>makes its admin login,<br/>ticks its privileges"| A1["College admin<br/>/admin"]
+  S --> A2["School admin<br/>/admin"]
+  A1 -->|"approves and manages<br/>only its own"| M1["That college's alumni"]
+  A2 -->|"approves and manages<br/>only its own"| M2["That school's alumni"]
+  M1 -. "register, choosing the college" .-> A1
+  M2 -. "register, choosing the school" .-> A2
+```
 
-- **On the home page** (`#on-your-phone`) the stage stays still while you scroll: the phone rises, photographs from around India float past, a line lights up word by word, and the three steps (register, reunions, tools) play with the page scrolling inside the phone. A small robot says what you are looking at.
-- **On `/phone`** the same sequence plays by itself, about 1 minute 45 seconds, with Pause, Start again and a clock. Moving your mouse onto the phone pauses it so you can use it.
+- **Super admin.** Signs in and lands on `/super`. Adds a college or school with its first admin; the password is typed, or made by the console and **shown once** (it is stored only as a BCrypt hash, so it cannot be shown again). Can change an admin's privileges, suspend a login, make a new password, close an institution to new registrations, and do anything an admin can, for every institution.
+- **Seven privileges**, ticked per admin login: Members (approve registrations), Posts (read posts and class notes, post in office tools), Reunions and chapters, Funds and money, Magazine and home page, Reports and exports, Settings. A page an admin was not given answers 403 and its link is not shown. A change applies on the admin's next click, because the account is read afresh on every request.
+- **Scope.** An institution's admin sees and decides only its own registrations, members, class notes, tool posts, reunions, chapters, funds, magazine issues and alumni news; the CSV export holds only its own members. Opening or saving another institution's record answers 403, and a form cannot move a record to another institution.
+- **Alumni** choose their college or school on the registration form. Only open institutions are listed.
+- **What is shared.** The community pages (directory, jobs, mentors and the tool boards) are one network across institutions in this demo, and the four home page figures belong to the platform, so only the super admin changes them.
+
+<p align="center">
+  <img src="docs/super-console.jpg" alt="The super admin console: the three tiers, counts, and a card for each institution with its alumni, waiting registrations, admin login and privileges" width="49%">
+  <img src="docs/super-privileges.jpg" alt="One institution in the console: its admin login with privilege checkboxes, Suspend login, Make a new password, and a form to add another admin" width="49%">
+</p>
+
+## The app preview and the portfolios
+
+The phone is not a picture or a video. It is this site, loaded live in a frame and drawn inside a phone with a status bar (the real time, signal, Wi-Fi, battery), so every button inside it works.
+
+- **On `/phone`**, three columns. Left: what it is, a **code to scan** that opens the site on your own phone, Android / iPhone / Laptop, and a **phone size** switch (iPhone 15/16 at 393 by 852, Galaxy S24 at 360 by 780, Pixel 8 at 412 by 915) that resizes the frame. Centre: the live phone, with Previous, Next and Pause. Right: **In the app**, a list of screens; choosing one shows it in the phone. Left alone, it tours the list by itself.
+- **The code to scan.** When the page is opened on `localhost`, the code carries the computer's address on the local network instead (for example `http://192.168.1.13:8080/`), so a phone on the same Wi-Fi can open it. The site has a web manifest, so "Add to Home Screen" gives it an icon like an app. (Your firewall must allow port 8080 for this.)
+- **On the home page** (`#on-your-phone`) the stage stays still while you scroll: the phone rises, campus photographs float past, a line lights up word by word, and the three steps (register, jobs, tools) play with the page scrolling inside the phone. A small robot says what you are looking at.
 - **Alumni portfolios.** The last two screens load the live portfolio websites of two alumni, Adarsh Singh Chauhan and Ansh Dubey (software development engineers). They are listed under `app.portfolios` in `application.yml`; add or remove lines there. Outside sites load in a sandboxed frame.
 - **Inside the phone** a link, a form, a sign-in or a redirect keeps the phone layout (`embed=1` is carried through by `config/EmbedFilter.java` and the script).
-- With reduced motion, or on a small screen, it is a plain phone with buttons (or, on a phone, a short list).
+- With reduced motion the tour does not start by itself. On a phone-sized screen there is no frame: the list opens each page directly.
 
 <p align="center">
-  <img src="docs/phone-demo.jpg" alt="The phone demo page: the directory running inside a phone held by a drawn hand, India photographs around it, numbered screen buttons, Pause and Start again, and the clock at 0:24 of 1:46" width="49%">
-  <img src="docs/phone-portfolio.jpg" alt="On a dark background, the phone in the hand shows the live portfolio site of Adarsh Singh Chauhan, with his name on the left" width="49%">
-</p>
-<p align="center">
-  <img src="docs/mobile.jpg" alt="The home page on a phone: headline, buttons, the search bar, the tab bar with the round RSVP button, and the helper" width="26%">
+  <img src="docs/app-preview.jpg" alt="The app preview page: on the left a title, a QR code to scan, Android, iPhone and Laptop chips and three phone sizes; in the centre the directory running live in a phone with a status bar; on the right the list of screens with coloured edges" width="72%">
+  <img src="docs/mobile.jpg" alt="The home page on a phone: headline, buttons, the search bar, and a tab bar with icons for Home, Directory, Jobs, Tools and More" width="20%">
 </p>
 
 ## Run it
@@ -135,18 +164,36 @@ You need **JDK 25 or newer**. Nothing else: the Maven wrapper is in the reposito
 
 If `java -version` shows an older Java, point `JAVA_HOME` at JDK 25 first (for example `$env:JAVA_HOME="C:\Users\<you>\.jdks\jdk-25"` in PowerShell).
 
-Open **http://localhost:8080**. The first start fills the database with about 300 invented alumni, 20 chapters, reunions, funds, jobs and an entry or more in every tool.
+Open **http://localhost:8080**. The first start fills the database with three institutions, about 310 invented alumni, 20 chapters, reunions, funds, jobs and an entry or more in every tool. That takes a few seconds after the server is up: wait for the line `Demo data is ready` in the terminal before signing in.
 
 To start again from clean demo data, stop the app and delete the `data/` folder.
+
+**Switch the AI helper on (optional).** Get a Gemini API key from Google AI Studio and give it to the app in one of two ways. Never put it in `application.yml` or commit it.
+
+```yaml
+# secrets.yml, next to pom.xml. This file is in .gitignore.
+app:
+  ai:
+    key: your-key-here
+```
+
+or set the environment variable `GEMINI_API_KEY` before starting. `GEMINI_MODEL` changes the model (default `gemini-3.5-flash-lite`). Without a key the helper still works, from its fixed list.
+
+**Use your own campus film.** The hero plays `static/video/campus.webm` once, then the photographs. Put your own file in `src/main/resources/static/video/` and set `app.hero-video` and `app.hero-poster` in `application.yml`; leave `app.hero-video` empty for photographs only.
 
 ## Demo sign-in
 
 | Role | Email | Password |
 |---|---|---|
-| Alumni office (admin) | `admin@alumni.example` | `plaza-admin-2001` |
-| Alumna (Ananya Rao, B.Tech 2012) | `ananya.rao@alumni.example` | `plaza-alumna-2012` |
+| **Super admin** (platform team) | `super@teambytes.example` | `teambytes-super-2026` |
+| College admin, YIT (every privilege) | `admin@alumni.example` | `plaza-admin-2001` |
+| School admin, Sunrise Public School (Members, Posts, Reunions and chapters) | `school.admin@alumni.example` | `sunrise-admin-2026` |
+| College admin, Deccan College of Engineering (Members, Reports and exports) | `dce.admin@alumni.example` | `deccan-admin-2026` |
+| Alumna (Ananya Rao, B.Tech 2012, YIT) | `ananya.rao@alumni.example` | `plaza-alumna-2012` |
 
-These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied).
+After signing in, the super admin lands on `/super`, an admin on `/admin`, and alumni on `/account`.
+
+These accounts are created on the first start only. They are demo values, kept in `application.yml`; before showing the site to anyone outside, set your own with the environment variables `APP_DEMO_SUPER_PASSWORD`, `APP_DEMO_ADMIN_PASSWORD`, `APP_DEMO_SCHOOL_ADMIN_PASSWORD`, `APP_DEMO_COLLEGE_ADMIN_PASSWORD` and `APP_DEMO_ALUMNUS_PASSWORD` (and delete `data/` so they are applied).
 
 **Things to try**
 
@@ -155,15 +202,21 @@ These accounts are created on the first start only. They are demo values, kept i
 3. As the admin: open `/admin/tools`, publish it, then see the line in `/admin/log`.
 4. Open `/tools/card` for the alumni card, `/tools/expense-ledger` for the public ledger.
 5. Register a new member, try to sign in (you are told to wait), approve yourself as the admin.
-6. Open `/phone` and let it play.
+6. As the super admin: open `/super`, press **Add a college or school**, and note the login shown once. Sign in with it in another browser.
+7. As the school admin: open `/admin/funds` (not allowed). As the super admin, tick **Funds and money** for that login and save. Reload: it opens.
+8. Register as an alumnus of Sunrise Public School. The school admin sees the request; the YIT admin does not.
+9. Ask the helper "mujhe software ki job chahiye" (with a key set, the answer comes from the AI).
+10. Open `/phone`, change the phone size, and scan the code with your phone on the same Wi-Fi.
 
 ## How it is built
 
 ```mermaid
 flowchart LR
   B["Browser<br/>HTML, site.css, site.js"] --> F["EmbedFilter<br/>keeps the phone layout"]
-  F --> S["Spring Security<br/>form login, CSRF, roles"]
-  S --> W["web<br/>controllers and forms"]
+  F --> S["Spring Security<br/>form login, CSRF, three roles"]
+  S --> P["PrivilegeGuard and Access<br/>privilege per page, scope per institution"]
+  P --> W["web<br/>controllers and forms"]
+  W --> AI["AiHelper<br/>server-side call"] --> GM(["Google Gemini"])
   W --> V["service<br/>search, registration, replies, giving, reports"]
   V --> R["repository<br/>Spring Data JPA"]
   R --> D[("H2 file<br/>or PostgreSQL")]
@@ -174,12 +227,12 @@ flowchart LR
 
 | Package | What lives there |
 |---|---|
-| `config` | Institute identity from `application.yml`, security rules, `ToolShelf` (the 35 tools), `HelpDesk` (the helper's answers), `EmbedFilter`, the photo library, formats |
-| `web` | One controller per section, `ToolsController` for every board, `OfficeController` for the admin desk, form objects |
-| `service` | Directory search, registration and approval, reunion replies, pledges, reports, the activity log |
-| `domain` | JPA entities: `Alumnus`, `Chapter`, `Reunion`, `Rsvp`, `Fund`, `Pledge`, `Job`, `MentorProfile`, `ToolEntry`, `ToolVote`, `UserAccount` and more |
+| `config` | Institute identity from `application.yml`, security rules, `PrivilegeGuard` (which privilege each admin page needs), `Access` (who is signed in, their privileges and their institution), `ToolShelf` (the 35 tools), `HelpDesk` (facts the helper knows), `EmbedFilter`, `QrCodes`, the photo library, formats |
+| `web` | One controller per section, `SuperController` for the platform console, `AdminController` and `OfficeController` for an institution's desk, `AdminCrud` for its records, `ToolsController` for every board, `HelperController` for the AI question box, form objects |
+| `service` | Directory search, registration and approval, `PlatformService` (institutions, admin logins, privileges), `AiHelper` (the Gemini call), reunion replies, pledges, reports, the activity log |
+| `domain` | JPA entities: `Institution`, `UserAccount` (role, institution, privileges), `Alumnus`, `Chapter`, `Reunion`, `Rsvp`, `Fund`, `Pledge`, `Job`, `MentorProfile`, `ToolEntry`, `ToolVote` and more. `Owned` marks a record that belongs to one institution |
 | `repository` | Spring Data interfaces |
-| `seed` | The demo data, written once into an empty database |
+| `seed` | The demo data, written once into an empty database; `PlatformSeeder` adds the super admin, three institutions and their admins |
 
 Decisions worth knowing:
 
@@ -187,15 +240,17 @@ Decisions worth knowing:
 - **One engine for most tools.** A tool is one line in `ToolShelf`: its kind (board, thread, poll, ledger or link), whether the office alone posts, whether posts wait for approval, whether replies are private. One controller and one template serve all of them.
 - **Identity is data.** Templates never spell the institute's name; they read `application.yml`.
 - **Payments are behind an interface.** The stub returns a `DEMO-` reference; a real gateway (UPI, cards) is one new class.
+- **Access is checked on the server, twice.** Spring Security checks the role (`/super/**` super admin only, `/admin/**` admins). Then `PrivilegeGuard` checks the privilege the page needs, and each action checks that the record belongs to the admin's own institution. Hiding a link is only a courtesy.
+- **The database** is created and updated by Hibernate from the entities (`ddl-auto: update`): tables `institution`, `user_account`, `account_privilege`, `alumnus` and the rest. H2 in a file by default; the `postgres` profile uses PostgreSQL with the same code.
 
 ## How the main flows work
 
-**Joining.** A registration creates a hidden record and an account that cannot sign in. The office decides.
+**Joining.** A registration names the member's college or school, and creates a hidden record and an account that cannot sign in. That institution's office decides.
 
 ```mermaid
 flowchart LR
-  A["Fills in /register"] --> B["Saved, not yet approved"]
-  B --> C{"Office reviews at /admin"}
+  A["Fills in /register,<br/>choosing the institution"] --> B["Saved, not yet approved"]
+  B --> C{"That institution's office<br/>reviews at /admin"}
   C -- Approve --> D["In the directory, can sign in"]
   C -- Turn away --> E["Record removed"]
   B -. "signs in early" .-> F["Told to wait"]
@@ -221,10 +276,11 @@ flowchart LR
 
 - **Colour.** White paper, ink `#171614`, dark band `#17110E`, crimson accent `#C8102E`, soft tinted tiles for tools.
 - **Type.** Poppins, bold for headings.
-- **Shapes.** Rounded panels, pill buttons, a rounded search bar, a tab bar with a round central RSVP button on phones.
-- **Photographs.** 23 photographs from all over India: Ahmedabad, Indore, Bengaluru, Mumbai, Varanasi, Jaipur, Kolkata, Amritsar, Kerala, New Delhi, Mysuru and Guwahati.
-- **Motion.** The hero photo drifts and the headline rises line by line; a thin line shows how far down the page you are; figures count up; tiles and rows rise as they enter; the news carousel keeps moving, with photographs in black and white until they reach the main place, where they turn to colour; the phone scrolls with you; the robot blinks and nods. Only `transform` and `opacity` are animated, with one easing curve, and everything stops for anyone who asks for reduced motion.
-- **On a phone.** Below 760px a tab bar holds Home, Directory, RSVP, Tools and More; the header's Menu opens a full-screen menu. Tap targets are at least 44px.
+- **Shapes.** Rounded panels, pill buttons, a rounded search bar, a tab bar with line icons on phones.
+- **Header and footer.** The header is clear over the photograph at the top of a page and turns to light frosted glass once you scroll. The footer has the Team Bytes logo, four columns of links and the photo and film credits.
+- **Photographs and film.** 20 photographs of Indian campuses and convocations: Ahmedabad, Indore, Bengaluru, Mumbai, Varanasi, Kharagpur, Kolkata, Pilani, Kanpur and Guwahati. No tourist places. The hero opens with a short film of the IIT Kharagpur campus during its Spring Fest.
+- **Motion.** The campus film plays once, then the hero photographs crossfade and drift, and the headline rises line by line; a thin line shows how far down the page you are; figures count up; tiles and rows rise as they enter; the news carousel keeps moving, with photographs in black and white until they reach the main place, where they turn to colour; the phone scrolls with you; the robot blinks and nods. Only `transform` and `opacity` are animated, with one easing curve, and everything stops for anyone who asks for reduced motion.
+- **On a phone.** Below 760px a tab bar holds Home, Directory, Jobs, Tools and More, each with its icon; the header's Menu opens a full-screen menu. Tap targets are at least 44px.
 
 ## Make it yours
 
@@ -244,7 +300,7 @@ app:
       url: https://adarsh-engineering-portfolio-rust.vercel.app/
 ```
 
-Restart, and the header, footer, titles and the phone demo change. No template needs editing.
+Restart, and the header, footer, titles and the app preview change. No template needs editing.
 
 **Teach the helper.** Add a `Topic` line in `config/HelpDesk.java`: a button label, the question, keywords, the answer and a link.
 
@@ -265,22 +321,26 @@ DATABASE_URL=jdbc:postgresql://localhost:5432/alumni DATABASE_USER=alumni DATABA
 ./mvnw test
 ```
 
-28 tests, against a throwaway in-memory database seeded like the demo:
+36 tests, against a throwaway in-memory database seeded like the demo. They never call the AI service (the test settings give it no key).
 
 | Test | What it proves |
 |---|---|
 | `DirectorySearchTest` | Filters combine, results come 25 to a page in name order, company search is closed to signed-out visitors, waiting registrations stay out |
-| `RegistrationApprovalTest` | A new member is hidden and cannot sign in until approved; turning one away removes the record |
+| `RegistrationApprovalTest` | A new member is hidden and cannot sign in until approved, and belongs to the institution chosen; turning one away removes the record |
+| `HierarchyTest` | Only the super admin reaches `/super`; an admin opens only what its privileges allow; a privilege change applies at once and a suspended admin is shut out; an admin decides only its own institution's registrations; records belong to an institution and a form cannot move them; the super admin adds an institution with its admin and the password is only stored hashed; registering needs an institution; the helper falls back without a key, needs the CSRF token, and keeps only links to known pages |
 | `RsvpTest` | A reply is saved with guests and a room, a second reply changes the first, a past reunion takes none |
-| `ToolsTest` | Visitors see 30 tools (the 5 office tools stay hidden), office-only lists refuse alumni posts, "Sign in" brings you back, redirects inside the phone keep the phone layout, `/phone` plays by itself, the helper is on every page but not inside the phone |
+| `ToolsTest` | Visitors see 30 tools (the 5 office tools stay hidden), office-only lists refuse alumni posts, "Sign in" brings you back, redirects inside the phone keep the phone layout, `/phone` has the live phone, the code to scan and three sizes (and no hand or RSVP button), the helper is on every page but not inside the phone |
 | `WebSmokeTest` | Home content, no phone inside the phone, the admin desk asks visitors to sign in, CSRF is enforced, friendly 404 |
 
-The site was also driven in a headless browser at 1360px and 390px: every tool tile opens; signed in as the alumna a post, a reply and a vote went through; as the admin a waiting post was published and logged; inside the phone, sign-in, vote and post kept the phone layout; no sideways scroll and no console errors.
+The running site was also checked by script and in a headless browser at 1440px, 1280px and 390px. Every page reachable by link was opened as a visitor, the alumna, the school admin, the YIT admin and the super admin, on the website and in the phone layout: none failed. Signed in as the super admin, an institution and its admin were added and the new login worked; the school admin was refused a YIT registration and a YIT reunion; granting a privilege opened its page at once; suspending a login shut it out. The film gave way to the photographs, the phone size switch and the tour worked, and the AI helper answered in Hinglish with a link. No sideways scroll and no console errors.
 
 ## Security
 
 - Passwords are BCrypt hashes; CSRF protection is on for every form; everything typed is escaped by Thymeleaf.
-- `/admin/**` needs the admin role; posting, replying and voting need a signed-in member; office-only lists refuse anyone else (403).
+- `/super/**` needs the super admin role and `/admin/**` an admin role; each admin page also needs its privilege, and each record must belong to the admin's institution, or the answer is 403. Posting in office-only lists needs the Posts privilege; posting, replying and voting need a signed-in member.
+- A new or reset admin password is shown once and stored only as a hash. The console never changes a super admin's own login.
+- Record forms take only a record's own fields: its id, its institution and the people it links to cannot be set from a request.
+- The AI key is read on the server from a git-ignored file or an environment variable, sent to Google only in a request header, and never written to a page or a log. Questions are capped in length and number, and the endpoint needs the CSRF token.
 - Members-only lists (chats, blood donors and others with contact details) are hidden from visitors.
 - The CSV export guards against spreadsheet formula injection.
 - The site can only be framed by itself; outside portfolio sites load in a sandboxed frame with no referrer.
@@ -291,19 +351,23 @@ The site was also driven in a headless browser at 1360px and 390px: every tool t
 - Sending email (approval, replies) is not built; messages show on screen only.
 - No payment is taken: a pledge is a record with a `DEMO-` reference. Connect a real gateway behind `PaymentGateway`.
 - Documents and photo albums link to files; uploading is not built.
-- The helper answers from a fixed list; it is not an AI.
-- The page loads Poppins from Google Fonts, and the phone demo loads the two portfolio websites; both are outside requests.
+- A question typed into the helper is sent to Google Gemini when a key is set; say so in your privacy notice, or leave the key out.
+- The community pages (directory, jobs, mentors, tool boards) are one shared network. If each institution must see only its own, those lists need the same institution filter the admin desk has.
+- A new admin's password is shown on screen for the super admin to pass on; sending it by email and forcing a change on first sign-in are not built.
+- The opening film is a short 1080p clip from Wikimedia Commons; replace it with the institute's own film.
+- The page loads Poppins from Google Fonts, and the app preview loads the two portfolio websites; both are outside requests.
 - Host it behind HTTPS, set your own demo passwords or remove the demo accounts, and use the PostgreSQL profile.
 
 ## Project map and credits
 
 ```
 src/main/java/org/institute/alumni/   config, web, service, domain, repository, seed
-src/main/resources/templates/         layout, fragments (header, footer, reel, helper), pages, tools/, admin/, error/
-src/main/resources/static/            css/site.css, js/site.js, img/
-src/main/resources/application.yml    identity, portfolios, demo sign-ins, database, postgres profile
-src/test/                             five test classes
+src/main/resources/templates/         layout, fragments (header, footer, reel, helper), pages, tools/, admin/, super/, error/
+src/main/resources/static/            css/site.css, js/site.js, img/, video/, manifest.json
+src/main/resources/application.yml    identity, portfolios, demo sign-ins, AI model, hero film, database, postgres profile
+secrets.yml                           yours, not in the repository: the AI key
+src/test/                             six test classes
 docs/                                 the banner and screenshots used on this page
 ```
 
-All people, companies and figures on the site are invented, except the two alumni portfolio websites shown at their owners' request. The photographs are from Wikimedia Commons and are used under their Creative Commons licences; authors and licences are in [CREDITS.md](CREDITS.md) and in the site footer.
+All people, companies and figures on the site are invented, except the two alumni portfolio websites shown at their owners' request. The photographs and the opening film are from Wikimedia Commons and are used under their Creative Commons licences; authors and licences are in [CREDITS.md](CREDITS.md) and in the site footer.

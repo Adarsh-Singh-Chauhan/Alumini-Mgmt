@@ -4,7 +4,8 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * What the helper in the corner of every page can answer. It is a fixed list matched by keyword in the
+ * What the helper in the corner of every page knows. The AI helper is given these as facts about the site;
+ * without an AI key they are also the whole of what it can answer: a fixed list matched by keyword in the
  * browser: no outside service is called and nothing a visitor types is stored. To teach it something new,
  * add a line here.
  */

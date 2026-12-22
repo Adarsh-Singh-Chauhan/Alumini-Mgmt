@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Magazine', 'library', ~{::main})}">
 <body>
 <main id="main">
-  <section th:replace="~{fragments/parts :: pagehead('Alumni magazine', 'Three issues a year', 'Long reads, photographs from the archives, and news of where alumni have gone next.', 'backwaters')}"></section>
+  <section th:replace="~{fragments/parts :: pagehead('Alumni magazine', 'Three issues a year', 'Long reads, photographs from the archives, and news of where alumni have gone next.', 'iim_bangalore')}"></section>
   <div class="page"><div class="wrap">
     <section aria-label="Issues">
       <article class="issue" th:each="i, s : ${issues}" th:with="p=${@photos.get(i.photo)}" data-reveal>

@@ -257,13 +257,13 @@ public class ToolSeeder implements CommandLineRunner {
         milestone("Forty alumni return to teach for a week", "Engineers and founders spent a week teaching school students in Varanasi how to build their first app.", "Give back", "Varanasi", "bhu");
         milestone("Class of 2001 celebrates its silver jubilee", "Two hundred batchmates and their families met for dinner in Mumbai before travelling to campus together.", "Reunions", "Mumbai", "rajabai");
         milestone("The batch of 2016 plants its thousandth tree", "A promise made on convocation day: one tree for every student who has graduated since. The thousandth went into the ground this month.", "Batches", "Bengaluru", "iim_bangalore");
-        milestone("Jaipur chapter opens a coding club for schoolgirls", "Forty girls from government schools meet every Saturday. Twelve alumni take turns to teach.", "Give back", "Jaipur", "hawa_mahal");
-        milestone("Kolkata alumni meet crosses three hundred", "The winter lunch by the river was the biggest the chapter has held. Seven batches from the 1980s came.", "Chapters", "Kolkata", "howrah");
-        milestone("Delhi alumni help write a digital skills plan", "Six alumni in government and industry worked on a plan to teach coding in 5,000 schools.", "Public service", "New Delhi", "india_gate");
-        milestone("Punjab alumni fund twenty scholarships", "The batch of 1999 raised the money in Amritsar in one evening.", "Giving", "Amritsar", "golden_temple");
-        milestone("Kochi chapter starts a tourism tech meet", "Founders building for travel and houseboats in Kerala now meet every quarter.", "Startups", "Kochi", "backwaters");
-        milestone("Mysuru reunion: four batches, one weekend", "The batches of 1990 to 1993 met in Mysuru and visited the palace at dusk.", "Reunions", "Mysuru", "mysore");
-        milestone("Indore founders' evening at Rajwada", "Sixty founders from Indore and Bhopal met investors from the alumni startup seed fund.", "Startups", "Indore", "rajwada");
+        milestone("Jaipur chapter opens a coding club for schoolgirls", "Forty girls from government schools meet every Saturday. Twelve alumni take turns to teach.", "Give back", "Jaipur", "bits_pilani");
+        milestone("Kolkata alumni meet crosses three hundred", "The winter lunch by the river was the biggest the chapter has held. Seven batches from the 1980s came.", "Chapters", "Kolkata", "jadavpur");
+        milestone("Delhi alumni help write a digital skills plan", "Six alumni in government and industry worked on a plan to teach coding in 5,000 schools.", "Public service", "New Delhi", "iit_kgp");
+        milestone("Punjab alumni fund twenty scholarships", "The batch of 1999 raised the money in Amritsar in one evening.", "Giving", "Amritsar", "caps");
+        milestone("Kochi chapter starts a tourism tech meet", "Founders building for travel and houseboats in Kerala now meet every quarter.", "Startups", "Kochi", "iim_bangalore");
+        milestone("Mysuru reunion: four batches, one weekend", "The batches of 1990 to 1993 met in Mysuru and visited the palace at dusk.", "Reunions", "Mysuru", "iit_kanpur");
+        milestone("Indore founders' evening on campus", "Sixty founders from Indore and Bhopal met investors from the alumni startup seed fund.", "Startups", "Indore", "iim_indore");
         milestone("Three alumni startups raise their first round", "All three began with a grant from the alumni startup seed fund. Together they now employ 140 people.", "Startups", "Campus", "kahn_plaza");
     }
 

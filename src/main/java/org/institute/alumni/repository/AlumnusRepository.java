@@ -7,6 +7,11 @@ import org.springframework.data.jpa.repository.*;
 public interface AlumnusRepository extends JpaRepository<Alumnus, Long>, JpaSpecificationExecutor<Alumnus> {
 
     List<Alumnus> findByApprovedFalseOrderByCreatedAtDesc();
+    List<Alumnus> findByApprovedFalseAndInstitutionOrderByCreatedAtDesc(org.institute.alumni.domain.Institution institution);
+    List<Alumnus> findByApprovedTrueAndInstitutionOrderByFullNameAsc(org.institute.alumni.domain.Institution institution);
+    long countByApprovedTrueAndInstitution(org.institute.alumni.domain.Institution institution);
+    long countByApprovedFalseAndInstitution(org.institute.alumni.domain.Institution institution);
+    List<Alumnus> findByInstitutionIsNull();
     long countByApprovedTrue();
     long countByApprovedFalse();
     List<Alumnus> findByChapters_IdAndApprovedTrueOrderByFullNameAsc(Long chapterId);

@@ -22,9 +22,18 @@ public class Site {
 
     private static final List<Link> MORE = List.of(
             new Link("/tools", "All tools"), new Link("/jobs", "Jobs"), new Link("/mentors", "Mentors"),
-            new Link("/phone", "Phone demo"), new Link("/platform", "About the platform"), new Link("/guide", "Guide"));
+            new Link("/phone", "Phone app"), new Link("/platform", "About the platform"), new Link("/guide", "Guide"));
 
     private final AppProperties props;
+
+    @org.springframework.beans.factory.annotation.Value("${app.hero-video:}")
+    private String heroVideo;
+    @org.springframework.beans.factory.annotation.Value("${app.hero-poster:}")
+    private String heroPoster;
+
+    /** The campus film the home page plays first; empty for photos only. */
+    public String getHeroVideo() { return heroVideo == null ? "" : heroVideo; }
+    public String getHeroPoster() { return heroPoster == null ? "" : heroPoster; }
 
     public Site(AppProperties props) {
         this.props = props;
@@ -62,4 +71,5 @@ public class Site {
 
     public boolean isSignedIn() { return getMe() != null; }
     public boolean isAdmin() { return getMe() != null && getMe().isAdmin(); }
+    public boolean isSuper() { return getMe() != null && getMe().isSuper(); }
 }

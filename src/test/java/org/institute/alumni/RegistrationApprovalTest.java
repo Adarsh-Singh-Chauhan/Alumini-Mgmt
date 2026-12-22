@@ -30,10 +30,12 @@ class RegistrationApprovalTest {
     @Autowired UserAccountRepository accounts;
     @Autowired ProgrammeRepository programmes;
     @Autowired PasswordEncoder encoder;
+    @Autowired org.institute.alumni.repository.InstitutionRepository institutions;
 
     private RegistrationForm form(String name, String email) {
         RegistrationForm f = new RegistrationForm();
         f.setFullName(name);
+        f.setInstitutionId(institutions.findFirstByShortNameIgnoreCase("YIT").orElseThrow().getId());
         f.setProgrammeId(programmes.findByCode("B.Tech").orElseThrow().getId());
         f.setBatchYear(2011);
         f.setRollNumber("BT/2011/077");
@@ -58,6 +60,7 @@ class RegistrationApprovalTest {
         assertThat(a.isApproved()).isFalse();
         assertThat(account.isEnabled()).isFalse();
         assertThat(account.getEmail()).isEqualTo("nandini.tharakan@alumni.example");
+        assertThat(a.getInstitution().getShortName()).isEqualTo("YIT");
         assertThat(account.getPasswordHash()).isNotEqualTo("a-password-for-tests");
         assertThat(encoder.matches("a-password-for-tests", account.getPasswordHash())).isTrue();
         assertThat(inDirectory("Nandini Tharakan")).isZero();

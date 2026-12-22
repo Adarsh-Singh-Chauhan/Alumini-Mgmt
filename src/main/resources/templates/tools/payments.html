@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Payments', 'golden_temple', ~{::main})}">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Payments', 'caps', ~{::main})}">
 <body>
 <main id="main">
-  <section th:replace="~{fragments/parts :: pagehead('Money', 'Your payments', 'Every pledge you have made, with its reference number.', 'golden_temple')}"></section>
+  <section th:replace="~{fragments/parts :: pagehead('Money', 'Your payments', 'Every pledge you have made, with its reference number.', 'caps')}"></section>
   <div class="page"><div class="wrap">
     <nav class="crumbs" aria-label="You are here"><a th:href="@{/tools}">All tools</a><span aria-hidden="true">/</span><span>Payments</span></nav>
 

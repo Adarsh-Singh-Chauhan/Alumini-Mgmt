@@ -63,12 +63,17 @@ class ToolsTest {
     }
 
     @Test
-    void thePhoneDemoPagePlaysByItself() throws Exception {
+    void theAppPreviewHasALivePhoneACodeToScanAndThreeSizes() throws Exception {
         mvc.perform(get("/phone")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Please try our phone app.")))
-                .andExpect(content().string(containsString("data-reel-auto=\"yes\"")));
+                .andExpect(content().string(containsString("data-preview")))
+                .andExpect(content().string(containsString("class=\"qr__code\"")))
+                .andExpect(content().string(containsString("value=\"393x852\"")))
+                .andExpect(content().string(containsString("value=\"360x780\"")))
+                .andExpect(content().string(containsString("value=\"412x915\"")))
+                .andExpect(content().string(not(containsString("class=\"hand"))));
         mvc.perform(get("/")).andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("data-reel-auto"))));
+                .andExpect(content().string(not(containsString("class=\"hand"))))
+                .andExpect(content().string(not(containsString("tabbar__main"))));
     }
 
     @Test

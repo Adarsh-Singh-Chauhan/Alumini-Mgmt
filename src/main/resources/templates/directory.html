@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Directory', 'dorms', ~{::main})}">
 <body>
 <main id="main">
-  <section th:replace="~{fragments/parts :: pagehead('Directory', 'Find a batchmate', 'Search by name, programme, batch year, city or country.', 'hawa_mahal')}"></section>
+  <section th:replace="~{fragments/parts :: pagehead('Directory', 'Find a batchmate', 'Search by name, programme, batch year, city or country.', 'bits_pilani')}"></section>
   <div class="page"><div class="wrap">
 
     <form class="form form--filters" method="get" th:action="@{/directory}" th:object="${q}" role="search" aria-label="Search the directory">

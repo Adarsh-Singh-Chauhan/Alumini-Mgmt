@@ -29,10 +29,17 @@ public class PlatformController {
         return "platform";
     }
 
-    /** The phone demo: the site running in a drawn phone that plays through its screens by itself. */
+    /**
+     * The app preview: this site, live, in a phone frame the visitor can resize, with a code to scan.
+     * When the page is opened on this computer (localhost), the code carries the computer's address on the
+     * local network instead, so a phone on the same Wi-Fi can open it.
+     */
     @GetMapping("/phone")
-    public String phone(Model model) {
+    public String phone(Model model, jakarta.servlet.http.HttpServletRequest request) {
         model.addAttribute("toolCount", shelf.getCount());
+        String open = org.institute.alumni.config.QrCodes.reachableAddress(request) + request.getContextPath() + "/";
+        model.addAttribute("openAddress", open);
+        model.addAttribute("qr", org.institute.alumni.config.QrCodes.svgPath(open));
         return "phone";
     }
 }

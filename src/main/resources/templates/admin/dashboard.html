@@ -6,6 +6,10 @@
   <div class="page"><div class="wrap">
     <p th:replace="~{fragments/parts :: notice}"></p>
 
+    <section class="privs" aria-label="Your privileges" th:unless="${@access.super}">
+      <p class="small muted">Signed in as the admin of <strong th:text="${scopeName}">YIT</strong>. The platform team has given you:
+        <span th:each="pr : ${@access.all}" th:if="${@access.can(pr.name())}" class="chip chip--on" th:text="${pr.label}">Members</span></p>
+    </section>
     <section aria-label="Counts" class="counts">
       <p class="figure"><span class="figure__n" th:text="${@fmt.group(countAlumni)}">304</span><span class="figure__label">approved alumni</span></p>
       <p class="figure"><span class="figure__n" th:text="${pendingAlumni.size()}">1</span><span class="figure__label">registrations waiting</span></p>
@@ -14,16 +18,10 @@
       <p class="figure"><span class="figure__n" th:text="${countPledges}">0</span><span class="figure__label" th:text="'pledges, ' + ${@fmt.inr(totalPledged)}">pledges</span></p>
     </section>
 
-    <nav class="subnav" aria-label="Office tools">
-      <a th:href="@{/admin}">Requests</a>
-      <a th:href="@{/admin/insights}">Reports</a>
-      <a th:href="@{/admin/tools}">Tool shelf</a>
-      <a th:href="@{/admin/log}">Activity log</a>
-      <a th:href="@{/admin/settings}">Settings</a>
-    </nav>
+    <nav th:replace="~{fragments/parts :: officenav}"></nav>
     <p class="notice" th:if="${toolsWaiting > 0}"><a th:href="@{/admin/tools}" th:text="${toolsWaiting == 1} ? 'One post in the tools is waiting to be read.' : ${toolsWaiting} + ' posts in the tools are waiting to be read.'">Posts waiting</a></p>
 
-    <section aria-labelledby="reg-h" class="stack-s">
+    <section aria-labelledby="reg-h" class="stack-s" th:if="${@access.can('MEMBERS')}">
       <div class="sechead"><h2 class="h2" id="reg-h">Registrations waiting</h2>
         <form th:if="${pendingAlumni.size() > 1}" th:action="@{/admin/registrations/approve-all}" method="post"><button class="btn btn--line btn--small" type="submit">Approve all</button></form></div>
       <p class="muted" th:if="${pendingAlumni.isEmpty()}">Nothing waiting. Every registration has been dealt with.</p>
@@ -46,7 +44,7 @@
       </table>
     </section>
 
-    <section aria-labelledby="notes-h" class="stack-s">
+    <section aria-labelledby="notes-h" class="stack-s" th:if="${@access.can('POSTS')}">
       <h2 class="h2 h2--italic" id="notes-h">Class notes waiting</h2>
       <p class="muted" th:if="${pendingNotes.isEmpty()}">Nothing waiting. Every note has been read.</p>
       <ul class="list" th:unless="${pendingNotes.isEmpty()}">

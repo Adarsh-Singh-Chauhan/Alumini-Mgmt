@@ -6,6 +6,8 @@
 <title th:text="${title} + ' · ' + ${@site.name}">Alumni</title>
 <meta name="description" th:content="'Reunions, class notes, chapters and the alumni directory of ' + ${@site.name} + '.'">
 <meta name="theme-color" content="#17110E">
+<meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
+<meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
 <script>document.documentElement.className += ' js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +16,9 @@
 <link rel="stylesheet" th:href="@{/css/site.css}">
 <style th:if="${param.embed != null}">@view-transition { navigation: none; }</style>
 <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
+<link rel="manifest" th:href="@{/manifest.json}">
+<link rel="apple-touch-icon" th:href="@{/img/app-192.png}">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body th:classappend="${param.embed != null} ? 'is-embed'">
 <a class="skip" href="#main">Skip to content</a>

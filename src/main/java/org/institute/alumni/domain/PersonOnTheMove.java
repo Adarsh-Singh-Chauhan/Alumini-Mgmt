@@ -7,7 +7,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "person_on_the_move")
-public class PersonOnTheMove {
+public class PersonOnTheMove implements Owned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,4 +52,11 @@ public class PersonOnTheMove {
     public void setPublished(boolean published) { this.published = published; }
     public LocalDate getPostedOn() { return postedOn; }
     public void setPostedOn(LocalDate postedOn) { this.postedOn = postedOn; }
+
+    /** The institution this record belongs to; none means platform-wide. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Institution institution;
+
+    @Override public Institution getInstitution() { return institution; }
+    @Override public void setInstitution(Institution institution) { this.institution = institution; }
 }

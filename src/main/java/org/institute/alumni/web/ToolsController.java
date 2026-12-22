@@ -66,6 +66,13 @@ public class ToolsController {
         this.log = log;
     }
 
+    private org.institute.alumni.config.Access access;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setAccess(org.institute.alumni.config.Access access) {
+        this.access = access;
+    }
+
     @GetMapping
     public String shelf(Model model) {
         Map<String, Long> counts = new HashMap<>();
@@ -73,7 +80,9 @@ public class ToolsController {
             counts.put((String) row[0], ((Number) row[1]).longValue());
         }
         model.addAttribute("counts", counts);
-        model.addAttribute("waiting", site.isAdmin() ? entries.countByApprovedFalse() : 0L);
+        // An office sees the count of its own members' posts waiting, and only if it may read posts.
+        model.addAttribute("waiting", !access.can("POSTS") ? 0L : entries.findByApprovedFalseOrderByCreatedAtAsc().stream()
+                .filter(e -> access.isSuper() || (e.getAuthor() != null && access.covers(e.getAuthor()))).count());
         return "tools/shelf";
     }
 
@@ -143,7 +152,7 @@ public class ToolsController {
     public String add(@PathVariable("key") String key, @Valid @ModelAttribute("form") EntryForm form, BindingResult errors,
             Model model, RedirectAttributes redirect) {
         Tool tool = boardOf(key);
-        if (tool.office && !site.isAdmin()) {
+        if (tool.office && !access.can("POSTS")) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         List<String> choices = lines(form.getOptions());
@@ -258,7 +267,7 @@ public class ToolsController {
         model.addAttribute("tool", tool);
         model.addAttribute("locked", locked);
         model.addAttribute("entries", list);
-        model.addAttribute("canPost", site.isSignedIn() && (!tool.office || site.isAdmin()));
+        model.addAttribute("canPost", site.isSignedIn() && (!tool.office || access.can("POSTS")));
         model.addAttribute("showReplies", !tool.privateReplies || site.isAdmin());
 
         Set<Long> voted = new HashSet<>();

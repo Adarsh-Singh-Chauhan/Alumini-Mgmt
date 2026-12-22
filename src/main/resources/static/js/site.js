@@ -296,7 +296,9 @@
     }
   }
 
-  /* The helper in the corner. It answers from a fixed list that came with the page; nothing typed is sent anywhere. */
+  /* The helper in the corner. With the AI switched on, a typed question goes to this site's server, which asks
+     Gemini and sends back only the answer; the key never reaches the browser. Without it, or if the call fails,
+     the helper answers from the fixed list that came with the page. */
   var helper = document.querySelector('[data-helper]');
   if (helper) {
     var panel = helper.querySelector('dialog');
@@ -319,7 +321,7 @@
       var p = document.createElement('p');
       p.className = cls;
       p.textContent = text;
-      if (topic && topic.href) {
+      if (topic && topic.href && topic.link) {
         p.appendChild(document.createElement('br'));
         var a = document.createElement('a');
         a.href = topic.href;
@@ -372,8 +374,38 @@
       var box = helper.querySelector('#helper-q');
       var text = box.value.trim();
       if (!text) { return; }
-      answer(find(text) || unsure, text);
       box.value = '';
+      var askUrl = this.getAttribute('data-ask');
+      if (!askUrl || !window.fetch) { answer(find(text) || unsure, text); return; }
+      line('helper__me', text);
+      var wait = document.createElement('p');
+      wait.className = 'helper__bot helper__bot--wait';
+      wait.innerHTML = '<span></span><span></span><span></span>';
+      wait.setAttribute('aria-label', 'Thinking');
+      log.appendChild(wait);
+      log.scrollTop = log.scrollHeight;
+      var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+      var tk = document.querySelector('meta[name="csrf-token"]');
+      var hd = document.querySelector('meta[name="csrf-header"]');
+      if (tk && hd) { headers[hd.content] = tk.content; }
+      var fallback = function () {
+        var t = find(text) || unsure;
+        line('helper__bot', t.answer, t);
+      };
+      fetch(askUrl, { method: 'POST', headers: headers, credentials: 'same-origin', body: JSON.stringify({ q: text }) })
+        .then(function (r) { return r.ok ? r.json() : { ok: false }; })
+        .then(function (d) {
+          wait.remove();
+          if (d && d.ok) {
+            var base = askUrl.replace(/\/helper\/ask$/, '');
+            line('helper__bot helper__bot--ai', d.text, d.href ? { href: base + d.href + (document.body.classList.contains('is-embed') ? '?embed=1' : ''), link: 'Open the page' } : null);
+          } else if (d && d.reason === 'limit') {
+            line('helper__bot', d.text);
+          } else {
+            fallback();
+          }
+        })
+        .catch(function () { wait.remove(); fallback(); });
     });
   }
 
@@ -677,5 +709,153 @@
       }
     } else { near = true; }
     arrange();
+  }
+
+  /* Phone status bars show the real time. */
+  var clocks = list('[data-clock]');
+  if (clocks.length) {
+    var tick = function () {
+      var d = new Date();
+      var t = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
+      var txt = t + ':' + ('0' + d.getMinutes()).slice(-2);
+      clocks.forEach(function (c) { c.textContent = txt; });
+    };
+    tick();
+    setInterval(tick, 20000);
+  }
+
+  /* The app preview: the size buttons resize the phone, the list on the right switches its screen, and a
+     tour moves down the list by itself until the visitor pauses it or touches a screen. */
+  var pv = document.querySelector('[data-preview]');
+  if (pv) {
+    var dev = pv.querySelector('[data-dev]');
+    var frame = pv.querySelector('[data-dev-frame]');
+    var items = list('[data-pv-list] button', pv);
+    var nowName = pv.querySelector('[data-pv-now]');
+    var openLink = pv.querySelector('[data-pv-open]');
+    var playBtn = pv.querySelector('[data-pv-play]');
+    var playLabel = pv.querySelector('[data-pv-play-label]');
+    var bar = pv.querySelector('[data-pv-bar]');
+    var phoneShown = window.matchMedia('(min-width: 761px)');
+    var at = 0;
+    var running = !reduce;
+    var timer = null;
+    var started = 0;
+    var STAY = 9000;
+
+    var fit = function () {
+      var w = parseInt(dev.style.getPropertyValue('--w'), 10) || 393;
+      var h = parseInt(dev.style.getPropertyValue('--h'), 10) || 852;
+      var room = window.innerHeight - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 88) - 170;
+      var s = Math.max(.5, Math.min(.86, room / (h + 28)));
+      dev.style.setProperty('--s', s.toFixed(3));
+      bar.parentNode.style.width = Math.round((w + 28) * s) + 'px';
+    };
+    var show = function (n, fromUser) {
+      at = (n + items.length) % items.length;
+      var b = items[at];
+      items.forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
+      nowName.textContent = b.querySelector('b').textContent;
+      openLink.href = b.getAttribute('data-open');
+      if (!phoneShown.matches) { return; }
+      if (frame.getAttribute('src') !== b.getAttribute('data-src')) {
+        frame.classList.add('is-loading');
+        frame.src = b.getAttribute('data-src');
+      }
+      if (fromUser) { setRun(false); } else { restart(); }
+    };
+    var restart = function () {
+      clearTimeout(timer);
+      started = performance.now();
+      if (running) { timer = setTimeout(function () { show(at + 1); }, STAY); }
+    };
+    var setRun = function (on) {
+      running = on && !reduce;
+      playBtn.setAttribute('aria-pressed', running ? 'false' : 'true');
+      playLabel.textContent = running ? 'Pause tour' : 'Play tour';
+      if (running) { restart(); } else { clearTimeout(timer); bar.style.width = '0'; }
+    };
+    var grow = function () {
+      if (running) { bar.style.width = Math.min(100, (performance.now() - started) / STAY * 100) + '%'; }
+      requestAnimationFrame(grow);
+    };
+    frame.addEventListener('load', function () { frame.classList.remove('is-loading'); });
+    items.forEach(function (b, n) {
+      b.addEventListener('click', function () {
+        if (!phoneShown.matches) { window.location.href = b.getAttribute('data-open'); return; }
+        show(n, true);
+      });
+    });
+    pv.querySelector('[data-pv-prev]').addEventListener('click', function () { show(at - 1, true); });
+    pv.querySelector('[data-pv-next]').addEventListener('click', function () { show(at + 1, true); });
+    playBtn.addEventListener('click', function () { setRun(!running); });
+    /* A visitor who reaches into the phone is using it: stop the tour so it does not pull the page away. */
+    window.addEventListener('blur', function () { if (document.activeElement === frame) { setRun(false); } });
+    list('.sizes input', pv).forEach(function (r) {
+      r.addEventListener('change', function () {
+        var wh = r.value.split('x');
+        dev.style.setProperty('--w', wh[0]);
+        dev.style.setProperty('--h', wh[1]);
+        fit();
+      });
+    });
+    window.addEventListener('resize', fit);
+    fit();
+    if (reduce) { playBtn.hidden = true; }
+    show(0);
+    setRun(running);
+    if (!reduce) { requestAnimationFrame(grow); }
+  }
+
+  /* Home hero: the campus film plays once, then the photos take turns. With reduced motion, the first photo stays. */
+  var media = document.querySelector('[data-hero-media]');
+  if (media) {
+    var film = media.querySelector('[data-hero-video]');
+    var slides = list('.hero__slide', media);
+    var place = media.querySelector('[data-hero-place]');
+    var cur = 0;
+    var label = function () {
+      if (!place) { return; }
+      place.textContent = slides[cur].getAttribute('data-label') || '';
+      place.classList.toggle('is-on', !!place.textContent);
+    };
+    var load = function (img) {
+      if (img.getAttribute('data-src') && !img.getAttribute('src')) {
+        img.setAttribute('srcset', img.getAttribute('data-srcset'));
+        img.setAttribute('src', img.getAttribute('data-src'));
+      }
+    };
+    var next = function () {
+      var n = (cur + 1) % slides.length;
+      load(slides[n]);
+      load(slides[(n + 1) % slides.length]);
+      var go = function () {
+        slides[cur].classList.remove('is-on');
+        cur = n;
+        slides[cur].classList.add('is-on');
+        label();
+      };
+      if (slides[n].complete) { go(); } else { slides[n].addEventListener('load', go, { once: true }); }
+    };
+    var photos = function () {
+      media.classList.remove('is-film');
+      media.classList.add('is-photos');
+      label();
+      if (reduce || slides.length < 2) { return; }
+      load(slides[1]);
+      setInterval(function () { if (!document.hidden) { next(); } }, 6000);
+    };
+    if (film && !reduce) {
+      media.classList.add('is-film');
+      var safety = setTimeout(photos, 30000);
+      var done = function () { clearTimeout(safety); photos(); };
+      film.addEventListener('ended', done, { once: true });
+      film.addEventListener('error', done, { once: true });
+      var p = film.play();
+      if (p && p.catch) { p.catch(done); }
+    } else {
+      if (film) { film.remove(); }
+      photos();
+    }
   }
 })();

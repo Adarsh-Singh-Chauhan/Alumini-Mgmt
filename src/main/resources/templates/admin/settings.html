@@ -4,15 +4,9 @@
 <main id="main">
   <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Settings', 'The name, colour and figures this site shows, and where each one is changed.', 'kahn_lawn')}"></section>
   <div class="page"><div class="wrap">
-    <nav class="subnav" aria-label="Office tools">
-      <a th:href="@{/admin}">Requests</a>
-      <a th:href="@{/admin/insights}">Reports</a>
-      <a th:href="@{/admin/tools}">Tool shelf</a>
-      <a th:href="@{/admin/log}">Activity log</a>
-      <a th:href="@{/admin/settings}">Settings</a>
-    </nav>
+    <nav th:replace="~{fragments/parts :: officenav}"></nav>
 
-    <section class="stack-s" aria-labelledby="id-h">
+    <section class="stack-s" aria-labelledby="id-h" th:if="${@access.can('SETTINGS')}">
       <h2 class="h2" id="id-h">Institute identity</h2>
       <table class="table">
         <tbody>
@@ -29,13 +23,14 @@
       <table class="table">
         <tbody><tr th:each="f : ${figures}"><th scope="row" th:text="${@fmt.group(f.amount)}">41,300</th><td th:text="${f.label}">alumni</td></tr></tbody>
       </table>
-      <p><a class="btn btn--line" th:href="@{/admin/figures}">Change the figures</a></p>
+      <p class="small muted" th:unless="${@access.super}">These figures belong to the whole platform, so only the platform team changes them.</p>
+      <p th:if="${@access.super}"><a class="btn btn--line" th:href="@{/admin/figures}">Change the figures</a></p>
     </section>
     <section class="stack-s" aria-labelledby="rec-h">
       <h2 class="h2" id="rec-h">Records the office edits</h2>
       <nav class="subnav" aria-label="Records">
-        <a th:href="@{/admin/reunions}">Reunions</a><a th:href="@{/admin/chapters}">Chapters</a><a th:href="@{/admin/funds}">Funds</a>
-        <a th:href="@{/admin/issues}">Magazine issues</a><a th:href="@{/admin/people}">Alumni in the news</a><a th:href="@{/admin/figures}">Home page figures</a>
+        <a th:if="${@access.can('EVENTS')}" th:href="@{/admin/reunions}">Reunions</a><a th:if="${@access.can('EVENTS')}" th:href="@{/admin/chapters}">Chapters</a><a th:if="${@access.can('MONEY')}" th:href="@{/admin/funds}">Funds</a>
+        <a th:if="${@access.can('CONTENT')}" th:href="@{/admin/issues}">Magazine issues</a><a th:if="${@access.can('CONTENT')}" th:href="@{/admin/people}">Alumni in the news</a><a th:if="${@access.super}" th:href="@{/admin/figures}">Home page figures</a>
       </nav>
     </section>
   </div></div>

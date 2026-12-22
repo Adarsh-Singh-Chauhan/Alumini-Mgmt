@@ -6,3 +6,8 @@ spring:
 logging:
   level:
     root: warn
+
+# Tests never call the AI service: with no key the helper answers from its fixed list.
+app:
+  ai:
+    key: ""

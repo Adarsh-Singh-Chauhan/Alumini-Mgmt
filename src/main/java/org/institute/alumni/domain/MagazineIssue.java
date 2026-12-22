@@ -7,7 +7,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 @Entity
 @Table(name = "magazine_issue")
-public class MagazineIssue {
+public class MagazineIssue implements Owned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,4 +49,11 @@ public class MagazineIssue {
     public void setContents(String contents) { this.contents = contents; }
     public String getEditorNote() { return editorNote; }
     public void setEditorNote(String editorNote) { this.editorNote = editorNote; }
+
+    /** The institution this record belongs to; none means platform-wide. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Institution institution;
+
+    @Override public Institution getInstitution() { return institution; }
+    @Override public void setInstitution(Institution institution) { this.institution = institution; }
 }

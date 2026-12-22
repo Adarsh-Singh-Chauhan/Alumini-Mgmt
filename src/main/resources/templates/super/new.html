@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Add an institution', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Platform team', 'Add a college or school', 'The institution, and the first admin login for its alumni office. You choose what that admin may do.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p><a class="text-link" th:href="@{/super}">Back to the console</a></p>
+    <form th:action="@{/super/institutions}" th:object="${form}" method="post" class="form panel" novalidate>
+      <h2 class="h3 field--wide">The institution</h2>
+      <div class="field field--wide" th:replace="~{fragments/parts :: field('Full name', 'name', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Short name (shown on badges, such as DCE)', 'shortName', 'text')}"></div>
+      <div class="field">
+        <label class="field__label" for="kind">Kind</label>
+        <select th:field="*{kind}"><option th:each="k : ${kinds}" th:value="${k}" th:text="${k.label}">College</option></select>
+      </div>
+      <div th:replace="~{fragments/parts :: field('City', 'city', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('State', 'state', 'text')}"></div>
+
+      <h2 class="h3 field--wide">Its first admin</h2>
+      <div th:replace="~{fragments/parts :: field('Office name (such as DCE alumni office)', 'adminName', 'text')}"></div>
+      <div th:replace="~{fragments/parts :: field('Admin email', 'adminEmail', 'email')}"></div>
+      <div class="field field--wide">
+        <label class="field__label" for="adminPassword">Password (leave empty and the console makes a strong one)</label>
+        <input type="password" th:field="*{adminPassword}" autocomplete="new-password">
+        <span class="field__error" th:if="${#fields.hasErrors('adminPassword')}" th:errors="*{adminPassword}">Error</span>
+      </div>
+      <fieldset class="field field--wide">
+        <legend class="field__label">What this admin may do</legend>
+        <div class="privgrid">
+          <label class="privbox privbox--wide" th:each="pr : ${privileges}">
+            <input type="checkbox" name="privileges" th:value="${pr.name()}" th:checked="${form.privileges.contains(pr)}">
+            <span><strong th:text="${pr.label}">Members</strong><br><span class="small muted" th:text="${pr.detail}">detail</span></span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="form__actions">
+        <button class="btn" type="submit">Add the institution and make the login</button>
+        <a class="text-link" th:href="@{/super}">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

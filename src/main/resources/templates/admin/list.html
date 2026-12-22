@@ -10,7 +10,9 @@
         <a class="text-link" th:href="@{/admin}">Back to the admin desk</a>
         <a class="btn btn--small" th:href="@{/admin/{s}/edit(s=${slug})}">Add new</a>
       </div>
-      <table class="table">
+      <p class="small muted" th:text="'Showing the records of: ' + ${scopeName} + '.'">Showing the records of: YIT.</p>
+      <p class="muted" th:if="${rows.isEmpty()}">Nothing here yet for your institution. Use Add new to make the first one.</p>
+      <table class="table" th:unless="${rows.isEmpty()}">
         <thead><tr><th scope="col">Name</th><th scope="col" class="hide-sm">Detail</th><th scope="col"><span class="sr">Edit</span></th></tr></thead>
         <tbody>
           <tr th:each="r : ${rows}">

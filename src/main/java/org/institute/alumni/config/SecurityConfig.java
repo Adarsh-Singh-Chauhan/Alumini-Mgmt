@@ -31,7 +31,8 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/super", "/super/**").hasRole("SUPER_ADMIN")
+                .requestMatchers("/admin", "/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers("/account/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/class-notes").authenticated()
                 .requestMatchers(HttpMethod.POST, "/tools/**").authenticated()
@@ -40,7 +41,19 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")
-                .defaultSuccessUrl("/account")
+                // Back to the page that asked for a sign-in; otherwise to the right desk for the role.
+                .successHandler(new org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler() {
+                    @Override
+                    protected String determineTargetUrl(jakarta.servlet.http.HttpServletRequest request,
+                            jakarta.servlet.http.HttpServletResponse response,
+                            org.springframework.security.core.Authentication authentication) {
+                        if (authentication.getPrincipal() instanceof AccountPrincipal p) {
+                            if (p.isSuper()) { return "/super"; }
+                            if (p.isAdmin()) { return "/admin"; }
+                        }
+                        return "/account";
+                    }
+                })
                 // An account that is waiting for approval gets its own message.
                 .failureHandler((request, response, ex) -> response.sendRedirect(
                         request.getContextPath() + (ex instanceof DisabledException ? "/login?pending" : "/login?error")))

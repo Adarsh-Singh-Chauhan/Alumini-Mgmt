@@ -4,14 +4,31 @@
 
 <footer class="site-footer" th:fragment="footer">
   <div class="wrap">
-    <nav class="site-footer__nav" aria-label="Footer">
-      <a th:each="l : ${@site.nav}" th:href="${l.href}" th:text="${l.label}">Link</a>
-      <a th:each="l : ${@site.more}" th:href="${l.href}" th:text="${l.label}">Link</a>
-      <a th:if="${!@site.signedIn}" th:href="@{/register}">Register as alumni</a>
+    <div class="foot__top">
+      <div class="foot__brand">
+        <span class="foot__logo"><img th:src="@{/img/teambytes.png}" alt="Team Bytes: build, solve, grow together" width="120" height="98" loading="lazy"></span>
+        <p><strong th:text="${@site.name}">Your Institute of Technology</strong><span>One alumni network for Indian colleges and schools: directory, jobs, mentors, reunions and a startup fund.</span></p>
+      </div>
+      <div class="foot__cta">
+        <a class="btn" th:if="${!@site.signedIn}" th:href="@{/register}">Register as alumni</a>
+        <a class="btn btn--ghost" th:href="@{/phone}">Try our phone app</a>
+      </div>
+    </div>
+
+    <nav class="foot__cols" aria-label="Footer">
+      <div><h2 class="foot__h">Explore</h2><a th:each="l : ${@site.nav}" th:href="${l.href}" th:text="${l.label}">Link</a></div>
+      <div><h2 class="foot__h">Careers</h2><a th:href="@{/jobs}">Jobs and referrals</a><a th:href="@{/mentors}">Mentors</a><a th:href="@{/giving}">Startup seed fund</a><a th:href="@{/tools}">All tools</a></div>
+      <div><h2 class="foot__h">For institutions</h2><a th:href="@{/platform}">How the platform works</a><a th:href="@{/login}">Admin sign-in</a><a th:href="@{/guide}">User guide</a></div>
+      <div><h2 class="foot__h">Your account</h2>
+        <th:block th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a><a th:href="@{/register}">Register</a></th:block>
+        <th:block th:if="${@site.signedIn}"><a th:href="@{/account}">My account</a><a th:if="${@site.super}" th:href="@{/super}">Super admin console</a><a th:if="${@site.admin and !@site.super}" th:href="@{/admin}">Admin desk</a></th:block>
+        <a th:href="@{/phone}">Phone app</a>
+      </div>
     </nav>
-    <div class="site-footer__fine">
-      <span class="madeby"><img th:src="@{/img/teambytes.png}" alt="Team Bytes: build, solve, grow together" width="120" height="98" loading="lazy"><span>Built by Team Bytes.<br>Demo site. The institute, the people and the figures are invented for the demo.</span></span>
-      <span>Photos from Wikimedia Commons: Louis Kahn Plaza, IIM Ahmedabad, by Perspectives, the Photography Club of IIM Ahmedabad (CC BY-SA 4.0); the lawn, dormitories, reading room, corridor, arch, faculty block and the plaza at night, IIM Ahmedabad, by Students of IIMA (CC BY 3.0); IIT Guwahati convocation by Akashdoley13 (CC BY-SA 4.0); convocation caps by AKS.9955 (CC BY-SA 4.0). Around India: The hilltop campus of IIM Indore by trakesht (CC BY-SA 3.0); Main building, Indian Institute of Science, Bengaluru by Sreenivas7286 (CC BY-SA 4.0); University of Mumbai building by Gnoeee (CC BY-SA 4.0); Banaras Hindu University from the air, Varanasi by Rosehubwiki (CC BY 4.0); Bombay High Court and Rajabai Clock Tower at night, Mumbai by Ronakshah1990 (CC BY-SA 4.0); Amphitheatre, IIM Bangalore by Apb2693 (CC BY-SA 4.0); Hawa Mahal, Jaipur by Chainwit. (CC BY-SA 4.0); Howrah Bridge in fog, Kolkata by Dey.sandip (CC BY-SA 3.0); Harmandir Sahib (Golden Temple), Amritsar by Oleg Yunakov (CC BY-SA 3.0); Houseboats on the Kerala backwaters by Vyacheslav Argenberg (CC BY 4.0); Rajwada Palace, Indore by Bernard Gagnon (CC BY-SA 3.0); India Gate, New Delhi by Mike_fleming (CC BY-SA 2.0); Mysore Palace at dusk by Shivamallika (CC BY-SA 4.0). <a href="/tools/albums">Every photograph with its credit</a></span>
+
+    <div class="foot__fine">
+      <span>&copy; 2026 Team Bytes. Demo site: the institutions, people and figures are invented. Pledges are recorded only; no payment is taken.</span>
+      <p class="foot__credits"><strong>Photo and film credits.</strong> From Wikimedia Commons. Film: Spring Fest, IIT Kharagpur campus, by Biswarup Ganguly (CC BY 3.0). Photos: Louis Kahn Plaza, IIM Ahmedabad, by Perspectives, the Photography Club of IIM Ahmedabad (CC BY-SA 4.0); the lawn, dormitories, reading room, corridor, arch, faculty block and the plaza at night, IIM Ahmedabad, by Students of IIMA (CC BY 3.0); IIT Guwahati convocation by Akashdoley13 (CC BY-SA 4.0); convocation caps by AKS.9955 (CC BY-SA 4.0); the hilltop campus of IIM Indore by trakesht (CC BY-SA 3.0); Main building, Indian Institute of Science, Bengaluru, by Sreenivas7286 (CC BY-SA 4.0); University of Mumbai by Gnoeee (CC BY-SA 4.0); Banaras Hindu University from the air by Rosehubwiki (CC BY 4.0); Rajabai Clock Tower at night, Mumbai, by Ronakshah1990 (CC BY-SA 4.0); Amphitheatre, IIM Bangalore, by Apb2693 (CC BY-SA 4.0); IIT Kharagpur main building by Shashwata Saha (CC BY-SA 4.0); Jadavpur University campus by Biswarup Ganguly (CC BY-SA 3.0); Clock Tower, BITS Pilani, by Sankhyac (CC BY-SA 4.0); IIT Kanpur by Ravi Dwivedi (CC BY-SA 4.0). <a th:href="@{/tools/albums}">Every photograph with its credit</a></p>
     </div>
   </div>
 </footer>

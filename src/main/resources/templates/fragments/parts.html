@@ -13,6 +13,15 @@
   </div>
 </section>
 
+<nav class="subnav" aria-label="Office tools" th:fragment="officenav">
+  <span class="subnav__scope" th:text="${@access.super} ? 'All institutions' : ${@access.institutionName()}">YIT</span>
+  <a th:href="@{/admin}">Requests</a>
+  <a th:if="${@access.can('REPORTS')}" th:href="@{/admin/insights}">Reports</a>
+  <a th:if="${@access.can('POSTS')}" th:href="@{/admin/tools}">Tool shelf</a>
+  <a th:if="${@access.can('REPORTS')}" th:href="@{/admin/log}">Activity log</a>
+  <a th:href="@{/admin/settings}">Records and settings</a>
+  <a th:if="${@access.super}" th:href="@{/super}">Super admin console</a>
+</nav>
 <p class="notice" th:fragment="notice" th:if="${notice != null}" th:text="${notice}" role="status">Saved.</p>
 
 <!-- Chapter, members, next meet. Used on the dark band at home and on paper at /chapters. -->

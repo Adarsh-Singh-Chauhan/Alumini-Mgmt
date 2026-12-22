@@ -13,6 +13,15 @@ app:
     admin-password: ${APP_DEMO_ADMIN_PASSWORD:plaza-admin-2001}
     alumnus-email: ananya.rao@alumni.example
     alumnus-password: ${APP_DEMO_ALUMNUS_PASSWORD:plaza-alumna-2012}
+    # The platform team (super admin): creates colleges and schools, their admin logins, and their privileges.
+    super-email: super@teambytes.example
+    super-password: ${APP_DEMO_SUPER_PASSWORD:teambytes-super-2026}
+    # A school's admin, with fewer privileges, to show the hierarchy.
+    school-admin-email: school.admin@alumni.example
+    school-admin-password: ${APP_DEMO_SCHOOL_ADMIN_PASSWORD:sunrise-admin-2026}
+    # A second college's admin, with members and reports only.
+    college-admin-email: dce.admin@alumni.example
+    college-admin-password: ${APP_DEMO_COLLEGE_ADMIN_PASSWORD:deccan-admin-2026}
   # Portfolio sites the phone preview on the home page can open, each by its owner's own choice.
   # Remove an entry to stop showing it.
   portfolios:
@@ -22,6 +31,15 @@ app:
     - name: Ansh Dubey
       role: Software Development Engineer
       url: https://ansh-portfolio-one-liart.vercel.app/
+  # The helper's AI. The key is read from ./secrets.yml (git-ignored) or the GEMINI_API_KEY environment variable,
+  # and is used only on the server. With no key the helper answers from its fixed list.
+  ai:
+    key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    questions-per-hour: 30
+  # Optional: the hero plays this campus film first, then the photos. Put your own file in static/video to change it.
+  hero-video: /video/campus.webm
+  hero-poster: /video/campus-poster.jpg
   giving:
     # Rupees per one unit of the currency. Fixed demo rates, indicative only.
     indicative-rates:
@@ -33,6 +51,9 @@ app:
 spring:
   application:
     name: alumni
+  # Local secrets (such as app.ai.key) live in this file next to pom.xml. It is git-ignored and optional.
+  config:
+    import: optional:file:./secrets.yml
   datasource:
     url: jdbc:h2:file:./data/alumni;AUTO_SERVER=TRUE
     username: sa

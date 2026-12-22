@@ -22,6 +22,12 @@ public class RegistrationService {
     private final ProgrammeRepository programmes;
     private final BatchRepository batches;
     private final PasswordEncoder encoder;
+    private org.institute.alumni.repository.InstitutionRepository institutions;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setInstitutions(org.institute.alumni.repository.InstitutionRepository institutions) {
+        this.institutions = institutions;
+    }
 
     public RegistrationService(AlumnusRepository alumni, UserAccountRepository accounts, ProgrammeRepository programmes,
             BatchRepository batches, PasswordEncoder encoder) {
@@ -51,7 +57,12 @@ public class RegistrationService {
             return batches.save(b);
         });
 
+        org.institute.alumni.domain.Institution institution = institutions.findById(form.getInstitutionId())
+                .filter(i -> i.isActive())
+                .orElseThrow(() -> new IllegalArgumentException("Unknown institution"));
+
         Alumnus a = new Alumnus();
+        a.setInstitution(institution);
         a.setFullName(form.getFullName().trim());
         a.setProgramme(programme);
         a.setBatch(batch);
@@ -68,6 +79,7 @@ public class RegistrationService {
         account.setRole(Role.ALUMNUS);
         account.setEnabled(false);
         account.setAlumnus(a);
+        account.setInstitution(institution);
         accounts.save(account);
         return a;
     }

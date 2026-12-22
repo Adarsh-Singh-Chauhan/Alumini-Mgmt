@@ -24,6 +24,22 @@ public class UserAccount {
     @OneToOne
     private Alumnus alumnus;
 
+    /** The institution an admin or a member belongs to. Empty for the platform team. */
+    @ManyToOne
+    private Institution institution;
+
+    /** What an institution admin may do, granted by the super admin. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "account_privilege", joinColumns = @JoinColumn(name = "account_id"))
+    @Enumerated(EnumType.STRING) @Column(name = "privilege", length = 20)
+    private java.util.Set<Privilege> privileges = java.util.EnumSet.noneOf(Privilege.class);
+
+    /** A name for an admin account, such as "YIT alumni office". */
+    @Column(length = 120)
+    private String displayName;
+
+    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getEmail() { return email; }
@@ -36,4 +52,12 @@ public class UserAccount {
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Alumnus getAlumnus() { return alumnus; }
     public void setAlumnus(Alumnus alumnus) { this.alumnus = alumnus; }
+    public Institution getInstitution() { return institution; }
+    public void setInstitution(Institution institution) { this.institution = institution; }
+    public java.util.Set<Privilege> getPrivileges() { return privileges; }
+    public void setPrivileges(java.util.Set<Privilege> privileges) { this.privileges = privileges; }
+    public String getDisplayName() { return displayName; }
+    public void setDisplayName(String displayName) { this.displayName = displayName; }
+    public java.time.LocalDateTime getCreatedAt() { return createdAt; }
+    public boolean has(Privilege p) { return role == Role.SUPER_ADMIN || (role == Role.ADMIN && privileges.contains(p)); }
 }

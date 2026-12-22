@@ -19,6 +19,12 @@ public class AuthController {
     private final RegistrationService registration;
     private final ProgrammeRepository programmes;
     private final Site site;
+    private org.institute.alumni.repository.InstitutionRepository institutions;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setInstitutions(org.institute.alumni.repository.InstitutionRepository institutions) {
+        this.institutions = institutions;
+    }
 
     public AuthController(RegistrationService registration, ProgrammeRepository programmes, Site site) {
         this.registration = registration;
@@ -28,7 +34,10 @@ public class AuthController {
 
     @GetMapping("/login")
     public String login() {
-        return site.isSignedIn() ? "redirect:/account" : "login";
+        if (site.isSignedIn()) {
+            return site.isSuper() ? "redirect:/super" : site.isAdmin() ? "redirect:/admin" : "redirect:/account";
+        }
+        return "login";
     }
 
     @GetMapping("/register")
@@ -37,6 +46,7 @@ public class AuthController {
             model.addAttribute("form", new RegistrationForm());
         }
         model.addAttribute("programmes", programmes.findAllByOrderByCodeAsc());
+        model.addAttribute("institutions", institutions.findByActiveTrueOrderByNameAsc());
         return "register";
     }
 
@@ -49,8 +59,12 @@ public class AuthController {
         if (!errors.hasFieldErrors("email") && registration.emailTaken(form.getEmail())) {
             errors.rejectValue("email", "taken", "There is already a registration with this email. Try signing in.");
         }
+        if (!errors.hasFieldErrors("institutionId") && institutions.findById(form.getInstitutionId()).filter(i -> i.isActive()).isEmpty()) {
+            errors.rejectValue("institutionId", "unknown", "Choose a college or school from the list");
+        }
         if (errors.hasErrors()) {
             model.addAttribute("programmes", programmes.findAllByOrderByCodeAsc());
+            model.addAttribute("institutions", institutions.findByActiveTrueOrderByNameAsc());
             return "register";
         }
         registration.register(form);

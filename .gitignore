@@ -41,3 +41,6 @@ data/
 .github/modernize/
 design-reference/
 *.log
+
+# Local secrets, such as the Gemini API key for the helper. Never commit this file.
+secrets.yml

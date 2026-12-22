@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "fund")
-public class Fund {
+public class Fund implements Owned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -61,4 +61,11 @@ public class Fund {
     public void setFeatured(boolean featured) { this.featured = featured; }
     public String getProgressLine() { return progressLine; }
     public void setProgressLine(String progressLine) { this.progressLine = progressLine; }
+
+    /** The institution this record belongs to; none means platform-wide. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Institution institution;
+
+    @Override public Institution getInstitution() { return institution; }
+    @Override public void setInstitution(Institution institution) { this.institution = institution; }
 }

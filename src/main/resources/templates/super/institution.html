@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(${row.institution.shortName}, 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main" th:with="i=${row.institution}, back=${'/super/institutions/' + row.institution.id}">
+  <section th:replace="~{fragments/parts :: pagehead(${i.kind.label}, ${i.name}, ${i.place}, 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p><a class="text-link" th:href="@{/super}">Back to the console</a></p>
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <div th:replace="~{super/parts :: credentials}"></div>
+
+    <section aria-label="Counts" class="counts">
+      <p class="figure"><span class="figure__n" th:text="${@fmt.group(row.members)}">300</span><span class="figure__label">approved alumni</span></p>
+      <p class="figure"><span class="figure__n" th:text="${row.waiting}">1</span><span class="figure__label">registrations waiting</span></p>
+      <p class="figure"><span class="figure__n" th:text="${row.admins.size()}">1</span><span class="figure__label">admin logins</span></p>
+      <p class="figure"><span class="figure__n" th:text="${i.active} ? 'Open' : 'Closed'">Open</span><span class="figure__label">to new registrations</span></p>
+    </section>
+    <form th:action="@{/super/institutions/{id}/toggle(id=${i.id})}" method="post">
+      <button class="btn btn--line btn--small" type="submit" th:text="${i.active} ? 'Close to new registrations' : 'Open to registrations again'">Close</button>
+    </form>
+
+    <section class="stack-s" aria-labelledby="adm-h">
+      <h2 class="h2" id="adm-h">Admin logins</h2>
+      <p class="muted" th:if="${row.admins.isEmpty()}">No admin yet. Add one below.</p>
+      <article class="adminrow" th:each="a : ${row.admins}">
+        <header>
+          <strong th:text="${a.displayName != null ? a.displayName : a.email}">Office</strong>
+          <span class="small muted" th:text="${a.email}">email</span>
+          <span class="pill" th:classappend="${a.enabled} ? 'pill--ok' : 'pill--off'" th:text="${a.enabled} ? 'Active' : 'Suspended'">Active</span>
+        </header>
+        <form th:replace="~{super/parts :: privform(${a}, ${back})}"></form>
+        <span class="inline-form">
+          <form th:action="@{/super/admins/{id}/toggle(id=${a.id})}" method="post"><input type="hidden" name="back" th:value="${back}"><button class="btn btn--line btn--small" type="submit" th:text="${a.enabled} ? 'Suspend login' : 'Switch login on'">Suspend</button></form>
+          <form th:action="@{/super/admins/{id}/reset(id=${a.id})}" method="post"><input type="hidden" name="back" th:value="${back}"><button class="btn btn--line btn--small" type="submit">Make a new password</button></form>
+        </span>
+      </article>
+    </section>
+
+    <section class="stack-s panel" aria-labelledby="add-h">
+      <h2 class="h3" id="add-h">Add another admin for this institution</h2>
+      <form class="form" th:action="@{/super/institutions/{id}/admins(id=${i.id})}" method="post">
+        <div class="field"><label class="field__label" for="nm">Office or person</label><input id="nm" name="name" type="text" maxlength="120"></div>
+        <div class="field"><label class="field__label" for="em">Email</label><input id="em" name="email" type="email" required maxlength="160"></div>
+        <fieldset class="field field--wide"><legend class="field__label">Privileges</legend>
+          <div class="privgrid"><label class="privbox" th:each="pr : ${privileges}" th:title="${pr.detail}"><input type="checkbox" name="privileges" th:value="${pr.name()}"><span th:text="${pr.label}">Members</span></label></div>
+        </fieldset>
+        <div class="form__actions"><button class="btn" type="submit">Make the login</button><span class="small muted">A strong password is made and shown once.</span></div>
+      </form>
+    </section>
+
+    <section class="stack-s" aria-labelledby="wait-h">
+      <h2 class="h2" id="wait-h">Registrations waiting here</h2>
+      <p class="muted" th:if="${waitingMembers.isEmpty()}">Nothing waiting.</p>
+      <table class="table" th:unless="${waitingMembers.isEmpty()}">
+        <thead><tr><th scope="col">Name</th><th scope="col">Programme</th><th scope="col"><span class="sr">Decide</span></th></tr></thead>
+        <tbody><tr th:each="m : ${waitingMembers}">
+          <th scope="row"><span th:text="${m.fullName}">Name</span><br><span class="small muted" th:text="${m.email}">email</span></th>
+          <td th:text="${m.programme.code + ' ' + m.batch.year}">B.Tech 2020</td>
+          <td><span class="inline-form">
+            <form th:action="@{/admin/registrations/{id}/approve(id=${m.id})}" method="post"><button class="btn btn--small" type="submit">Approve</button></form>
+            <form th:action="@{/admin/registrations/{id}/reject(id=${m.id})}" method="post"><button class="btn btn--line btn--small" type="submit">Turn away</button></form>
+          </span></td>
+        </tr></tbody>
+      </table>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

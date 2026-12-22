@@ -26,7 +26,9 @@ public class AccountPrincipal implements UserDetails {
         this.alumnusId = account.getAlumnus() == null ? null : account.getAlumnus().getId();
         this.email = account.getEmail();
         this.passwordHash = account.getPasswordHash();
-        this.displayName = account.getAlumnus() == null ? "Alumni office" : account.getAlumnus().getFullName();
+        this.displayName = account.getAlumnus() != null ? account.getAlumnus().getFullName()
+                : account.getDisplayName() != null ? account.getDisplayName()
+                : account.getRole() == Role.SUPER_ADMIN ? "Platform team" : "Alumni office";
         this.role = account.getRole();
         this.enabled = account.isEnabled();
     }
@@ -34,7 +36,10 @@ public class AccountPrincipal implements UserDetails {
     public Long getAccountId() { return accountId; }
     public Long getAlumnusId() { return alumnusId; }
     public String getDisplayName() { return displayName; }
-    public boolean isAdmin() { return role == Role.ADMIN; }
+    /** An institution admin or the platform team: both use the admin desk. */
+    public boolean isAdmin() { return role == Role.ADMIN || role == Role.SUPER_ADMIN; }
+    public boolean isSuper() { return role == Role.SUPER_ADMIN; }
+    public Role getRole() { return role; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

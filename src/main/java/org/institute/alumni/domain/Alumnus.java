@@ -60,6 +60,13 @@ public class Alumnus {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /** The college or school this member studied at. */
+    @ManyToOne
+    private Institution institution;
+
+    public Institution getInstitution() { return institution; }
+    public void setInstitution(Institution institution) { this.institution = institution; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getFullName() { return fullName; }

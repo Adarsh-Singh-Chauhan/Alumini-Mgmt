@@ -13,6 +13,9 @@ public class RegistrationForm {
     @Size(max = 120)
     private String fullName;
 
+    @NotNull(message = "Choose your college or school")
+    private Long institutionId;
+
     @NotNull(message = "Choose your programme")
     private Long programmeId;
 
@@ -42,6 +45,8 @@ public class RegistrationForm {
     @Size(min = 10, max = 72, message = "Use at least 10 characters")
     private String password;
 
+    public Long getInstitutionId() { return institutionId; }
+    public void setInstitutionId(Long institutionId) { this.institutionId = institutionId; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
     public Long getProgrammeId() { return programmeId; }

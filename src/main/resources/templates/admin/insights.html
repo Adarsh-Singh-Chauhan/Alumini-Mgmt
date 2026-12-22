@@ -4,13 +4,7 @@
 <main id="main">
   <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Reports', 'Where our alumni are, what they studied and how complete the records are.', 'kahn_lawn')}"></section>
   <div class="page"><div class="wrap">
-    <nav class="subnav" aria-label="Office tools">
-      <a th:href="@{/admin}">Requests</a>
-      <a th:href="@{/admin/insights}">Reports</a>
-      <a th:href="@{/admin/tools}">Tool shelf</a>
-      <a th:href="@{/admin/log}">Activity log</a>
-      <a th:href="@{/admin/settings}">Settings</a>
-    </nav>
+    <nav th:replace="~{fragments/parts :: officenav}"></nav>
 
     <section aria-label="Counts" class="counts">
       <p class="figure"><span class="figure__n" th:text="${@fmt.group(total)}">304</span><span class="figure__label">approved alumni on this site</span></p>

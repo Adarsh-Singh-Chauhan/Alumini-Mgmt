@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 
 @Entity
 @Table(name = "chapter")
-public class Chapter {
+public class Chapter implements Owned {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,4 +56,11 @@ public class Chapter {
     public void setConvenor(Alumnus convenor) { this.convenor = convenor; }
     public String getAbout() { return about; }
     public void setAbout(String about) { this.about = about; }
+
+    /** The institution this record belongs to; none means platform-wide. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Institution institution;
+
+    @Override public Institution getInstitution() { return institution; }
+    @Override public void setInstitution(Institution institution) { this.institution = institution; }
 }

@@ -211,5 +211,5 @@ public class ToolShelf {
     public List<Group> getGroups() { return groups; }
     public Optional<Tool> find(String key) { return Optional.ofNullable(byKey.get(key)); }
     public int getCount() { return byKey.size(); }
-    public List<Tool> getBoards() { return byKey.values().stream().filter(Tool::isBoard).toList(); }
+    public List<Tool> getBoards() { return byKey.values().stream().filter(tool -> tool.isBoard()).toList(); }
 }

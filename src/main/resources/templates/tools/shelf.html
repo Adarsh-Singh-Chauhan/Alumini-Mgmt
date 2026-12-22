@@ -14,7 +14,7 @@
     <details class="shelf" th:each="g : ${@tools.groups}" th:if="${g.name != 'Admin' or @site.admin}" open data-reveal>
       <summary><span class="shelf__name" th:text="${g.name}">Everyday</span><span class="shelf__n" th:text="${g.tools.size()}">3</span></summary>
       <ul class="shelf__grid">
-        <li th:each="t : ${g.tools}" th:attr="data-tool=${#strings.toLowerCase(t.name)}">
+        <li th:each="t : ${g.tools}" th:if="${g.name != 'Admin' or @access.canOpen(t.path)}" th:attr="data-tool=${#strings.toLowerCase(t.name)}">
           <a class="tool" th:href="${t.path}" th:classappend="'tool--' + ${t.tint}">
             <span class="tool__icon" aria-hidden="true" th:utext="${t.svg}"></span>
             <span class="tool__name" th:text="${t.name}">Polls</span>

@@ -8,7 +8,7 @@
       <section class="panel stack-s" aria-labelledby="login-h">
         <h2 class="h3" id="login-h">Sign in</h2>
         <p class="form-error" th:if="${param.error != null}" role="alert">That email and password do not match our records. Please try again.</p>
-        <p class="notice" th:if="${param.pending != null}" role="status">Your registration is still with the alumni office. You can sign in as soon as it has been approved.</p>
+        <p class="notice" th:if="${param.pending != null}" role="status">This login is not active. If you registered as alumni, your college or school office has not approved it yet. If you are an institution admin, the platform team has suspended the login: ask them to switch it on.</p>
         <form th:action="@{/login}" method="post" class="stack-s">
           <div class="field"><label class="field__label" for="email">Email</label><input type="email" id="email" name="email" autocomplete="username" required></div>
           <div class="field"><label class="field__label" for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Admins and privileges', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Platform team', 'Admins and privileges', 'Every institution admin on one page. Tick what each may do and save; it applies on their next click.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <div th:replace="~{super/parts :: credentials}"></div>
+    <nav class="subnav" aria-label="Console">
+      <a th:href="@{/super}">Institutions</a>
+      <a th:href="@{/super/admins}">Admins and privileges</a>
+      <a th:href="@{/admin}">Admin desk, all institutions</a>
+    </nav>
+    <section class="stack-s">
+      <h2 class="h3">What each privilege allows</h2>
+      <dl class="privkey"><div th:each="pr : ${privileges}"><dt th:text="${pr.label}">Members</dt><dd th:text="${pr.detail}">detail</dd></div></dl>
+    </section>
+    <section class="stack-s" th:each="g : ${byInstitution}">
+      <h2 class="h2" th:text="${g.key}">Institution</h2>
+      <article class="adminrow" th:each="a : ${g.value}">
+        <header>
+          <strong th:text="${a.displayName != null ? a.displayName : a.email}">Office</strong>
+          <span class="small muted" th:text="${a.email}">email</span>
+          <span class="pill" th:classappend="${a.enabled} ? 'pill--ok' : 'pill--off'" th:text="${a.enabled} ? 'Active' : 'Suspended'">Active</span>
+        </header>
+        <form th:replace="~{super/parts :: privform(${a}, '/super/admins')}"></form>
+        <span class="inline-form">
+          <form th:action="@{/super/admins/{id}/toggle(id=${a.id})}" method="post"><input type="hidden" name="back" value="/super/admins"><button class="btn btn--line btn--small" type="submit" th:text="${a.enabled} ? 'Suspend login' : 'Switch login on'">Suspend</button></form>
+          <form th:action="@{/super/admins/{id}/reset(id=${a.id})}" method="post"><input type="hidden" name="back" value="/super/admins"><button class="btn btn--line btn--small" type="submit">Make a new password</button></form>
+        </span>
+      </article>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

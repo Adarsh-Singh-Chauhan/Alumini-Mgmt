@@ -217,6 +217,7 @@ class FigureAdmin extends AdminCrud<SiteFigure> {
     @Override protected JpaRepository<SiteFigure, Long> repo() { return repo; }
     @Override protected SiteFigure blank() { return new SiteFigure(); }
     @Override protected String slug() { return "figures"; }
+    @Override protected boolean platformWide() { return true; }
     @Override protected String title() { return "Home page figures"; }
 
     @Override

@@ -4,13 +4,7 @@
 <main id="main">
   <section th:replace="~{fragments/parts :: pagehead('Alumni office', 'Activity log', 'Every decision taken at the admin desk: who did it, and when. The latest hundred are shown.', 'kahn_lawn')}"></section>
   <div class="page"><div class="wrap">
-    <nav class="subnav" aria-label="Office tools">
-      <a th:href="@{/admin}">Requests</a>
-      <a th:href="@{/admin/insights}">Reports</a>
-      <a th:href="@{/admin/tools}">Tool shelf</a>
-      <a th:href="@{/admin/log}">Activity log</a>
-      <a th:href="@{/admin/settings}">Settings</a>
-    </nav>
+    <nav th:replace="~{fragments/parts :: officenav}"></nav>
 
     <p class="muted" th:if="${lines.isEmpty()}">Nothing has been done at the desk yet. Approve a registration or save a record and it will appear here.</p>
     <table class="table" th:unless="${lines.isEmpty()}">

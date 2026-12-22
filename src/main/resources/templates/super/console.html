@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Super admin', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Platform team', 'Super admin console', 'Every college and school on the platform, their admin logins, and what each admin is allowed to do.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <div th:replace="~{super/parts :: credentials}"></div>
+
+    <ol class="tiers" aria-label="How the platform is arranged">
+      <li class="tier tier--1"><span class="tier__n">1</span><strong>Platform team</strong><span>You. Add institutions, make admin logins, set privileges.</span></li>
+      <li class="tier tier--2"><span class="tier__n">2</span><strong>Institution admins</strong><span>One office per college or school. They see only their own members.</span></li>
+      <li class="tier tier--3"><span class="tier__n">3</span><strong>Alumni</strong><span>Register with their institution, wait for approval, then sign in.</span></li>
+    </ol>
+
+    <section aria-label="Counts" class="counts">
+      <p class="figure"><span class="figure__n" th:text="${countInstitutions}">3</span><span class="figure__label">institutions</span></p>
+      <p class="figure"><span class="figure__n" th:text="${countAdmins}">3</span><span class="figure__label">admin logins</span></p>
+      <p class="figure"><span class="figure__n" th:text="${@fmt.group(countMembers)}">300</span><span class="figure__label">approved alumni</span></p>
+      <p class="figure"><span class="figure__n" th:text="${countWaiting}">4</span><span class="figure__label">registrations waiting</span></p>
+    </section>
+
+    <nav class="subnav" aria-label="Console">
+      <a th:href="@{/super}">Institutions</a>
+      <a th:href="@{/super/admins}">Admins and privileges</a>
+      <a th:href="@{/admin}">Admin desk, all institutions</a>
+      <a th:href="@{/admin/log}">Activity log</a>
+    </nav>
+
+    <section class="stack-s" aria-labelledby="inst-h">
+      <div class="sechead"><h2 class="h2" id="inst-h">Institutions</h2>
+        <a class="btn btn--small" th:href="@{/super/institutions/new}">Add a college or school</a></div>
+      <div class="insts">
+        <article class="inst" th:each="r : ${rows}" th:classappend="${!r.institution.active} ? 'inst--off'">
+          <header class="inst__head">
+            <span class="inst__badge" th:text="${r.institution.shortName}">YIT</span>
+            <div>
+              <h3 class="h3"><a class="text-link" th:href="@{/super/institutions/{id}(id=${r.institution.id})}" th:text="${r.institution.name}">Name</a></h3>
+              <p class="small muted" th:text="${r.institution.kind.label + ' · ' + r.institution.place}">College · Ahmedabad</p>
+            </div>
+            <span class="pill" th:classappend="${r.institution.active} ? 'pill--ok' : 'pill--off'" th:text="${r.institution.active} ? 'Open' : 'Closed'">Open</span>
+          </header>
+          <dl class="inst__nums">
+            <div><dt>Alumni</dt><dd th:text="${@fmt.group(r.members)}">300</dd></div>
+            <div><dt>Waiting</dt><dd th:text="${r.waiting}">1</dd></div>
+            <div><dt>Admins</dt><dd th:text="${r.admins.size()}">1</dd></div>
+          </dl>
+          <ul class="inst__admins">
+            <li th:each="a : ${r.admins}">
+              <span th:text="${a.email}">email</span>
+              <span class="chips"><span class="chip" th:each="pr : ${privileges}" th:if="${a.privileges.contains(pr)}" th:text="${pr.label}">Members</span></span>
+              <span class="pill pill--off" th:unless="${a.enabled}">Suspended</span>
+            </li>
+            <li th:if="${r.admins.isEmpty()}" class="muted">No admin yet.</li>
+          </ul>
+          <p><a class="text-link" th:href="@{/super/institutions/{id}(id=${r.institution.id})}">Manage this institution</a></p>
+        </article>
+      </div>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

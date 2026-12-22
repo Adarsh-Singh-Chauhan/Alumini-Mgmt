@@ -34,8 +34,9 @@ public class AdminController {
     private final PledgeRepository pledges;
     private final ToolEntryRepository toolEntries;
     private final OfficeLog log;
+    private final org.institute.alumni.config.Access access;
 
-    public AdminController(AlumnusRepository alumni, ClassNoteRepository notes, RegistrationService registration,
+    public AdminController(org.institute.alumni.config.Access access, AlumnusRepository alumni, ClassNoteRepository notes, RegistrationService registration,
             ReunionRepository reunions, ChapterRepository chapters, FundRepository funds, RsvpRepository rsvps,
             PledgeRepository pledges, ToolEntryRepository toolEntries, OfficeLog log) {
         this.alumni = alumni;
@@ -48,25 +49,63 @@ public class AdminController {
         this.pledges = pledges;
         this.toolEntries = toolEntries;
         this.log = log;
+        this.access = access;
+    }
+
+    /** An admin acts only on their own institution's members; the super admin on anyone's. */
+    private void mustCover(Long alumnusId) {
+        org.institute.alumni.domain.Alumnus a = alumni.findById(alumnusId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        if (!access.covers(a)) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        }
+    }
+
+    /** A post or note is read by its author's own office; one with no author, by the super admin only. */
+    private boolean covers(org.institute.alumni.domain.Alumnus author) {
+        return access.isSuper() || (author != null && access.covers(author));
+    }
+
+    private boolean ours(org.institute.alumni.domain.Institution institution) {
+        return institution != null && access.scope().map(i -> i.getId().equals(institution.getId())).orElse(false);
+    }
+
+    private ClassNote noteInScope(Long id) {
+        ClassNote note = notes.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        if (!covers(note.getAuthor())) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        }
+        return note;
     }
 
     @GetMapping
     public String dashboard(Model model) {
-        model.addAttribute("pendingAlumni", alumni.findByApprovedFalseOrderByCreatedAtDesc());
-        model.addAttribute("pendingNotes", notes.findByApprovedFalseOrderByCreatedAtAsc());
-        model.addAttribute("countAlumni", alumni.countByApprovedTrue());
+        model.addAttribute("pendingAlumni", access.scope().map(alumni::findByApprovedFalseAndInstitutionOrderByCreatedAtDesc)
+                .orElseGet(alumni::findByApprovedFalseOrderByCreatedAtDesc));
+        model.addAttribute("scopeName", access.institutionName());
+        model.addAttribute("pendingNotes", notes.findByApprovedFalseOrderByCreatedAtAsc().stream().filter(n -> covers(n.getAuthor())).toList());
+        model.addAttribute("countAlumni", access.scope().map(alumni::countByApprovedTrueAndInstitution).orElseGet(alumni::countByApprovedTrue));
         model.addAttribute("countChapters", chapters.count());
         model.addAttribute("countReunions", reunions.count());
         model.addAttribute("countFunds", funds.count());
-        model.addAttribute("countRsvps", rsvps.count());
-        model.addAttribute("countPledges", pledges.count());
-        model.addAttribute("totalPledged", pledges.totalPledged());
-        model.addAttribute("toolsWaiting", toolEntries.countByApprovedFalse());
+        if (access.isSuper()) {
+            model.addAttribute("countRsvps", rsvps.count());
+            model.addAttribute("countPledges", pledges.count());
+            model.addAttribute("totalPledged", pledges.totalPledged());
+        } else {
+            var mine = pledges.findAll().stream().filter(p -> ours(p.getFund().getInstitution())).toList();
+            model.addAttribute("countRsvps", rsvps.findAll().stream().filter(r -> ours(r.getReunion().getInstitution())).count());
+            model.addAttribute("countPledges", mine.size());
+            model.addAttribute("totalPledged", mine.stream().mapToLong(p -> p.getAmountRupees()).sum());
+        }
+        model.addAttribute("toolsWaiting", toolEntries.findByApprovedFalseOrderByCreatedAtAsc().stream().filter(e -> covers(e.getAuthor())).count());
         return "admin/dashboard";
     }
 
     @PostMapping("/registrations/{id}/approve")
     public String approve(@PathVariable("id") Long id, RedirectAttributes redirect) {
+        mustCover(id);
         String who = alumni.findById(id).map(a -> a.getFullName()).orElse("");
         registration.approve(id);
         log.record("Approved a registration", who);
@@ -76,6 +115,7 @@ public class AdminController {
 
     @PostMapping("/registrations/{id}/reject")
     public String reject(@PathVariable("id") Long id, RedirectAttributes redirect) {
+        mustCover(id);
         String who = alumni.findById(id).map(a -> a.getFullName()).orElse("");
         registration.reject(id);
         log.record("Turned away a registration", who);
@@ -85,7 +125,7 @@ public class AdminController {
 
     @PostMapping("/notes/{id}/approve")
     public String approveNote(@PathVariable("id") Long id, RedirectAttributes redirect) {
-        ClassNote note = notes.findById(id).orElseThrow();
+        ClassNote note = noteInScope(id);
         note.setApproved(true);
         notes.save(note);
         log.record("Published a class note", "Class of " + note.getBatch().getYear());
@@ -95,7 +135,7 @@ public class AdminController {
 
     @PostMapping("/notes/{id}/reject")
     public String rejectNote(@PathVariable("id") Long id, RedirectAttributes redirect) {
-        notes.deleteById(id);
+        notes.delete(noteInScope(id));
         log.record("Removed a class note", "");
         redirect.addFlashAttribute("notice", "Class note removed.");
         return "redirect:/admin";

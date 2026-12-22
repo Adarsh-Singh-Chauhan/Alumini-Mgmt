@@ -21,10 +21,16 @@ For a real client, replace them with the client's own campus photos.
 | img/bhu.jpg | Banaras Hindu University from the air, Varanasi | Rosehubwiki | CC BY 4.0 |
 | img/rajabai.jpg | Bombay High Court and Rajabai Clock Tower at night, Mumbai | Ronakshah1990 | CC BY-SA 4.0 |
 | img/iim_bangalore.jpg | Amphitheatre, IIM Bangalore | Apb2693 | CC BY-SA 4.0 |
-| img/hawa_mahal.jpg | Hawa Mahal, Jaipur | Chainwit. | CC BY-SA 4.0 |
-| img/howrah.jpg | Howrah Bridge in fog, Kolkata | Dey.sandip | CC BY-SA 3.0 |
-| img/golden_temple.jpg | Harmandir Sahib (Golden Temple), Amritsar | Oleg Yunakov | CC BY-SA 3.0 |
-| img/backwaters.jpg | Houseboats on the Kerala backwaters | Vyacheslav Argenberg | CC BY 4.0 |
-| img/rajwada.jpg | Rajwada Palace, Indore | Bernard Gagnon | CC BY-SA 3.0 |
-| img/india_gate.jpg | India Gate, New Delhi | Mike_fleming | CC BY-SA 2.0 |
-| img/mysore.jpg | Mysore Palace at dusk | Shivamallika | CC BY-SA 4.0 |
+| img/iit_kgp.jpg | Main building, IIT Kharagpur | Shashwata Saha | CC BY-SA 4.0 |
+| img/jadavpur.jpg | Jadavpur University campus, Kolkata | Biswarup Ganguly | CC BY-SA 3.0 |
+| img/bits_pilani.jpg | Clock Tower, BITS Pilani | Sankhyac | CC BY-SA 4.0 |
+| img/iit_kanpur.jpg | Institute name wall, IIT Kanpur | Ravi Dwivedi | CC BY-SA 4.0 |
+
+## Film credit (Wikimedia Commons)
+
+| File | What it shows | Author | Licence | Source |
+|---|---|---|---|---|
+| video/campus.webm (and its first frame, video/campus-poster.jpg) | Spring Fest on the IIT Kharagpur campus, 26 January 2013 | Biswarup Ganguly | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Spring_Fest_-_Indian_Institute_of_Technology_Campus_-_Kharagpur_-_West_Midnapore_2013-01-26_3716.ogv |
+
+The film was converted to WebM and shortened; nothing else was changed. To use your own campus film, put the
+file in `src/main/resources/static/video/` and set `app.hero-video` (and `app.hero-poster`) in `application.yml`.
