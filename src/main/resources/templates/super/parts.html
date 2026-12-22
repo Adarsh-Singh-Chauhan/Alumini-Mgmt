@@ -9,12 +9,13 @@
     <div><dt>Email</dt><dd><code th:text="${credentials['email']}">email</code></dd></div>
     <div><dt>Password</dt><dd><code data-copy th:text="${credentials['password']}">password</code></dd></div>
   </dl>
-  <p class="small">Give this to the institution&rsquo;s alumni office by a safe route (in person or by phone). They can sign in at <code th:text="@{/login}">/login</code>.</p>
+  <p class="small">Give it to its owner by a safe route (in person or by phone), not in a group chat. The same email and password work on the website and in the phone app: sign in at <code th:text="@{/login}">/login</code>.</p>
 </section>
 
 <!-- The console's own menu, the same on each of its pages. -->
 <nav class="subnav" aria-label="Console" th:fragment="nav">
   <a th:href="@{/super}" th:attr="aria-current=${path == '/super'} ? 'page'">Institutions</a>
+  <a th:href="@{/super/logins}" th:attr="aria-current=${path == '/super/logins'} ? 'page'">Logins</a>
   <a th:href="@{/super/admins}" th:attr="aria-current=${path == '/super/admins'} ? 'page'">Admins and privileges</a>
   <a th:href="@{/super/features}" th:attr="aria-current=${path == '/super/features'} ? 'page'">Tools and features</a>
   <a th:href="@{/super/analytics}">Analytics</a>

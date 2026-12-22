@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout('Logins', 'kahn_lawn', ~{::main})}">
+<body>
+<main id="main">
+  <section th:replace="~{fragments/parts :: pagehead('Platform team', 'Logins', 'Every login on the platform: your own team, each institution&rsquo;s desks, and members. Make one and hand over its email and password, replace a password, or suspend a login.', 'kahn_lawn')}"></section>
+  <div class="page"><div class="wrap">
+    <p th:replace="~{fragments/parts :: notice}"></p>
+    <div th:replace="~{super/parts :: credentials}"></div>
+    <nav th:replace="~{super/parts :: nav}"></nav>
+
+    <section class="stack-s" aria-labelledby="list-h">
+      <div class="sechead"><h2 class="h2" id="list-h">Who can sign in</h2>
+        <a class="btn btn--small" href="#new">Make a login</a></div>
+      <form class="vizfilter loginfilter" method="get" th:action="@{/super/logins}">
+        <label for="lf-show">Show</label>
+        <select id="lf-show" name="show" data-autosubmit>
+          <option value="staff" th:selected="${show == 'staff'}">Platform team and offices</option>
+          <option value="team" th:selected="${show == 'team'}">Platform team only</option>
+          <option value="admins" th:selected="${show == 'admins'}">Institution desks only</option>
+          <option value="alumni" th:selected="${show == 'alumni'}">Alumni</option>
+          <option value="all" th:selected="${show == 'all'}">Everyone</option>
+        </select>
+        <label for="lf-inst">Institution</label>
+        <select id="lf-inst" name="institution" data-autosubmit>
+          <option value="">All institutions</option>
+          <option th:each="x : ${institutions}" th:value="${x.id}" th:text="${x.name}" th:selected="${chosen != null and chosen == x.id}">YIT</option>
+        </select>
+        <label for="lf-q">Search</label>
+        <input id="lf-q" name="q" type="search" maxlength="80" placeholder="Name or email" th:value="${q}">
+        <button class="btn btn--line btn--small" type="submit">Show</button>
+      </form>
+      <p class="small muted" th:text="${total gt logins.size()} ? 'Showing the first ' + ${logins.size()} + ' of ' + ${@fmt.group(total)} + '. Search to narrow it down.' : (${total == 1} ? 'One login.' : ${total} + ' logins.')">3 logins.</p>
+
+      <p class="muted" th:if="${logins.isEmpty()}">No login matches. Change the filters, or make one below.</p>
+      <div class="loginlist" th:unless="${logins.isEmpty()}">
+        <article class="adminrow loginrow" th:each="u : ${logins}" th:classappend="${!u.enabled} ? 'fieldrow--off'">
+          <header>
+            <strong th:text="${u.displayName != null ? u.displayName : (u.alumnus != null ? u.alumnus.fullName : u.email)}">Name</strong>
+            <span class="small muted" th:text="${u.email}">email</span>
+            <span class="chip chip--on" th:text="${u.role.name() == 'SUPER_ADMIN'} ? 'Platform team' : (${u.role.name() == 'ADMIN'} ? 'Institution desk' : 'Alumnus')">Kind</span>
+            <span class="chip" th:if="${u.institution != null}" th:text="${u.institution.shortName}">YIT</span>
+            <span class="pill pill--ok" th:if="${u.enabled}">Active</span>
+            <span class="pill pill--off" th:if="${!u.enabled and (u.alumnus == null or u.alumnus.approved)}">Suspended</span>
+            <span class="pill pill--off" th:if="${!u.enabled and u.alumnus != null and !u.alumnus.approved}">Waiting for approval</span>
+            <span class="small muted" th:if="${u.id == me}">This is you</span>
+          </header>
+          <p class="chips" th:if="${u.role.name() == 'ADMIN'}">
+            <span class="chip" th:each="pr : ${@access.all}" th:if="${u.privileges.contains(pr)}" th:text="${pr.label}">Members</span>
+            <span class="small muted" th:if="${u.privileges.isEmpty()}">No privileges yet.</span>
+            <a class="text-link small" th:if="${u.institution != null}" th:href="@{/super/institutions/{id}(id=${u.institution.id})}">Change privileges</a>
+          </p>
+          <p class="small muted" th:if="${u.role.name() == 'ALUMNUS' and u.alumnus != null}"
+             th:text="${u.alumnus.programme.code + ' ' + u.alumnus.batch.year + ', ' + u.alumnus.city} + (${u.mobile != null} ? ' · signs in by mobile code too' : '')">B.Tech 2012, Pune</p>
+          <span class="inline-form">
+            <form th:action="@{/super/logins/{id}/reset(id=${u.id})}" method="post"><input type="hidden" name="back" th:value="${back}">
+              <button class="btn btn--line btn--small" type="submit">Make a new password</button></form>
+            <form th:if="${locked[u.id] == null}" th:action="@{/super/logins/{id}/toggle(id=${u.id})}" method="post"><input type="hidden" name="back" th:value="${back}">
+              <button class="btn btn--line btn--small" type="submit" th:text="${u.enabled} ? 'Suspend' : 'Switch on'">Suspend</button></form>
+          </span>
+          <p class="small muted" th:if="${locked[u.id] != null and u.id != me}" th:text="${locked[u.id]}">Why this login cannot be suspended.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel stack-s" id="new" aria-labelledby="new-h">
+      <h2 class="h2" id="new-h">Make a login</h2>
+      <p class="muted">Choose the kind, give the email, and a strong password is made for you. It is shown once, on the next screen, for you to hand over. The same login works on the website and in the phone app.</p>
+      <form class="form" th:action="@{/super/logins}" method="post" data-loginform>
+        <div class="field field--wide"><label class="field__label" for="nl-kind">Kind of login</label>
+          <select id="nl-kind" name="kind" data-loginkind>
+            <option th:each="k : ${kinds}" th:value="${k.name()}" th:text="${k.label}" th:selected="${draft['kind'] != null ? draft['kind'] == k.name() : k.name() == 'HEAD'}"
+                    th:attr="data-one=${k.ofOneInstitution}, data-member=${k.member}">Institution admin</option>
+          </select></div>
+        <div class="field"><label class="field__label" for="nl-name">Name of the person or desk</label>
+          <input id="nl-name" name="name" type="text" maxlength="120" th:value="${draft['name']}" autocomplete="off"></div>
+        <div class="field"><label class="field__label" for="nl-email">Email (this is the login ID)</label>
+          <input id="nl-email" name="email" type="email" required maxlength="160" th:value="${draft['email']}" autocomplete="off"></div>
+        <div class="field" data-for="one"><label class="field__label" for="nl-inst">Institution</label>
+          <select id="nl-inst" name="institution">
+            <option value="">Choose one</option>
+            <option th:each="x : ${institutions}" th:value="${x.id}" th:text="${x.name}" th:selected="${draft['institution'] != null and draft['institution'] == x.id}">YIT</option>
+          </select></div>
+        <div class="field"><label class="field__label" for="nl-pass">Password (optional)</label>
+          <input id="nl-pass" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password">
+          <span class="field__hint small muted">Leave it empty and a strong one is made. Ten characters or more if you type one.</span></div>
+        <fieldset class="field field--wide extra" data-for="member">
+          <legend class="field__label">Only for an alumnus</legend>
+          <div class="extra__grid">
+            <div class="field"><label class="field__label" for="nl-prog">Programme</label>
+              <select id="nl-prog" name="programme">
+                <option value="">Choose one</option>
+                <option th:each="p : ${programmes}" th:value="${p.id}" th:text="${p.code + ', ' + p.name}" th:selected="${draft['programme'] != null and draft['programme'] == p.id}">B.Tech</option>
+              </select></div>
+            <div class="field"><label class="field__label" for="nl-year">Batch year (year of graduation)</label>
+              <input id="nl-year" name="batchYear" type="number" min="1960" max="2100" th:value="${draft['batchYear']}"></div>
+            <div class="field"><label class="field__label" for="nl-roll">Roll number (optional)</label>
+              <input id="nl-roll" name="rollNumber" type="text" maxlength="40" th:value="${draft['rollNumber']}"></div>
+            <div class="field"><label class="field__label" for="nl-city">City</label>
+              <input id="nl-city" name="city" type="text" maxlength="80" th:value="${draft['city']}"></div>
+            <div class="field"><label class="field__label" for="nl-country">Country</label>
+              <input id="nl-country" name="country" type="text" maxlength="80" placeholder="India" th:value="${draft['country']}"></div>
+          </div>
+        </fieldset>
+        <div class="form__actions"><button class="btn" type="submit">Make the login</button>
+          <span class="small muted">Written to the activity log with your name.</span></div>
+      </form>
+
+      <h3 class="h3">What each kind can do</h3>
+      <dl class="kinds">
+        <div th:each="k : ${kinds}"><dt th:text="${k.label}">Platform team</dt>
+          <dd><span th:text="${k.detail}">Everything.</span>
+            <span class="chips" th:if="${k.office}"><span class="chip" th:each="pr : ${k.privileges}" th:text="${pr.label}">Members</span></span></dd></div>
+      </dl>
+    </section>
+  </div></div>
+</main>
+</body>
+</html>

@@ -137,4 +137,62 @@ public class PlatformService {
                 + (off.isEmpty() ? "everything on" : off.size() + " switched off (" + String.join(", ", i.getOff()) + ")"));
         return i;
     }
+
+    // ---- Logins of every kind: the platform team's own, an institution's desks, and members
+
+    /** Another login for the platform team. It can do everything, so it is logged by name. */
+    @Transactional
+    public String createSuper(String name, String email, String password) {
+        String pass = password == null || password.isBlank() ? newPassword() : password;
+        UserAccount a = new UserAccount();
+        a.setEmail(email.trim().toLowerCase(Locale.ENGLISH));
+        a.setPasswordHash(encoder.encode(pass));
+        a.setRole(Role.SUPER_ADMIN);
+        a.setEnabled(true);
+        a.setDisplayName(name == null || name.isBlank() ? "Platform team" : name.trim());
+        accounts.save(a);
+        log.record("Created a platform team login", a.getEmail());
+        return pass;
+    }
+
+    /** A new password for any login. Returned once; only its hash is stored. */
+    @Transactional
+    public String resetAnyPassword(Long accountId) {
+        UserAccount a = accounts.findById(accountId).orElseThrow();
+        String pass = newPassword();
+        a.setPasswordHash(encoder.encode(pass));
+        log.record("Reset a password", a.getEmail() + " (" + a.getRole().name().toLowerCase(Locale.ENGLISH).replace('_', ' ') + ")");
+        return pass;
+    }
+
+    /**
+     * Why this login cannot be suspended or switched on by the one acting, or null when it can: nobody
+     * suspends the login they are signed in with, the last platform login stays on, and a member whose
+     * registration is still waiting is approved at the admin desk, not switched on here.
+     */
+    public String whyNot(UserAccount target, Long actingId) {
+        if (target.getId().equals(actingId)) {
+            return "This is the login you are signed in with. Ask another member of the platform team to change it.";
+        }
+        if (target.getRole() == Role.SUPER_ADMIN && target.isEnabled() && accounts.countByRoleAndEnabledTrue(Role.SUPER_ADMIN) <= 1) {
+            return "This is the only platform team login that is switched on. Make another one first.";
+        }
+        if (target.getRole() == Role.ALUMNUS && target.getAlumnus() != null && !target.getAlumnus().isApproved()) {
+            return "This registration is still waiting. Approve it at the admin desk and the login switches on.";
+        }
+        return null;
+    }
+
+    /** Suspends a login or switches it on again. Returns true when it is on afterwards. */
+    @Transactional
+    public boolean toggleLogin(Long accountId, Long actingId) {
+        UserAccount a = accounts.findById(accountId).orElseThrow();
+        String why = whyNot(a, actingId);
+        if (why != null) {
+            throw new IllegalStateException(why);
+        }
+        a.setEnabled(!a.isEnabled());
+        log.record(a.isEnabled() ? "Switched a login on" : "Suspended a login", a.getEmail());
+        return a.isEnabled();
+    }
 }

@@ -16,8 +16,8 @@
     </div>
 
     <nav class="foot__cols" aria-label="Footer">
-      <div><h2 class="foot__h">Explore</h2><a th:each="l : ${@site.nav}" th:href="${l.href}" th:text="${l.label}">Link</a></div>
-      <div><h2 class="foot__h">Careers</h2><a th:href="@{/jobs}">Jobs and referrals</a><a th:href="@{/mentors}">Mentors</a><a th:href="@{/giving}">Startup seed fund</a><a th:href="@{/tools}">All tools</a></div>
+      <div><h2 class="foot__h">Explore</h2><a th:each="l : ${@site.nav}" th:if="${@access.opens(l.href)}" th:href="${l.href}" th:text="${l.label}">Link</a></div>
+      <div><h2 class="foot__h">Careers</h2><a th:if="${@access.opens('/jobs')}" th:href="@{/jobs}">Jobs and referrals</a><a th:if="${@access.opens('/mentors')}" th:href="@{/mentors}">Mentors</a><a th:if="${@access.opens('/giving')}" th:href="@{/giving}">Startup seed fund</a><a th:href="@{/tools}">All tools</a></div>
       <div><h2 class="foot__h">For institutions</h2><a th:href="@{/platform}">How the platform works</a><a th:href="@{/login}">Admin sign-in</a><a th:href="@{/guide}">User guide</a></div>
       <div><h2 class="foot__h">Your account</h2>
         <th:block th:if="${!@site.signedIn}"><a th:href="@{/login}">Sign in</a><a th:href="@{/register}">Register</a></th:block>

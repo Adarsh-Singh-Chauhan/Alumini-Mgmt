@@ -58,14 +58,16 @@ public class ToolShelf {
             this.blurb = blurb;
         }
 
-        public Tool office() { office = true; return this; }
-        public Tool moderated() { moderated = true; return this; }
-        public Tool membersOnly() { membersOnly = true; return this; }
-        public Tool privateReplies() { privateReplies = true; return this; }
-        public Tool dated() { dated = true; return this; }
-        public Tool noun(String n) { noun = n; return this; }
-        public Tool photo(String p) { photo = p; return this; }
-        public Tool fields(String title, String body, String tag, String place, String link) {
+        // These stay out of public reach on purpose: a public method with no arguments and a flag's name would be
+        // read by the page templates as that flag's getter, and would switch the flag on while a page is drawn.
+        Tool office() { office = true; return this; }
+        Tool moderated() { moderated = true; return this; }
+        Tool membersOnly() { membersOnly = true; return this; }
+        Tool privateReplies() { privateReplies = true; return this; }
+        Tool dated() { dated = true; return this; }
+        Tool noun(String n) { noun = n; return this; }
+        Tool photo(String p) { photo = p; return this; }
+        Tool fields(String title, String body, String tag, String place, String link) {
             titleLabel = title; bodyLabel = body; tagLabel = tag; placeLabel = place; linkLabel = link;
             return this;
         }
@@ -195,9 +197,17 @@ public class ToolShelf {
     }
 
     /** A tool made from the console. Its key must not be one of the built-in keys. */
-    public static Tool made(String group, String key, String name, Kind kind, String tint, String icon, String blurb) {
+    public static Tool made(String group, String key, String name, Kind kind, String tint, String icon, String blurb,
+            boolean officeOnly, boolean readFirst, boolean signedInOnly, String noun, Long onlyFor,
+            String titleLabel, String bodyLabel, String tagLabel, String placeLabel, String linkLabel) {
         Tool tool = new Tool(group, key, name, kind == Kind.LINK ? Kind.BOARD : kind, null, tint, icon, blurb);
         tool.made = true;
+        tool.office = officeOnly;
+        tool.moderated = readFirst && !officeOnly;
+        tool.membersOnly = signedInOnly;
+        tool.noun = noun;
+        tool.onlyFor = onlyFor;
+        tool.fields(titleLabel, bodyLabel, tagLabel, placeLabel, linkLabel);
         return tool;
     }
 

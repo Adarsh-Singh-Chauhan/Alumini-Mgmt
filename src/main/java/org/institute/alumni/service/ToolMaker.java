@@ -45,22 +45,15 @@ public class ToolMaker {
     private static ToolShelf.Tool place(CustomTool c) {
         ToolShelf.Kind kind = "THREAD".equals(c.getKind()) ? ToolShelf.Kind.THREAD
                 : ("POLL".equals(c.getKind()) ? ToolShelf.Kind.POLL : ToolShelf.Kind.BOARD);
-        ToolShelf.Tool tool = ToolShelf.made(c.getGroupName(), c.getKey(), c.getName(), kind,
-                ToolShelf.TINTS.contains(c.getTint()) ? c.getTint() : "indigo", or(c.getIcon(), "list"), or(c.getBlurb(), ""));
         // A poll is always put by the office: members vote, they do not add questions.
-        if (c.getWho() == CustomTool.Who.OFFICE || kind == ToolShelf.Kind.POLL) {
-            tool.office();
-        } else if (c.getWho() == CustomTool.Who.MODERATED) {
-            tool.moderated();
-        }
-        if (c.isMembersOnly()) {
-            tool.membersOnly();
-        }
-        tool.fields(or(c.getTitleLabel(), kind == ToolShelf.Kind.POLL ? "Question" : "Title"), or(c.getBodyLabel(), "Details"),
+        boolean office = c.getWho() == CustomTool.Who.OFFICE || kind == ToolShelf.Kind.POLL;
+        return ToolShelf.made(c.getGroupName(), c.getKey(), c.getName(), kind,
+                ToolShelf.TINTS.contains(c.getTint()) ? c.getTint() : "indigo", or(c.getIcon(), "list"), or(c.getBlurb(), ""),
+                office, c.getWho() == CustomTool.Who.MODERATED, c.isMembersOnly(),
+                or(c.getNoun(), kind == ToolShelf.Kind.POLL ? "poll" : (kind == ToolShelf.Kind.THREAD ? "topic" : "entry")),
+                c.getOnlyFor() == null ? null : c.getOnlyFor().getId(),
+                or(c.getTitleLabel(), kind == ToolShelf.Kind.POLL ? "Question" : "Title"), or(c.getBodyLabel(), "Details"),
                 blank(c.getTagLabel()), blank(c.getPlaceLabel()), blank(c.getLinkLabel()));
-        tool.noun(or(c.getNoun(), kind == ToolShelf.Kind.POLL ? "poll" : (kind == ToolShelf.Kind.THREAD ? "topic" : "entry")));
-        tool.onlyFor = c.getOnlyFor() == null ? null : c.getOnlyFor().getId();
-        return tool;
     }
 
     public List<CustomTool> all() {

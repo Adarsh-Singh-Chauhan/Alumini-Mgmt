@@ -1201,7 +1201,7 @@ button.text-link { background: none; border: 0; padding: 0; min-height: 44px; fo
 
 /* ---------- The console's set-up pages: an institution's details, sections and own fields; tools made here ---------- */
 .inst__links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.featset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.featset { display: grid; gap: 10px; min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
 .featset legend { margin-bottom: 8px; padding: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .tickbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .ticks { display: flex; flex-wrap: wrap; gap: 0 28px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -1230,3 +1230,15 @@ button.text-link { background: none; border: 0; padding: 0; min-height: 44px; fo
   .extra__grid { grid-template-columns: minmax(0, 1fr); }
   .extra { padding: 14px; }
 }
+
+/* The console's Logins page */
+.loginfilter { flex-wrap: wrap; }
+.loginfilter input[type="search"] { min-height: 44px; min-width: 0; width: 220px; max-width: 100%; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; font: inherit; }
+.loginlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+.loginrow { align-content: start; }
+.loginrow .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; }
+.kinds div { padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--surface); }
+.kinds dt { font-weight: 700; }
+.kinds dd { display: grid; gap: 8px; margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+.kinds .chips { display: flex; flex-wrap: wrap; gap: 6px; }

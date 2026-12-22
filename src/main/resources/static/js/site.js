@@ -527,6 +527,24 @@
     showExtras();
   }
 
+  /* Logins: the form asks only what the chosen kind of login needs. A desk and a member belong to one
+     institution; only a member has a programme and a batch. With no script every field stays visible. */
+  each('form[data-loginform]', function (form) {
+    var kindPick = form.querySelector('[data-loginkind]');
+    if (!kindPick) { return; }
+    function fit() {
+      var chosen = kindPick.options[kindPick.selectedIndex];
+      var needs = { one: chosen.getAttribute('data-one') === 'true', member: chosen.getAttribute('data-member') === 'true' };
+      Array.prototype.forEach.call(form.querySelectorAll('[data-for]'), function (part) {
+        var on = needs[part.getAttribute('data-for')];
+        part.hidden = !on;
+        Array.prototype.forEach.call(part.querySelectorAll('input, select, textarea'), function (box) { box.disabled = !on; });
+      });
+    }
+    kindPick.addEventListener('change', fit);
+    fit();
+  });
+
   /* Set-up: tick or untick every section in one go. The buttons appear only when this script runs. */
   each('form[data-ticks]', function (form) {
     function setAll(value) {

@@ -89,10 +89,14 @@ public class PrivilegeGuard implements WebMvcConfigurer {
                 if (feature == null || access.has(feature.key())) {
                     return true;
                 }
-                request.setAttribute("offFeature", feature.name());
-                request.getRequestDispatcher("/not-switched-on").forward(request, response);
-                return false;
+                // The page is drawn here and now, with the status that says why.
+                org.springframework.web.servlet.ModelAndView page = new org.springframework.web.servlet.ModelAndView("feature-off");
+                page.setStatus(org.springframework.http.HttpStatus.FORBIDDEN);
+                page.addObject("feature", feature.name());
+                page.addObject("institution", access.mine().map(i -> i.getName()).orElse("your institution"));
+                page.addObject("path", path);
+                throw new org.springframework.web.servlet.ModelAndViewDefiningException(page);
             }
-        }).addPathPatterns("/**").excludePathPatterns("/css/**", "/js/**", "/img/**", "/media/**", "/error", "/not-switched-on", "/admin/**", "/super/**");
+        }).addPathPatterns("/**").excludePathPatterns("/css/**", "/js/**", "/img/**", "/media/**", "/error", "/admin/**", "/super/**");
     }
 }

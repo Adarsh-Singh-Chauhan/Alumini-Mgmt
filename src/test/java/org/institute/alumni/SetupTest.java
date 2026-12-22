@@ -259,7 +259,6 @@ class SetupTest {
                 .param("who", "OPEN").param("blurb", "How alumni found their first job.").param("icon", "briefcase").param("tint", "green")
                 .param("noun", "story")).andExpect(status().is3xxRedirection());
         assertThat(maker.all()).extracting(t -> t.getKey()).containsExactly("placement-stories");
-
         mvc.perform(get("/tools")).andExpect(content().string(containsString("Placement stories")));
         mvc.perform(get("/tools/placement-stories")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("How alumni found their first job.")));

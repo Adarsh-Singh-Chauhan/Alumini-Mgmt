@@ -24,7 +24,8 @@
 
     <section class="stack-s" aria-labelledby="inst-h">
       <div class="sechead"><h2 class="h2" id="inst-h">Institutions</h2>
-        <a class="btn btn--small" th:href="@{/super/institutions/new}">Add a college or school</a></div>
+        <span class="inline-form"><a class="btn btn--small" th:href="@{/super/institutions/new}">Add a college or school</a>
+          <a class="btn btn--line btn--small" th:href="@{/super/logins} + '#new'">Make a login</a></span></div>
       <div class="insts">
         <article class="inst" th:each="r : ${rows}" th:classappend="${!r.institution.active} ? 'inst--off'">
           <header class="inst__head">

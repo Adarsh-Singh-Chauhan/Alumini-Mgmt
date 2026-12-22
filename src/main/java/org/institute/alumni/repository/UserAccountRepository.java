@@ -4,7 +4,9 @@ import java.util.*;
 import org.institute.alumni.domain.*;
 import org.springframework.data.jpa.repository.*;
 
-public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
+public interface UserAccountRepository extends JpaRepository<UserAccount, Long>, JpaSpecificationExecutor<UserAccount> {
+
+    long countByRoleAndEnabledTrue(Role role);
 
     Optional<UserAccount> findByEmailIgnoreCase(String email);
     Optional<UserAccount> findByAlumnus(Alumnus alumnus);

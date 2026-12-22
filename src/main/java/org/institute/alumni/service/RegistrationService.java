@@ -113,6 +113,17 @@ public class RegistrationService {
         accounts.findByAlumnus(a).ifPresent(account -> account.setEnabled(true));
     }
 
+    /**
+     * A member added by the platform team or an office, not by registering: the record is approved and the
+     * login works straight away with the password given.
+     */
+    @Transactional
+    public Alumnus addApproved(RegistrationForm form) {
+        Alumnus made = register(form);
+        approve(made.getId());
+        return made;
+    }
+
     /** Only registrations that are still waiting can be turned away. */
     @Transactional
     public void reject(Long alumnusId) {
